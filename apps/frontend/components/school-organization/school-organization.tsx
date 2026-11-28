@@ -13,20 +13,10 @@ import {
   ChevronDown,
   ImagePlus,
   Save,
-  Trash2,
   Users,
   X,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
   Printer,
   FileDown,
-  Minus,
-  Square,
-  MousePointer2,
-  Hand,
-  Undo2,
-  Redo2,
   UserRound,
 } from 'lucide-react';
 import { request, upload } from '../../lib/api-client';
@@ -38,9 +28,10 @@ import { getOrganizationCardLayout, snapCardPosition } from './card-layout';
 import { OrganizationCardEditor } from './organization-card-editor';
 import { OrganizationConnectorLayer } from './organization-connector-layer';
 import { OrganizationClassSection } from './organization-class-section';
-import {
-  OrganizationCanvasCard,
-} from './organization-cards';
+import { OrganizationCanvasControls } from './organization-canvas-controls';
+import { OrganizationCanvasToolPalette } from './organization-canvas-tool-palette';
+import { buildOrganizationPrintMarkup } from './organization-print';
+import { OrganizationCanvasCard } from './organization-cards';
 
 import {
   normalizeConnectors,
@@ -1287,42 +1278,8 @@ export function SchoolOrganization() {
 
   const openPrintView = () => {
     const source = printSourceRef.current;
-    if (!source) return;
-    const clone = source.cloneNode(true) as HTMLElement;
-    clone
-      .querySelectorAll('input,select,button')
-      .forEach((node) => node.remove());
-    clone
-      .querySelectorAll('.org-print-node > div.border-t')
-      .forEach((node) => node.remove());
-    clone.querySelectorAll('.org-print-node').forEach((node) => {
-      const card = node as HTMLElement;
-      card.style.transform = 'none';
-      card.style.boxShadow = 'none';
-      card.style.transition = 'none';
-      card.style.backgroundColor = '#fff';
-      card.style.color = '#111';
-      card.style.borderColor = '#64748b';
-      card.querySelectorAll('img').forEach((img) => {
-        (img as HTMLImageElement).style.objectFit = 'cover';
-      });
-    });
-    clone.style.cssText = `position:relative;width:1900px;height:${canvasHeight}px;transform:none;overflow:visible;`;
-    const inner = clone.firstElementChild as HTMLElement | null;
-    if (inner)
-      inner.style.cssText = `position:relative;width:1900px;height:${canvasHeight}px;transform:none;inset:auto;overflow:visible;`;
-    const transformLayer = clone.firstElementChild as HTMLElement | null;
-    if (transformLayer) {
-      transformLayer.style.transform = 'none';
-      transformLayer.style.position = 'relative';
-      transformLayer.style.left = '0';
-      transformLayer.style.top = '0';
-    }
-    const grid = clone.querySelector(
-      '[style*="radial-gradient"]'
-    ) as HTMLElement | null;
-    if (grid) grid.style.display = 'none';
-    setPrintMarkup(clone.innerHTML);
+    if (source)
+      setPrintMarkup(buildOrganizationPrintMarkup(source, canvasHeight));
   };
 
   const printOrganization = () => openPrintView();
@@ -1449,114 +1406,20 @@ export function SchoolOrganization() {
         </div>
       )}
       <div className="overflow-hidden rounded-2xl border bg-muted/20">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-3 py-2">
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Hand size={14} />
-            {editing
-              ? 'Mode tangan: geser kanvas · scroll untuk pan, Ctrl/⌘ + scroll untuk zoom · pilih kartu untuk mengedit · alat kotak untuk menambah jabatan · alat garis: klik kartu asal, klik titik sudut bila perlu, lalu klik kartu tujuan.'
-              : 'Geser kanvas dan gunakan zoom untuk melihat bagan. Garis wali kelas menampilkan seluruh rombel tahun ajaran aktif.'}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {editing && (
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                <label className="flex items-center gap-2">
-                  Lebar{' '}
-                  <input
-                    aria-label="Lebar kartu"
-                    type="range"
-                    min="260"
-                    max="440"
-                    step="10"
-                    value={cardWidth}
-                    onChange={(event) =>
-                      setCardWidth(Number(event.target.value))
-                    }
-                    className="w-20"
-                  />
-                  <span className="w-7 tabular-nums">{cardWidth}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  Tinggi{' '}
-                  <input
-                    aria-label="Tinggi kartu"
-                    type="range"
-                    min="90"
-                    max="180"
-                    step="5"
-                    value={cardHeight}
-                    onChange={(event) =>
-                      setCardHeight(Number(event.target.value))
-                    }
-                    className="w-20"
-                  />
-                  <span className="w-7 tabular-nums">{cardHeight}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  Jarak baris{' '}
-                  <input
-                    aria-label="Jarak vertikal antarbaris"
-                    type="range"
-                    min="140"
-                    max="500"
-                    step="10"
-                    value={rowGap}
-                    onChange={(event) => setRowGap(Number(event.target.value))}
-                    className="w-20"
-                  />
-                  <span className="w-7 tabular-nums">{rowGap}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  Jarak kolom{' '}
-                  <input
-                    aria-label="Jarak horizontal antarkolom"
-                    type="range"
-                    min="20"
-                    max="160"
-                    step="4"
-                    value={columnGap}
-                    onChange={(event) =>
-                      setColumnGap(Number(event.target.value))
-                    }
-                    className="w-20"
-                  />
-                  <span className="w-7 tabular-nums">{columnGap}</span>
-                </label>
-              </div>
-            )}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setZoom((v) => Math.min(1.5, v + 0.1))}
-                className="rounded-lg border p-2 hover:bg-muted"
-                title="Perbesar"
-              >
-                <ZoomIn size={16} />
-              </button>
-              <span className="min-w-12 text-center text-xs tabular-nums">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                type="button"
-                onClick={() => setZoom((v) => Math.max(0.35, v - 0.1))}
-                className="rounded-lg border p-2 hover:bg-muted"
-                title="Perkecil"
-              >
-                <ZoomOut size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setZoom(1);
-                  setPan({ x: 0, y: 24 });
-                }}
-                className="rounded-lg border p-2 hover:bg-muted"
-                title="Atur ulang tampilan"
-              >
-                <Maximize2 size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
+        <OrganizationCanvasControls
+          editing={editing}
+          cardWidth={cardWidth}
+          setCardWidth={setCardWidth}
+          cardHeight={cardHeight}
+          setCardHeight={setCardHeight}
+          rowGap={rowGap}
+          setRowGap={setRowGap}
+          columnGap={columnGap}
+          setColumnGap={setColumnGap}
+          zoom={zoom}
+          setZoom={setZoom}
+          setPan={setPan}
+        />
         <div
           ref={canvasRef}
           className="org-print-canvas relative min-h-[680px] w-full overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/70 via-background to-slate-100/70 dark:from-blue-950/20 dark:via-background dark:to-slate-950/30"
@@ -1646,162 +1509,28 @@ export function SchoolOrganization() {
               lalu klik sisi kartu tujuan. Tekan Esc untuk membatalkan.
             </div>
           )}
-          {editing && (
-            <div
-              className="absolute right-3 top-3 z-40 flex flex-col items-center gap-1 rounded-xl border bg-card/95 p-1.5 shadow-lg backdrop-blur"
-              onPointerDown={(event) => event.stopPropagation()}
-              aria-label="Alat bagan"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawTool('pan');
-                  lineStartRef.current = null;
-                  linePointsRef.current = [];
-                  setLinePreview(null);
-                }}
-                title="Geser bagan"
-                aria-pressed={drawTool === 'pan'}
-                className={`rounded-lg p-2 ${drawTool === 'pan' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
-              >
-                <Hand size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawTool('select');
-                  lineStartRef.current = null;
-                  linePointsRef.current = [];
-                  setLinePreview(null);
-                }}
-                title="Pilih kartu"
-                aria-pressed={drawTool === 'select'}
-                className={`rounded-lg p-2 ${drawTool === 'select' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
-              >
-                <MousePointer2 size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawTool('line');
-                  lineStartRef.current = null;
-                  linePointsRef.current = [];
-                  setLinePreview(null);
-                  setSelectedShapeId(null);
-                  setSelectedCardId(null);
-                }}
-                title="Gambar konektor"
-                aria-pressed={drawTool === 'line'}
-                className={`rounded-lg p-2 ${drawTool === 'line' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
-              >
-                <Minus size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawTool('rect');
-                  lineStartRef.current = null;
-                  linePointsRef.current = [];
-                  setLinePreview(null);
-                }}
-                title="Tambah kartu jabatan"
-                aria-pressed={drawTool === 'rect'}
-                className={`rounded-lg p-2 ${drawTool === 'rect' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
-              >
-                <Square size={18} />
-              </button>
-              <span className="my-1 h-px w-7 bg-border" />
-              <button
-                type="button"
-                disabled={!history.length}
-                onClick={undoChange}
-                title="Undo"
-                className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"
-              >
-                <Undo2 size={18} />
-              </button>
-              <button
-                type="button"
-                disabled={!future.length}
-                onClick={redoChange}
-                title="Redo"
-                className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"
-              >
-                <Redo2 size={18} />
-              </button>
-              <button
-                type="button"
-                disabled={!selectedShapeId && !selectedCardId}
-                onClick={() => {
-                  if (selectedShapeId) {
-                    rememberChange();
-                    setConnectorPositions((items) => {
-                      const next = { ...items };
-                      delete next[selectedShapeId];
-                      // Junction dots are stored separately from their line. Keep a dot
-                      // only while at least one remaining line still uses that junction.
-                      for (const [nodeKey, node] of Object.entries(next)) {
-                        if (!nodeKey.startsWith('node:') || !node.start)
-                          continue;
-                        const stillConnected = Object.entries(next).some(
-                          ([shapeKey, shape]) => {
-                            if (
-                              !shapeKey.startsWith('shape:') ||
-                              !shape.start ||
-                              !shape.end
-                            )
-                              return false;
-                            const vertices = shape.points?.length
-                              ? shape.points
-                              : [shape.start, shape.end];
-                            return vertices.some(
-                              (point) =>
-                                Math.hypot(
-                                  point.x - node.start!.x,
-                                  point.y - node.start!.y
-                                ) < 1
-                            );
-                          }
-                        );
-                        if (!stillConnected) delete next[nodeKey];
-                      }
-                      return next;
-                    });
-                    setSelectedShapeId(null);
-                    setNotice(
-                      'Garis dan titik sambungan yang tidak lagi digunakan berhasil dihapus.'
-                    );
-                  } else if (selectedCardId?.startsWith('homeroom:')) {
-                    const id = selectedCardId.slice('homeroom:'.length);
-                    rememberChange();
-                    setConnectorPositions((items) => ({
-                      ...items,
-                      ['__homeroom_hidden__:' + id]: {
-                        ...items['__homeroom_hidden__:' + id],
-                        hidden: true,
-                      },
-                    }));
-                    setSelectedCardId(null);
-                  } else if (selectedCardId) {
-                    const target = positions.find(
-                      (item) => item.id === selectedCardId
-                    );
-                    if (target && !target.locked) {
-                      rememberChange();
-                      setPositions((items) =>
-                        items.filter((item) => item.id !== target.id)
-                      );
-                      setSelectedCardId(null);
-                    }
-                  }
-                }}
-                title="Hapus pilihan"
-                className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-30"
-              >
-                <Trash2 size={18} />
-              </button>
-            </div>
-          )}
+          <OrganizationCanvasToolPalette
+            editing={editing}
+            drawTool={drawTool}
+            setDrawTool={setDrawTool}
+            lineStartRef={lineStartRef}
+            linePointsRef={linePointsRef}
+            setLinePreview={setLinePreview}
+            setSelectedShapeId={setSelectedShapeId}
+            setSelectedCardId={setSelectedCardId}
+            historyLength={history.length}
+            futureLength={future.length}
+            undoChange={undoChange}
+            redoChange={redoChange}
+            selectedShapeId={selectedShapeId}
+            selectedCardId={selectedCardId}
+            rememberChange={rememberChange}
+            connectorPositions={connectorPositions}
+            setConnectorPositions={setConnectorPositions}
+            positions={positions}
+            setPositions={setPositions}
+            setNotice={setNotice}
+          />
           <div
             ref={printSourceRef}
             className="org-print-source"
