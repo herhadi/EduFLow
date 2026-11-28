@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { api, type DailyAgenda, type TeacherDashboardSummary as TeacherDashboardSummaryData } from '../../lib/api';
+import {
+  api,
+  type DailyAgenda,
+  type TeacherDashboardSummary as TeacherDashboardSummaryData,
+} from '../../lib/api';
 import { UserAvatar } from '../ui/user-avatar';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { RoleActionCard, RoleSection } from './role-dashboard-shared';
@@ -23,22 +27,53 @@ export function TeacherHome({
     <>
       <section className="page-hero relative w-full overflow-hidden rounded-[2rem] border border-blue-100/70 p-5 shadow-sm sm:p-7">
         <div className="flex items-center gap-4 sm:gap-5">
-          <UserAvatar className="size-20 sm:size-24" name={displayName} photoUrl={photoUrl} />
+          <UserAvatar
+            className="size-20 sm:size-24"
+            name={displayName}
+            photoUrl={photoUrl}
+          />
           <div className="min-w-0">
-            <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">{isHomeroom ? 'Guru & Wali Kelas' : 'Guru'}</p>
-            <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">Halo, {displayName}{getRoleGreeting(currentUser?.roles)}</h1>
-            <p className="mt-2 text-sm leading-6 text-muted">Pantau agenda mengajar, presensi yang belum selesai, perangkat ajar, dan nilai harian dari satu beranda.</p>
+            <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">
+              {isHomeroom ? 'Guru & Wali Kelas' : 'Guru'}
+            </p>
+            <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">
+              Halo, {displayName}
+              {getRoleGreeting(currentUser?.roles)}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Pantau agenda mengajar, presensi yang belum selesai, perangkat
+              ajar, dan nilai harian dari satu beranda.
+            </p>
           </div>
         </div>
       </section>
 
       <TeacherDashboardSummary isHomeroom={isHomeroom} />
-      <RoleSection description="Akses pendukung yang sekarang diringkas dari navbar mobile." title="Aksi Lanjutan">
-        <RoleActionCard href="/teacher/teaching-plans" label="Perangkat Ajar" description="Kelola program, modul ajar, KKTP, dan buku KBM." />
-        <RoleActionCard href="/teacher/notifications" label="Inbox Guru" description="Lihat notifikasi revisi, presensi, dan tindak lanjut akademik." />
-        <RoleActionCard href="/teacher/profile" label="Profil & Telegram" description="Kelola foto profil, sandi, sesi aktif, dan aktivasi Telegram." />
+      <RoleSection
+        description="Akses pendukung yang sekarang diringkas dari navbar mobile."
+        title="Aksi Lanjutan"
+      >
+        <RoleActionCard
+          href="/teacher/teaching-plans"
+          label="Perangkat Ajar"
+          description="Kelola program, modul ajar, KKTP, dan buku KBM."
+        />
+        <RoleActionCard
+          href="/teacher/notifications"
+          label="Inbox Guru"
+          description="Lihat notifikasi revisi, presensi, dan tindak lanjut akademik."
+        />
+        <RoleActionCard
+          href="/teacher/profile"
+          label="Profil & Telegram"
+          description="Kelola foto profil, sandi, sesi aktif, dan aktivasi Telegram."
+        />
         {isHomeroom ? (
-          <RoleActionCard href="/homeroom/leave-requests" label="Izin/Sakit" description="Review pengajuan izin atau sakit dari wali murid kelas binaan." />
+          <RoleActionCard
+            href="/homeroom/leave-requests"
+            label="Izin/Sakit"
+            description="Review pengajuan izin atau sakit dari wali murid kelas binaan."
+          />
         ) : null}
       </RoleSection>
     </>
@@ -46,10 +81,16 @@ export function TeacherHome({
 }
 
 function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
-  const [summary, setSummary] = useState<TeacherDashboardSummaryData | null>(null);
+  const [summary, setSummary] = useState<TeacherDashboardSummaryData | null>(
+    null
+  );
   const [todayAgendas, setTodayAgendas] = useState<DailyAgenda[]>([]);
-  const [agendaListState, setAgendaListState] = useState<'loading' | 'success' | 'error'>('loading');
-  const [state, setState] = useState<'loading' | 'success' | 'error'>('loading');
+  const [agendaListState, setAgendaListState] = useState<
+    'loading' | 'success' | 'error'
+  >('loading');
+  const [state, setState] = useState<'loading' | 'success' | 'error'>(
+    'loading'
+  );
   const today = useMemo(() => getLocalDateOnly(), []);
 
   useEffect(() => {
@@ -60,14 +101,27 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
 
       try {
         const response = await api.getMyDashboard();
-        void api.getMyAgendas(today).then((agendaResponse) => {
-          if (!ignore) {
-            setTodayAgendas(agendaResponse.data.sort((a, b) =>
-              (a.schedule?.startsAt ?? a.effectiveStartsAt ?? '').localeCompare(b.schedule?.startsAt ?? b.effectiveStartsAt ?? ''),
-            ));
-            setAgendaListState('success');
-          }
-        }).catch(() => { if (!ignore) setAgendaListState('error'); });
+        void api
+          .getMyAgendas(today)
+          .then((agendaResponse) => {
+            if (!ignore) {
+              setTodayAgendas(
+                agendaResponse.data.sort((a, b) =>
+                  (
+                    a.schedule?.startsAt ??
+                    a.effectiveStartsAt ??
+                    ''
+                  ).localeCompare(
+                    b.schedule?.startsAt ?? b.effectiveStartsAt ?? ''
+                  )
+                )
+              );
+              setAgendaListState('success');
+            }
+          })
+          .catch(() => {
+            if (!ignore) setAgendaListState('error');
+          });
 
         if (ignore) {
           return;
@@ -89,12 +143,25 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
     };
   }, [today]);
 
-  const agendaSummary = summary?.agenda ?? { total: 0, submitted: 0, pending: 0, next: null };
+  const agendaSummary = summary?.agenda ?? {
+    total: 0,
+    submitted: 0,
+    pending: 0,
+    next: null,
+  };
   const scheduleSummary = summary?.schedule ?? { today: 0 };
-  const teachingPlanSummary = summary?.teachingPlan ?? { revision: 0, waiting: 0, approved: 0 };
+  const teachingPlanSummary = summary?.teachingPlan ?? {
+    revision: 0,
+    waiting: 0,
+    approved: 0,
+  };
   const assessmentSummary = summary?.assessment ?? { draft: 0 };
   const urgentActions = [
-    { href: '/teacher/extracurricular', label: 'Presensi ekstrakurikuler', value: 'Ekskul Saya' },
+    {
+      href: '/teacher/extracurricular',
+      label: 'Presensi ekstrakurikuler',
+      value: 'Ekskul Saya',
+    },
     agendaSummary.pending > 0
       ? {
           href: '/teacher/attendance',
@@ -123,62 +190,146 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           value: 'Wali kelas',
         }
       : null,
-  ].filter((item): item is { href: string; label: string; value: string } => Boolean(item));
+  ].filter((item): item is { href: string; label: string; value: string } =>
+    Boolean(item)
+  );
 
   return (
     <section className="mt-6 grid min-h-[36rem] items-start gap-4 sm:min-h-[28rem] xl:min-h-[22rem] xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
       <div className="surface-card rounded-[2rem] p-4 sm:p-5">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)] lg:items-start">
           <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">Agenda Hari Ini</p>
+            <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">
+              Agenda Hari Ini
+            </p>
             <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 sm:text-xl">
-              {state === 'loading' ? 'Memuat ringkasan mengajar...' : `${agendaSummary.total} agenda mengajar`}
+              {state === 'loading'
+                ? 'Memuat ringkasan mengajar...'
+                : `${agendaSummary.total} agenda mengajar`}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              {formatReadableDate(today)} · {scheduleSummary.today} sesi pada jadwal mingguan.
+              {formatReadableDate(today)} · {scheduleSummary.today} sesi pada
+              jadwal mingguan.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
-            <TeacherMiniStat label="Total agenda" value={agendaSummary.total} tone="primary" />
-            <TeacherMiniStat label="Jadwal hari ini" value={scheduleSummary.today} tone="neutral" />
-            <TeacherMiniStat label="Sudah submit" value={agendaSummary.submitted} tone="success" />
-            <TeacherMiniStat label="Belum submit" value={agendaSummary.pending} tone={agendaSummary.pending ? 'warning' : 'neutral'} />
+            <TeacherMiniStat
+              label="Total agenda"
+              value={agendaSummary.total}
+              tone="primary"
+            />
+            <TeacherMiniStat
+              label="Jadwal hari ini"
+              value={scheduleSummary.today}
+              tone="neutral"
+            />
+            <TeacherMiniStat
+              label="Sudah submit"
+              value={agendaSummary.submitted}
+              tone="success"
+            />
+            <TeacherMiniStat
+              label="Belum submit"
+              value={agendaSummary.pending}
+              tone={agendaSummary.pending ? 'warning' : 'neutral'}
+            />
           </div>
         </div>
 
         {state === 'error' ? (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-800">
-            Ringkasan guru belum bisa dimuat. Menu tetap bisa dibuka dari pintasan di bawah.
+            Ringkasan guru belum bisa dimuat. Menu tetap bisa dibuka dari
+            pintasan di bawah.
           </p>
         ) : null}
 
         <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[var(--border)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Agenda Hari Ini</h3>
-              <p className="mt-1 text-sm text-muted">Pantau agenda pembelajaran dan buka presensi yang perlu ditindaklanjuti.</p>
+              <h3 className="text-base font-black text-slate-900 dark:text-[var(--text)]">
+                Agenda Hari Ini
+              </h3>
+              <p className="mt-1 text-sm text-muted">
+                Pantau agenda pembelajaran dan buka presensi yang perlu
+                ditindaklanjuti.
+              </p>
             </div>
-            <Link className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-brand-300 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text)]" href="/teacher/schedules">Jadwal lengkap</Link>
+            <Link
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-brand-300 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text)]"
+              href="/teacher/schedules"
+            >
+              Jadwal lengkap
+            </Link>
           </div>
-          {agendaListState === 'loading' ? <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-muted dark:bg-[var(--surface-soft)]">Memuat agenda hari ini…</p> : null}
-          {agendaListState === 'error' ? <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">Agenda hari ini belum bisa dimuat. Silakan coba muat ulang halaman.</p> : null}
-          {agendaListState === 'success' && todayAgendas.length === 0 ? <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-muted dark:bg-[var(--surface-soft)]">Belum ada agenda mengajar yang digenerate untuk hari ini.</p> : null}
+          {agendaListState === 'loading' ? (
+            <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-muted dark:bg-[var(--surface-soft)]">
+              Memuat agenda hari ini…
+            </p>
+          ) : null}
+          {agendaListState === 'error' ? (
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+              Agenda hari ini belum bisa dimuat. Silakan coba muat ulang
+              halaman.
+            </p>
+          ) : null}
+          {agendaListState === 'success' && todayAgendas.length === 0 ? (
+            <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-muted dark:bg-[var(--surface-soft)]">
+              Belum ada agenda mengajar yang digenerate untuk hari ini.
+            </p>
+          ) : null}
           {agendaListState === 'success' && todayAgendas.length > 0 ? (
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {todayAgendas.map((item) => (
-                <article className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-slate-200 p-3 dark:border-[var(--border)]" key={item.id}>
+                <article
+                  className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-slate-200 p-3 dark:border-[var(--border)]"
+                  key={item.id}
+                >
                   <div className="flex items-start gap-3">
                     <div className="shrink-0 rounded-xl bg-blue-50 px-2.5 py-2 text-center dark:bg-blue-400/10">
-                      <p className="text-xs font-black text-brand-700 dark:text-blue-100">{(item.effectiveStartsAt ?? item.schedule?.startsAt ?? '--:--').slice(0, 5)}</p>
-                      <p className="text-[10px] font-semibold text-muted">{(item.effectiveEndsAt ?? item.schedule?.endsAt ?? '--:--').slice(0, 5)}</p>
+                      <p className="text-xs font-black text-brand-700 dark:text-blue-100">
+                        {(
+                          item.effectiveStartsAt ??
+                          item.schedule?.startsAt ??
+                          '--:--'
+                        ).slice(0, 5)}
+                      </p>
+                      <p className="text-[10px] font-semibold text-muted">
+                        {(
+                          item.effectiveEndsAt ??
+                          item.schedule?.endsAt ??
+                          '--:--'
+                        ).slice(0, 5)}
+                      </p>
                     </div>
                     <div className="min-w-0">
-                      <h4 className="truncate text-sm font-black text-slate-900 dark:text-[var(--text)]">{item.subject.name}</h4>
-                      <p className="mt-1 text-sm text-muted">{item.class.name}{item.schedule && 'room' in item.schedule && typeof item.schedule.room === 'string' && item.schedule.room ? ' · Ruang ' + item.schedule.room : ''}</p>
-                      {item.effectivePeriodNumber ? <p className="mt-1 text-xs text-muted">Jam ke-{item.effectivePeriodNumber}</p> : null}
+                      <h4 className="truncate text-sm font-black text-slate-900 dark:text-[var(--text)]">
+                        {item.subject.name}
+                      </h4>
+                      <p className="mt-1 text-sm text-muted">
+                        {item.class.name}
+                        {item.schedule &&
+                        'room' in item.schedule &&
+                        typeof item.schedule.room === 'string' &&
+                        item.schedule.room
+                          ? ' · Ruang ' + item.schedule.room
+                          : ''}
+                      </p>
+                      {item.effectivePeriodNumber ? (
+                        <p className="mt-1 text-xs text-muted">
+                          Jam ke-{item.effectivePeriodNumber}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
-                  <Link className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-brand-700" href="/teacher/attendance">Buka Presensi <span aria-hidden="true" className="ml-2">→</span></Link>
+                  <Link
+                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-brand-700"
+                    href="/teacher/attendance"
+                  >
+                    Buka Presensi{' '}
+                    <span aria-hidden="true" className="ml-2">
+                      →
+                    </span>
+                  </Link>
                 </article>
               ))}
             </div>
@@ -187,14 +338,18 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
 
         <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)]">
           <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-3 dark:border-blue-400/20 dark:bg-blue-400/10">
-            <p className="text-xs font-black text-brand-700">Prioritas berikutnya</p>
+            <p className="text-xs font-black text-brand-700">
+              Prioritas berikutnya
+            </p>
             {agendaSummary.next ? (
               <div className="mt-2 min-w-0">
                 <h3 className="truncate text-base font-black text-slate-900 dark:text-[var(--text)]">
                   {agendaSummary.next.subjectName}
                 </h3>
                 <p className="mt-1 text-sm font-semibold text-muted">
-                  {agendaSummary.next.className} · {agendaSummary.next.startsAt ?? '--:--'}-{agendaSummary.next.endsAt ?? '--:--'}
+                  {agendaSummary.next.className} ·{' '}
+                  {agendaSummary.next.startsAt ?? '--:--'}-
+                  {agendaSummary.next.endsAt ?? '--:--'}
                 </p>
                 <p className="mt-2 text-xs font-black text-slate-600">
                   {getAgendaLabel(agendaSummary.next.state)}
@@ -207,7 +362,9 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
             )}
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
-            <p className="text-xs font-black text-slate-600 dark:text-[var(--text-soft)]">Aksi cepat</p>
+            <p className="text-xs font-black text-slate-600 dark:text-[var(--text-soft)]">
+              Aksi cepat
+            </p>
             <div className="mt-2 min-h-32 space-y-2">
               {urgentActions.slice(0, 3).map((action) => (
                 <Link
@@ -216,7 +373,9 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                   key={action.href}
                 >
                   <span className="min-w-0 truncate">{action.label}</span>
-                  <span className="shrink-0 text-xs text-muted">{action.value}</span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {action.value}
+                  </span>
                 </Link>
               ))}
               {urgentActions.length === 0 ? (
@@ -232,8 +391,12 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
       <div className="surface-card rounded-[2rem] p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">Tugas Akademik</p>
-            <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-[var(--text)]">Yang perlu dipantau</h2>
+            <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">
+              Tugas Akademik
+            </p>
+            <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-[var(--text)]">
+              Yang perlu dipantau
+            </h2>
           </div>
           {isHomeroom ? (
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-100">
@@ -243,10 +406,26 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <TeacherMiniStat label="Revisi ajar" value={teachingPlanSummary.revision} tone={teachingPlanSummary.revision ? 'warning' : 'neutral'} />
-          <TeacherMiniStat label="Disetujui" value={teachingPlanSummary.approved} tone="success" />
-          <TeacherMiniStat label="Menunggu KS" value={teachingPlanSummary.waiting} tone={teachingPlanSummary.waiting ? 'primary' : 'neutral'} />
-          <TeacherMiniStat label="Draft nilai" value={assessmentSummary.draft} tone={assessmentSummary.draft ? 'warning' : 'neutral'} />
+          <TeacherMiniStat
+            label="Revisi ajar"
+            value={teachingPlanSummary.revision}
+            tone={teachingPlanSummary.revision ? 'warning' : 'neutral'}
+          />
+          <TeacherMiniStat
+            label="Disetujui"
+            value={teachingPlanSummary.approved}
+            tone="success"
+          />
+          <TeacherMiniStat
+            label="Menunggu KS"
+            value={teachingPlanSummary.waiting}
+            tone={teachingPlanSummary.waiting ? 'primary' : 'neutral'}
+          />
+          <TeacherMiniStat
+            label="Draft nilai"
+            value={assessmentSummary.draft}
+            tone={assessmentSummary.draft ? 'warning' : 'neutral'}
+          />
         </div>
       </div>
     </section>
@@ -263,10 +442,14 @@ function TeacherMiniStat({
   value: number;
 }) {
   const toneClass = {
-    neutral: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-[var(--border)] dark:bg-[var(--surface-soft)] dark:text-[var(--text)]',
-    primary: 'border-blue-100 bg-blue-50 text-brand-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100',
-    success: 'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100',
-    warning: 'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100',
+    neutral:
+      'border-slate-200 bg-slate-50 text-slate-700 dark:border-[var(--border)] dark:bg-[var(--surface-soft)] dark:text-[var(--text)]',
+    primary:
+      'border-blue-100 bg-blue-50 text-brand-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100',
+    success:
+      'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100',
+    warning:
+      'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100',
   }[tone];
 
   return (
@@ -277,9 +460,13 @@ function TeacherMiniStat({
   );
 }
 
-function getLocalDateOnly() { return getSchoolDateKey(); }
+function getLocalDateOnly() {
+  return getSchoolDateKey();
+}
 
-function formatReadableDate(value: string) { return formatSchoolDate(value); }
+function formatReadableDate(value: string) {
+  return formatSchoolDate(value);
+}
 
 function getAgendaLabel(state?: string | null) {
   if (state === 'SUBMITTED') return 'Presensi sudah dikirim';
