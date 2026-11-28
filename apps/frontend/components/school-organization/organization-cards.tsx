@@ -1,8 +1,8 @@
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { UserRound } from 'lucide-react';
 import type { Position, Teacher } from './organization-model';
 
-type ProfileCardData = {
+export type OrganizationCardData = {
   title: string;
   name: string;
   detail?: string | null;
@@ -12,7 +12,7 @@ type ProfileCardData = {
 };
 
 type ProfileCardProps = {
-  data: ProfileCardData;
+  data: OrganizationCardData;
   avatarSize: number;
   contentScale: number;
 };
@@ -24,32 +24,27 @@ export function OrganizationProfileCard({
 }: ProfileCardProps) {
   const palette = {
     blue: {
-      panel:
-        'border-blue-300 bg-blue-50/95 dark:border-blue-800 dark:bg-slate-900',
+      panel: 'border-blue-300 bg-blue-50/95 dark:border-blue-800 dark:bg-slate-900',
       bar: 'bg-blue-600',
       text: 'text-blue-700 dark:text-blue-300',
     },
     teal: {
-      panel:
-        'border-teal-300 bg-teal-50/95 dark:border-teal-800 dark:bg-slate-900',
+      panel: 'border-teal-300 bg-teal-50/95 dark:border-teal-800 dark:bg-slate-900',
       bar: 'bg-teal-600',
       text: 'text-teal-700 dark:text-teal-300',
     },
     amber: {
-      panel:
-        'border-amber-300 bg-amber-50/95 dark:border-amber-800 dark:bg-slate-900',
+      panel: 'border-amber-300 bg-amber-50/95 dark:border-amber-800 dark:bg-slate-900',
       bar: 'bg-amber-600',
       text: 'text-amber-700 dark:text-amber-300',
     },
     violet: {
-      panel:
-        'border-violet-300 bg-violet-50/95 dark:border-violet-800 dark:bg-slate-900',
+      panel: 'border-violet-300 bg-violet-50/95 dark:border-violet-800 dark:bg-slate-900',
       bar: 'bg-violet-600',
       text: 'text-violet-700 dark:text-violet-300',
     },
     sky: {
-      panel:
-        'border-sky-300 bg-sky-50/95 dark:border-sky-800 dark:bg-slate-900',
+      panel: 'border-sky-300 bg-sky-50/95 dark:border-sky-800 dark:bg-slate-900',
       bar: 'bg-sky-600',
       text: 'text-sky-700 dark:text-sky-300',
     },
@@ -124,6 +119,76 @@ export function OrganizationProfileCard({
   );
 }
 
+type OrganizationNodeCardProps = {
+  item: Position;
+  data?: OrganizationCardData;
+  children?: ReactNode;
+  x: number;
+  y: number;
+  cardWidth: number;
+  cardHeight: number;
+  expandedCardHeight?: number;
+  expanded?: boolean;
+  editing: boolean;
+  selected: boolean;
+  selectedGroup?: boolean;
+  contentScale: number;
+  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>, item: Position) => void;
+};
+
+export function OrganizationNodeCard({
+  item,
+  data,
+  children,
+  x,
+  y,
+  cardWidth,
+  cardHeight,
+  expandedCardHeight,
+  expanded = false,
+  editing,
+  selected,
+  selectedGroup = false,
+  contentScale,
+  onPointerDown,
+}: OrganizationNodeCardProps) {
+  const height = editing && expanded && expandedCardHeight
+    ? expandedCardHeight
+    : cardHeight;
+
+  return (
+    <div
+      data-org-card="true"
+      data-homeroom-card={item.id.startsWith('homeroom:') ? 'true' : undefined}
+      onPointerDown={(event) => onPointerDown(event, item)}
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        width: cardWidth,
+        height,
+        boxSizing: 'border-box',
+        touchAction: 'none',
+        cursor: editing ? 'grab' : 'default',
+      }}
+      className={`org-print-node z-10 overflow-visible transition-shadow ${editing && selected ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
+    >
+      {data ? (
+        <OrganizationProfileCard
+          data={data}
+          avatarSize={cardHeight}
+          contentScale={contentScale}
+        />
+      ) : children}
+      {editing && selectedGroup && (
+        <span className="absolute right-1 top-0 z-30 rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow">
+          Grup
+        </span>
+      )}
+    </div>
+  );
+}
+
 type CanvasCardProps = {
   item: Position;
   teachers: Teacher[];
@@ -136,7 +201,7 @@ type CanvasCardProps = {
   selectedCardIds: string[];
   contentScale: number;
   onCardPointerDown: (
-    event: ReactPointerEvent<HTMLElement>,
+    event: ReactPointerEvent<HTMLDivElement>,
     item: Position
   ) => void;
 };
@@ -156,8 +221,6 @@ export function OrganizationCanvasCard({
 }: CanvasCardProps) {
   const teacher = teachers.find((person) => person.id === item.teacherId);
   const name = item.personName ?? teacher?.name ?? 'Belum ditentukan';
-  const nip = item.nip ?? teacher?.nip;
-  const photoUrl = teacher?.photoUrl ?? item.photoUrl;
   const point = nodePositions.get(item.id) ?? { x: 80, y: 80 };
   const accent =
     item.id === 'principal'
@@ -171,41 +234,26 @@ export function OrganizationCanvasCard({
             : 'sky';
 
   return (
-    <article
-      data-org-card="true"
-      onPointerDown={(event) => onCardPointerDown(event, item)}
-      style={{
-        position: 'absolute',
-        left: 950 + (point.x - 950) * (cardWidth / 220),
-        top: point.y,
-        width: cardWidth,
-        height:
-          editing && selectedCardId === item.id
-            ? expandedCardHeight
-            : cardHeight,
-        touchAction: 'none',
-        cursor: editing ? 'grab' : 'default',
+    <OrganizationNodeCard
+      item={item}
+      data={{
+        title: item.title || 'Jabatan belum diisi',
+        name,
+        nip: item.nip ?? teacher?.nip,
+        photoUrl: teacher?.photoUrl ?? item.photoUrl,
+        accent,
       }}
-      className={`org-print-node z-10 overflow-visible transition-shadow ${editing && selectedCardIds.includes(item.id) ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
-    >
-      <OrganizationProfileCard
-        data={{
-          title: item.title || 'Jabatan belum diisi',
-          name,
-          nip,
-          photoUrl,
-          accent,
-        }}
-        avatarSize={cardHeight}
-        contentScale={contentScale}
-      />
-      {editing &&
-        selectedCardIds.length > 1 &&
-        selectedCardIds.includes(item.id) && (
-          <span className="absolute right-1 top-0 z-30 rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow">
-            Grup
-          </span>
-        )}
-    </article>
+      x={950 + (point.x - 950) * (cardWidth / 220)}
+      y={point.y}
+      cardWidth={cardWidth}
+      cardHeight={cardHeight}
+      expandedCardHeight={expandedCardHeight}
+      expanded={selectedCardId === item.id}
+      editing={editing}
+      selected={selectedCardIds.includes(item.id)}
+      selectedGroup={selectedCardIds.length > 1 && selectedCardIds.includes(item.id)}
+      contentScale={contentScale}
+      onPointerDown={onCardPointerDown}
+    />
   );
 }

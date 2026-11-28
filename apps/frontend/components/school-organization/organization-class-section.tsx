@@ -2,7 +2,7 @@
 
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Users } from 'lucide-react';
-import { OrganizationProfileCard } from './organization-cards';
+import { OrganizationNodeCard } from './organization-cards';
 import type {
   ConnectorMap,
   OrganizationClass,
@@ -109,30 +109,18 @@ export function OrganizationClassSection({
       <>
         {classCards.length > 0 && (
           <>
-            {classItems.map(({ item, x, y }) => (
-              <div
-                key={'homeroom-' + item.id}
-                data-homeroom-card="true"
-                onPointerDown={(event) =>
-                  beginCardPress(event, {
-                    id: 'homeroom:' + item.id,
-                    title: 'Wali Kelas',
-                    category: 'Wali Kelas',
-                    sortOrder: 9998,
-                  })
-                }
-                className={`absolute z-10 overflow-visible transition-shadow ${editing && selectedCardIds.includes('homeroom:' + item.id) ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
-                style={{
-                  left: x,
-                  top: y,
-                  width: cardWidth,
-                  height: cardHeight,
-                  boxSizing: 'border-box',
-                  touchAction: 'none',
-                  cursor: editing ? 'grab' : 'default',
-                }}
-              >
-                <OrganizationProfileCard
+            {classItems.map(({ item, x, y }) => {
+              const cardId = 'homeroom:' + item.id;
+              const cardPosition: Position = {
+                id: cardId,
+                title: 'Wali Kelas',
+                category: 'Wali Kelas',
+                sortOrder: 9998,
+              };
+              return (
+                <OrganizationNodeCard
+                  key={cardId}
+                  item={cardPosition}
                   data={{
                     title: 'Wali Kelas',
                     name: item.teacherName ?? 'Belum ditentukan',
@@ -141,49 +129,53 @@ export function OrganizationClassSection({
                     photoUrl: item.photoUrl,
                     accent: 'amber',
                   }}
-                  avatarSize={cardHeight}
+                  x={x}
+                  y={y}
+                  cardWidth={cardWidth}
+                  cardHeight={cardHeight}
+                  expandedCardHeight={expandedCardHeight}
+                  editing={editing}
+                  selected={selectedCardIds.includes(cardId)}
                   contentScale={contentScale}
+                  onPointerDown={beginCardPress}
                 />
-              </div>
-            ))}
+              );
+            })}
           </>
         )}
-        <div
-          data-org-card="true"
-          onPointerDown={(event) =>
-            beginCardPress(event, {
-              id: '__students__',
-              title: 'Peserta Didik',
-              category: 'Peserta Didik',
-              sortOrder: 9999,
-              locked: true,
-            })
-          }
-          style={{
-            position: 'absolute',
-            left: sx,
-            top: studentY,
-            width: cardWidth,
-            height: cardHeight,
-            touchAction: 'none',
-            cursor: editing ? 'grab' : 'default',
+        <OrganizationNodeCard
+          item={{
+            id: '__students__',
+            title: 'Peserta Didik',
+            category: 'Peserta Didik',
+            sortOrder: 9999,
+            locked: true,
           }}
-          className={`z-10 rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-card to-orange-50 px-3 text-center shadow-[0_8px_24px_-12px_rgba(180,83,9,0.45)] dark:from-amber-950/40 dark:to-orange-950/30 ${cardHeight <= 70 ? 'py-1' : 'py-3'} ${editing && selectedCardId === '__students__' ? 'ring-2 ring-blue-500' : ''}`}
+          x={sx}
+          y={studentY}
+          cardWidth={cardWidth}
+          cardHeight={cardHeight}
+          editing={editing}
+          selected={selectedCardIds.includes('__students__')}
+          contentScale={contentScale}
+          onPointerDown={beginCardPress}
         >
-          <Users
-            size={cardHeight <= 70 ? 14 : 22}
-            className="mx-auto mb-1 text-amber-600"
-          />
-          <p className="text-xs font-bold">PESERTA DIDIK</p>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
-            Seluruh peserta didik
-          </p>
-          {editing && selectedCardId === '__students__' && (
-            <p className="mt-1 text-[9px] font-bold text-blue-700 dark:text-blue-300">
-              Hubungkan dengan garis manual
+          <div className={`grid h-full w-full place-content-center rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-card to-orange-50 px-3 text-center shadow-[0_8px_24px_-12px_rgba(180,83,9,0.45)] dark:from-amber-950/40 dark:to-orange-950/30 ${cardHeight <= 70 ? 'py-1' : 'py-3'}`}>
+            <Users
+              size={cardHeight <= 70 ? 14 : 22}
+              className="mx-auto mb-1 text-amber-600"
+            />
+            <p className="text-xs font-bold">PESERTA DIDIK</p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">
+              Seluruh peserta didik
             </p>
-          )}
-        </div>
+            {editing && selectedCardId === '__students__' && (
+              <p className="mt-1 text-[9px] font-bold text-blue-700 dark:text-blue-300">
+                Hubungkan dengan garis manual
+              </p>
+            )}
+          </div>
+        </OrganizationNodeCard>
       </>
     );
   })();
