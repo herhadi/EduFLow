@@ -36,191 +36,24 @@ import { PrintPreview } from '../print/print-preview';
 import { HomeroomCardEditor } from './homeroom-card-editor';
 import { getOrganizationCardLayout, snapCardPosition } from './card-layout';
 import { OrganizationCardEditor } from './organization-card-editor';
+import {
+  OrganizationCanvasCard,
+  OrganizationProfileCard,
+} from './organization-cards';
 
-type Teacher = {
-  id: string;
-  name: string;
-  nip?: string | null;
-  photoUrl?: string | null;
-};
-type Position = {
-  id: string;
-  title: string;
-  personName?: string | null;
-  teacherId?: string | null;
-  category: string;
-  sortOrder: number;
-  locked?: boolean;
-  nip?: string | null;
-  photoUrl?: string | null;
-  x?: number;
-  y?: number;
-};
-type OrganizationClass = {
-  id: string;
-  name: string;
-  grade?: string | null;
-  teacherId?: string | null;
-  teacherName?: string | null;
-  nip?: string | null;
-  photoUrl?: string | null;
-};
-type OrganizationResponse = {
-  positions: Position[];
-  defaults: Position[];
-  schoolYear?: { id: string; name: string } | null;
-  classes?: OrganizationClass[];
-};
-type UploadResponse = { data?: Teacher; message?: string };
+import {
+  normalizeConnectors,
+  shiftAttachedConnectors,
+  type CardMove,
+  type Connector,
+  type ConnectorMap,
+  type OrganizationClass,
+  type OrganizationResponse,
+  type Position,
+  type Teacher,
+  type UploadResponse,
+} from './organization-model';
 
-type Connector = {
-  start?: { x: number; y: number };
-  end?: { x: number; y: number };
-  points?: Array<{ x: number; y: number }>;
-  type?: 'line' | 'rect';
-  hidden?: boolean;
-};
-type ConnectorMap = Record<string, Connector>;
-
-function normalizeConnectors(input: Record<string, Connector>): ConnectorMap {
-  const entries = Object.entries(input).filter(
-    ([key, value]) =>
-      key.startsWith('shape:') &&
-      ((value.start && value.end) || (value.points && value.points.length >= 2))
-  );
-  const connectedPoints = entries.flatMap(([, value]) =>
-    value.points?.length
-      ? value.points
-      : [value.start, value.end].filter(
-          (point): point is { x: number; y: number } => Boolean(point)
-        )
-  );
-  return Object.fromEntries(
-    [
-      ...entries,
-      ...Object.entries(input).filter(
-        ([key, value]) =>
-          key.startsWith('node:') &&
-          Boolean(value.start) &&
-          connectedPoints.some(
-            (point) =>
-              Math.hypot(point.x - value.start!.x, point.y - value.start!.y) < 1
-          )
-      ),
-    ].map(([key, value]) => {
-      const cleanKey = key.replace(/^`|`$/g, '');
-      const points =
-        value.points && value.points.length >= 2 ? value.points : undefined;
-      return [
-        cleanKey,
-        {
-          ...value,
-          start: value.start ?? points?.[0],
-          end: value.end ?? points?.[points.length - 1],
-          type: value.type === 'rect' ? 'rect' : 'line',
-        },
-      ];
-    })
-  );
-}
-
-type CardMove = {
-  from: { x: number; y: number };
-  to: { x: number; y: number };
-};
-
-function shiftAttachedConnectors(
-  connectors: ConnectorMap,
-  moves: CardMove[],
-  width: number,
-  height: number
-): ConnectorMap {
-  if (!moves.length) return connectors;
-  const findDelta = (point: { x: number; y: number }) => {
-    let best: { dx: number; dy: number; distance: number } | null = null;
-    for (const move of moves) {
-      const sides = [
-        {
-          old: { x: move.from.x + width / 2, y: move.from.y },
-          next: { x: move.to.x + width / 2, y: move.to.y },
-        },
-        {
-          old: { x: move.from.x + width / 2, y: move.from.y + height },
-          next: { x: move.to.x + width / 2, y: move.to.y + height },
-        },
-        {
-          old: { x: move.from.x, y: move.from.y + height / 2 },
-          next: { x: move.to.x, y: move.to.y + height / 2 },
-        },
-        {
-          old: { x: move.from.x + width, y: move.from.y + height / 2 },
-          next: { x: move.to.x + width, y: move.to.y + height / 2 },
-        },
-      ];
-      for (const side of sides) {
-        const distance = Math.hypot(side.old.x - point.x, side.old.y - point.y);
-        if (distance <= 90 && (!best || distance < best.distance))
-          best = {
-            dx: side.next.x - point.x,
-            dy: side.next.y - point.y,
-            distance,
-          };
-      }
-    }
-    return best ? { dx: best.dx, dy: best.dy } : null;
-  };
-  return Object.fromEntries(
-    Object.entries(connectors).map(([key, connector]) => {
-      if (!key.startsWith('shape:') || connector.type !== 'line')
-        return [key, connector];
-      let points = connector.points?.length
-        ? [...connector.points]
-        : [connector.start, connector.end].filter(
-            (point): point is { x: number; y: number } => Boolean(point)
-          );
-      if (points.length < 2) return [key, connector];
-      const first = findDelta(points[0]),
-        last = findDelta(points[points.length - 1]);
-      if (!first && !last) return [key, connector];
-      const oldFirst = { ...points[0] },
-        oldLast = { ...points[points.length - 1] };
-      if (first)
-        points[0] = { x: points[0].x + first.dx, y: points[0].y + first.dy };
-      if (last)
-        points[points.length - 1] = {
-          x: points[points.length - 1].x + last.dx,
-          y: points[points.length - 1].y + last.dy,
-        };
-      if (points.length > 2 && first) {
-        const next = points[1];
-        if (Math.abs(next.x - oldFirst.x) >= Math.abs(next.y - oldFirst.y))
-          next.y = points[0].y;
-        else next.x = points[0].x;
-      }
-      if (points.length > 2 && last) {
-        const prev = points[points.length - 2];
-        if (Math.abs(oldLast.x - prev.x) >= Math.abs(oldLast.y - prev.y))
-          prev.y = points[points.length - 1].y;
-        else prev.x = points[points.length - 1].x;
-      }
-      if (
-        points.length === 2 &&
-        Math.abs(points[0].x - points[1].x) > 1 &&
-        Math.abs(points[0].y - points[1].y) > 1
-      )
-        points = [points[0], { x: points[1].x, y: points[0].y }, points[1]];
-      return [
-        key,
-        {
-          ...connector,
-          start: points[0],
-          end: points[points.length - 1],
-          points,
-        },
-      ];
-    })
-  );
-}
 export function SchoolOrganization() {
   const [roles, setRoles] = useState<string[]>([]);
   useEffect(() => {
@@ -1451,169 +1284,6 @@ export function SchoolOrganization() {
     pressRef.current = null;
   }
 
-  const renderProfileCardContent = (data: {
-    title: string;
-    name: string;
-    detail?: string | null;
-    nip?: string | null;
-    photoUrl?: string | null;
-    accent: 'blue' | 'teal' | 'amber' | 'violet' | 'sky';
-  }) => {
-    const palette = {
-      blue: {
-        panel:
-          'border-blue-300 bg-blue-50/95 dark:border-blue-800 dark:bg-slate-900',
-        bar: 'bg-blue-600',
-        text: 'text-blue-700 dark:text-blue-300',
-      },
-      teal: {
-        panel:
-          'border-teal-300 bg-teal-50/95 dark:border-teal-800 dark:bg-slate-900',
-        bar: 'bg-teal-600',
-        text: 'text-teal-700 dark:text-teal-300',
-      },
-      amber: {
-        panel:
-          'border-amber-300 bg-amber-50/95 dark:border-amber-800 dark:bg-slate-900',
-        bar: 'bg-amber-600',
-        text: 'text-amber-700 dark:text-amber-300',
-      },
-      violet: {
-        panel:
-          'border-violet-300 bg-violet-50/95 dark:border-violet-800 dark:bg-slate-900',
-        bar: 'bg-violet-600',
-        text: 'text-violet-700 dark:text-violet-300',
-      },
-      sky: {
-        panel:
-          'border-sky-300 bg-sky-50/95 dark:border-sky-800 dark:bg-slate-900',
-        bar: 'bg-sky-600',
-        text: 'text-sky-700 dark:text-sky-300',
-      },
-    }[data.accent];
-    const avatarSize = cardHeight;
-    return (
-      <div className="relative h-full w-full overflow-visible">
-        <div
-          data-profile-card-panel="true"
-          className={`absolute inset-y-0 overflow-hidden rounded-2xl border shadow-[0_8px_22px_-12px_rgba(15,23,42,0.38)] ${palette.panel}`}
-          style={{ left: avatarSize * 0.36, right: 0 }}
-        >
-          <div className={`h-1.5 w-full ${palette.bar}`} />
-          <div
-            className="flex h-[calc(100%-6px)] min-w-0 flex-col justify-center text-left"
-            style={{ paddingLeft: avatarSize * 0.72 + 12, paddingRight: 14 }}
-          >
-            <p
-              className={`mb-1 line-clamp-2 font-extrabold uppercase leading-tight tracking-[0.09em] ${palette.text}`}
-              style={{ fontSize: 8.5 * contentScale }}
-            >
-              {data.title}
-            </p>
-            <p
-              className="break-words [overflow-wrap:anywhere] font-extrabold leading-tight text-slate-950 dark:text-white"
-              style={{ fontSize: 12 * contentScale }}
-            >
-              {data.name}
-            </p>
-            {data.detail && (
-              <p
-                className="mt-0.5 truncate font-bold text-slate-600 dark:text-slate-300"
-                style={{ fontSize: 9 * contentScale }}
-              >
-                {data.detail}
-              </p>
-            )}
-            <p
-              className="mt-1 truncate font-medium text-slate-500 dark:text-slate-400"
-              style={{ fontSize: 8.5 * contentScale }}
-            >
-              NIP: {data.nip || '—'}
-            </p>
-          </div>
-        </div>
-        <div
-          className="absolute left-0 top-1/2 z-20 grid -translate-y-1/2 place-items-center rounded-full border-[5px] border-white bg-white p-1 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.42)] ring-1 ring-slate-300 dark:border-slate-800 dark:bg-slate-800 dark:ring-slate-600"
-          style={{
-            width: avatarSize,
-            height: avatarSize,
-            minWidth: avatarSize,
-            minHeight: avatarSize,
-          }}
-        >
-          <div className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-gradient-to-br from-slate-200 to-slate-400 text-slate-700 dark:from-slate-600 dark:to-slate-800 dark:text-white">
-            {data.photoUrl ? (
-              <img
-                src={data.photoUrl}
-                alt={`Foto ${data.name}`}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <UserRound
-                size={avatarSize * 0.48}
-                strokeWidth={1.6}
-                className="text-slate-500 dark:text-slate-300"
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const renderCanvasCard = (item: Position) => {
-    const teacher = teachers.find((person) => person.id === item.teacherId);
-    const name = item.personName ?? teacher?.name ?? 'Belum ditentukan';
-    const nip = item.nip ?? teacher?.nip;
-    const photoUrl = teacher?.photoUrl ?? item.photoUrl;
-    const point = nodePositions.get(item.id) ?? { x: 80, y: 80 };
-    const accent =
-      item.id === 'principal'
-        ? 'blue'
-        : item.category === 'Wakil Kepala Sekolah'
-          ? 'teal'
-          : item.category === 'Tenaga Kependidikan'
-            ? 'amber'
-            : item.category === 'Koordinator'
-              ? 'violet'
-              : 'sky';
-    return (
-      <article
-        key={item.id}
-        data-org-card="true"
-        onPointerDown={(event) => beginCardPress(event, item)}
-        style={{
-          position: 'absolute',
-          left: 950 + (point.x - 950) * (cardWidth / 220),
-          top: point.y,
-          width: cardWidth,
-          height:
-            editing && selectedCardId === item.id
-              ? expandedCardHeight
-              : cardHeight,
-          touchAction: 'none',
-          cursor: editing ? 'grab' : 'default',
-        }}
-        className={`org-print-node z-10 overflow-visible transition-shadow ${editing && selectedCardIds.includes(item.id) ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
-      >
-        {renderProfileCardContent({
-          title: item.title || 'Jabatan belum diisi',
-          name,
-          nip,
-          photoUrl,
-          accent,
-        })}
-        {editing &&
-          selectedCardIds.length > 1 &&
-          selectedCardIds.includes(item.id) && (
-            <span className="absolute right-1 top-0 z-30 rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow">
-              Grup
-            </span>
-          )}
-      </article>
-    );
-  };
-
   const openPrintView = () => {
     const source = printSourceRef.current;
     if (!source) return;
@@ -2411,7 +2081,22 @@ export function SchoolOrganization() {
                   )}
               </svg>
 
-              {positions.map(renderCanvasCard)}
+              {positions.map((item) => (
+                <OrganizationCanvasCard
+                  key={item.id}
+                  item={item}
+                  teachers={teachers}
+                  nodePositions={nodePositions}
+                  cardWidth={cardWidth}
+                  cardHeight={cardHeight}
+                  expandedCardHeight={expandedCardHeight}
+                  editing={editing}
+                  selectedCardId={selectedCardId}
+                  selectedCardIds={selectedCardIds}
+                  contentScale={contentScale}
+                  onCardPointerDown={beginCardPress}
+                />
+              ))}
               {(() => {
                 const columns = Math.min(4, Math.max(1, classCards.length));
                 const classRows = Math.ceil(classCards.length / columns);
@@ -2505,14 +2190,18 @@ export function SchoolOrganization() {
                               cursor: editing ? 'grab' : 'default',
                             }}
                           >
-                            {renderProfileCardContent({
-                              title: 'Wali Kelas',
-                              name: item.teacherName ?? 'Belum ditentukan',
-                              detail: item.name,
-                              nip: item.nip,
-                              photoUrl: item.photoUrl,
-                              accent: 'amber',
-                            })}
+                            <OrganizationProfileCard
+                              data={{
+                                title: 'Wali Kelas',
+                                name: item.teacherName ?? 'Belum ditentukan',
+                                detail: item.name,
+                                nip: item.nip,
+                                photoUrl: item.photoUrl,
+                                accent: 'amber',
+                              }}
+                              avatarSize={cardHeight}
+                              contentScale={contentScale}
+                            />
                           </div>
                         ))}
                       </>
