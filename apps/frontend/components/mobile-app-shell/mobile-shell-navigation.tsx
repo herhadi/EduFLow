@@ -36,19 +36,14 @@ import {
 import { clearBrowserSession } from '../../lib/session';
 import { NotificationBadge } from '../ui/notification-badge';
 import { ThemeToggle } from '../ui/theme-toggle';
-import {
-  isBottomNavItemActive,
-  type ShellUser,
-} from './mobile-shell-utils';
+import { isBottomNavItemActive, type ShellUser } from './mobile-shell-utils';
 
-export function MobileGreeting({
-  currentUser,
-}: {
-  currentUser: ShellUser;
-}) {
+export function MobileGreeting({ currentUser }: { currentUser: ShellUser }) {
   const displayName =
     currentUser?.name ?? currentUser?.username ?? 'Pengguna EduFlow';
-  const displayRole = getRoleGreetingLabels(currentUser?.roles ?? []).join(', ');
+  const displayRole = getRoleGreetingLabels(currentUser?.roles ?? []).join(
+    ', '
+  );
 
   return (
     <div className="surface-card mb-3 rounded-[1.5rem] px-4 py-3 min-[390px]:hidden">
@@ -63,11 +58,7 @@ export function MobileGreeting({
   );
 }
 
-export function AppTopBar({
-  currentUser,
-}: {
-  currentUser: ShellUser;
-}) {
+export function AppTopBar({ currentUser }: { currentUser: ShellUser }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +88,9 @@ export function AppTopBar({
 
   const displayName =
     currentUser?.name ?? currentUser?.username ?? 'Pengguna EduFlow';
-  const displayRole = getRoleGreetingLabels(currentUser?.roles ?? []).join(', ');
+  const displayRole = getRoleGreetingLabels(currentUser?.roles ?? []).join(
+    ', '
+  );
 
   return (
     <header className="app-topbar px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur-xl sm:px-6">
@@ -132,7 +125,9 @@ export function AppTopBar({
               {displayRole}
             </p>
           </div>
-          <div className="hidden sm:block"><ThemeToggle compact /></div>
+          <div className="hidden sm:block">
+            <ThemeToggle compact />
+          </div>
           <button
             className="hidden rounded-full bg-red-600 px-3 py-2 text-xs font-black text-white transition hover:bg-red-700 sm:block"
             onClick={() => void handleLogout()}
@@ -185,7 +180,10 @@ export function BottomNavigation({
   const defaultMore = defaults.flatMap((item) => item.children ?? []);
   const allAllowed = [...defaultPrimary, ...defaultMore];
   const roleGroups = getNavigationRoleGroups(roles);
-  const [layout, setLayout] = useState<{ primary: NavigationItem[]; more: NavigationItem[] }>({
+  const [layout, setLayout] = useState<{
+    primary: NavigationItem[];
+    more: NavigationItem[];
+  }>({
     primary: defaultPrimary,
     more: defaultMore,
   });
@@ -202,21 +200,46 @@ export function BottomNavigation({
     // preference has been saved for this account.
     setLayout({ primary: defaultPrimary, more: defaultMore });
     let active = true;
-    api.getMyNavigation().then(({ data }) => {
-      if (!active || !data) return;
-      const byHref = new Map(allAllowed.map((item) => [item.href, item]));
-      const savedPrimary = data.primary.map((href) => byHref.get(href)).filter((item): item is NavigationItem => Boolean(item));
-      const pinnedHome = defaultPrimary[0];
-      const primary = (pinnedHome
-        ? [pinnedHome, ...savedPrimary.filter((item) => item.href !== pinnedHome.href)]
-        : savedPrimary).slice(0, 4);
-      const primaryHrefs = new Set(primary.map((item) => item.href));
-      const savedMore = data.more.map((href) => byHref.get(href)).filter((item): item is NavigationItem => item !== undefined && !primaryHrefs.has(item.href));
-      const used = new Set([...primaryHrefs, ...savedMore.map((item) => item.href)]);
-      const more = [...savedMore, ...allAllowed.filter((item) => !used.has(item.href) && !primaryHrefs.has(item.href))];
-      if (primary.length) setLayout({ primary, more });
-    }).catch(() => undefined);
-    return () => { active = false; };
+    api
+      .getMyNavigation()
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const byHref = new Map(allAllowed.map((item) => [item.href, item]));
+        const savedPrimary = data.primary
+          .map((href) => byHref.get(href))
+          .filter((item): item is NavigationItem => Boolean(item));
+        const pinnedHome = defaultPrimary[0];
+        const primary = (
+          pinnedHome
+            ? [
+                pinnedHome,
+                ...savedPrimary.filter((item) => item.href !== pinnedHome.href),
+              ]
+            : savedPrimary
+        ).slice(0, 4);
+        const primaryHrefs = new Set(primary.map((item) => item.href));
+        const savedMore = data.more
+          .map((href) => byHref.get(href))
+          .filter(
+            (item): item is NavigationItem =>
+              item !== undefined && !primaryHrefs.has(item.href)
+          );
+        const used = new Set([
+          ...primaryHrefs,
+          ...savedMore.map((item) => item.href),
+        ]);
+        const more = [
+          ...savedMore,
+          ...allAllowed.filter(
+            (item) => !used.has(item.href) && !primaryHrefs.has(item.href)
+          ),
+        ];
+        if (primary.length) setLayout({ primary, more });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [roles.join('|')]);
 
   useEffect(() => {
@@ -225,7 +248,8 @@ export function BottomNavigation({
 
   useEffect(() => {
     function closeMenu(event: MouseEvent) {
-      if (!navRef.current?.contains(event.target as Node)) setOpenMoreHref(null);
+      if (!navRef.current?.contains(event.target as Node))
+        setOpenMoreHref(null);
     }
     document.addEventListener('mousedown', closeMenu);
     return () => document.removeEventListener('mousedown', closeMenu);
@@ -233,37 +257,77 @@ export function BottomNavigation({
 
   const visibleItems: NavigationItem[] = [
     ...layout.primary,
-    ...(layout.more.length ? [{ href: '/more', label: 'Lainnya', icon: 'more', children: layout.more }] : []),
+    ...(layout.more.length
+      ? [
+          {
+            href: '/more',
+            label: 'Lainnya',
+            icon: 'more',
+            children: layout.more,
+          },
+        ]
+      : []),
   ];
 
-  function moveItem(href: string, destination: 'primary' | 'more', targetHref?: string) {
+  function moveItem(
+    href: string,
+    destination: 'primary' | 'more',
+    targetHref?: string
+  ) {
     setLayout((current) => {
-      const item = [...current.primary, ...current.more].find((entry) => entry.href === href);
-      if (!item || current.primary[0]?.href === href || (targetHref && targetHref === current.primary[0]?.href)) return current;
+      const item = [...current.primary, ...current.more].find(
+        (entry) => entry.href === href
+      );
+      if (
+        !item ||
+        current.primary[0]?.href === href ||
+        (targetHref && targetHref === current.primary[0]?.href)
+      )
+        return current;
       let primary = current.primary.filter((entry) => entry.href !== href);
       let more = current.more.filter((entry) => entry.href !== href);
       if (destination === 'primary') {
-        const movingFromMore = !current.primary.some((entry) => entry.href === href);
+        const movingFromMore = !current.primary.some(
+          (entry) => entry.href === href
+        );
         if (movingFromMore && primary.length >= 4) {
           const displaced = primary.pop();
           if (displaced) more.unshift(displaced);
         }
-        const targetIndex = targetHref ? primary.findIndex((entry) => entry.href === targetHref) : -1;
-        primary.splice(targetIndex >= 0 ? targetIndex : primary.length, 0, item);
+        const targetIndex = targetHref
+          ? primary.findIndex((entry) => entry.href === targetHref)
+          : -1;
+        primary.splice(
+          targetIndex >= 0 ? targetIndex : primary.length,
+          0,
+          item
+        );
       } else {
-        const targetIndex = targetHref ? more.findIndex((entry) => entry.href === targetHref) : -1;
+        const targetIndex = targetHref
+          ? more.findIndex((entry) => entry.href === targetHref)
+          : -1;
         more.splice(targetIndex >= 0 ? targetIndex : more.length, 0, item);
       }
       return { primary, more };
     });
   }
 
-  function reorderItem(href: string, direction: -1 | 1, zone: 'primary' | 'more') {
+  function reorderItem(
+    href: string,
+    direction: -1 | 1,
+    zone: 'primary' | 'more'
+  ) {
     setLayout((current) => {
       const list = [...current[zone]];
       const index = list.findIndex((entry) => entry.href === href);
       const nextIndex = index + direction;
-      if (index < 0 || nextIndex < 0 || nextIndex >= list.length || (zone === 'primary' && (index === 0 || nextIndex === 0))) return current;
+      if (
+        index < 0 ||
+        nextIndex < 0 ||
+        nextIndex >= list.length ||
+        (zone === 'primary' && (index === 0 || nextIndex === 0))
+      )
+        return current;
       [list[index], list[nextIndex]] = [list[nextIndex], list[index]];
       return { ...current, [zone]: list };
     });
@@ -288,24 +352,72 @@ export function BottomNavigation({
 
   return (
     <nav aria-label="Navigasi utama" className="mobile-bottom-nav md:w-1/2">
-      <div ref={navRef} className="mobile-bottom-nav-inner" style={{ gridTemplateColumns: `repeat(${visibleItems.length}, minmax(0, 1fr))` }}>
+      <div
+        ref={navRef}
+        className="mobile-bottom-nav-inner"
+        style={{
+          gridTemplateColumns: `repeat(${visibleItems.length}, minmax(0, 1fr))`,
+        }}
+      >
         {visibleItems.map((item, index) => {
-          const active = isBottomNavItemActive({ href: item.href, pathname, section, children: item.children });
+          const active = isBottomNavItemActive({
+            href: item.href,
+            pathname,
+            section,
+            children: item.children,
+          });
           const open = openMoreHref === item.href;
           const toneClass = getBottomNavToneClass(index);
           return (
             <div className="relative" key={item.href}>
               {item.children?.length ? (
                 <>
-                  <button aria-expanded={open} className={cn('mobile-bottom-nav-item', toneClass, (active || open) && 'mobile-bottom-nav-item-active')}
-                    onClick={() => setOpenMoreHref((current) => current === item.href ? null : item.href)} type="button">
-                    <BottomNavContent item={item} notificationBadgeCount={notificationBadgeCount} />
+                  <button
+                    aria-expanded={open}
+                    className={cn(
+                      'mobile-bottom-nav-item',
+                      toneClass,
+                      (active || open) && 'mobile-bottom-nav-item-active'
+                    )}
+                    onClick={() =>
+                      setOpenMoreHref((current) =>
+                        current === item.href ? null : item.href
+                      )
+                    }
+                    type="button"
+                  >
+                    <BottomNavContent
+                      item={item}
+                      notificationBadgeCount={notificationBadgeCount}
+                    />
                   </button>
-                  {open ? <MoreNavigationMenu items={item.children} notificationBadgeCount={notificationBadgeCount} pathname={pathname} section={section} toneClass={toneClass} onCustomize={() => { setEditing(true); setOpenMoreHref(null); }} /> : null}
+                  {open ? (
+                    <MoreNavigationMenu
+                      items={item.children}
+                      notificationBadgeCount={notificationBadgeCount}
+                      pathname={pathname}
+                      section={section}
+                      toneClass={toneClass}
+                      onCustomize={() => {
+                        setEditing(true);
+                        setOpenMoreHref(null);
+                      }}
+                    />
+                  ) : null}
                 </>
               ) : (
-                <Link className={cn('mobile-bottom-nav-item', toneClass, active && 'mobile-bottom-nav-item-active')} href={item.href}>
-                  <BottomNavContent item={item} notificationBadgeCount={notificationBadgeCount} />
+                <Link
+                  className={cn(
+                    'mobile-bottom-nav-item',
+                    toneClass,
+                    active && 'mobile-bottom-nav-item-active'
+                  )}
+                  href={item.href}
+                >
+                  <BottomNavContent
+                    item={item}
+                    notificationBadgeCount={notificationBadgeCount}
+                  />
                 </Link>
               )}
             </div>
@@ -313,58 +425,218 @@ export function BottomNavigation({
         })}
       </div>
       {editing ? (
-        <div className="pointer-events-auto fixed inset-0 z-[500] flex items-end justify-center bg-black/50 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="mobile-nav-editor-title">
+        <div
+          className="pointer-events-auto fixed inset-0 z-[500] flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-nav-editor-title"
+        >
           <section className="surface-card max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-2xl p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <div><h2 id="mobile-nav-editor-title" className="text-base font-black text-ink">Atur Navigasi</h2><p className="text-xs text-muted">Untuk akun multi-role, menu dipisahkan per kategori role. Atur posisi menu dari kategori masing-masing.</p></div>
-              <button className="secondary-button rounded-lg px-3 py-2 text-sm" onClick={() => setEditing(false)} type="button">Tutup</button>
+              <div>
+                <h2
+                  id="mobile-nav-editor-title"
+                  className="text-base font-black text-ink"
+                >
+                  Atur Navigasi
+                </h2>
+                <p className="text-xs text-muted">
+                  Untuk akun multi-role, menu dipisahkan per kategori role. Atur
+                  posisi menu dari kategori masing-masing.
+                </p>
+              </div>
+              <button
+                className="secondary-button rounded-lg px-3 py-2 text-sm"
+                onClick={() => setEditing(false)}
+                type="button"
+              >
+                Tutup
+              </button>
             </div>
             <div className="grid gap-3">
               <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
-                <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-ink">Menu Utama</h3><span className="text-xs text-muted">{layout.primary.length}/4</span></div>
-                <p className="mb-2 text-xs text-muted">Menu yang tampil langsung di navbar. Beranda/halaman utama role tetap dikunci.</p>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ink">Menu Utama</h3>
+                  <span className="text-xs text-muted">
+                    {layout.primary.length}/4
+                  </span>
+                </div>
+                <p className="mb-2 text-xs text-muted">
+                  Menu yang tampil langsung di navbar. Beranda/halaman utama
+                  role tetap dikunci.
+                </p>
                 <div className="grid gap-2">
                   {layout.primary.map((entry, index) => (
-                    <div key={entry.href} className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink">
-                      <span className="min-w-0 flex-1 truncate font-semibold">{entry.label}</span>
-                      {index === 0 ? <span className="text-[10px] text-muted">Tetap</span> : <div className="flex items-center gap-1">
-                        <button aria-label={`Pindahkan ${entry.label} ke atas`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index === 1} onClick={() => reorderItem(entry.href, -1, 'primary')} type="button">Naik</button>
-                        <button aria-label={`Pindahkan ${entry.label} ke bawah`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index === layout.primary.length - 1} onClick={() => reorderItem(entry.href, 1, 'primary')} type="button">Turun</button>
-                        <button className="secondary-button rounded-md px-2 py-1 text-xs" onClick={() => moveItem(entry.href, 'more')} type="button">Lainnya</button>
-                      </div>}
+                    <div
+                      key={entry.href}
+                      className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink"
+                    >
+                      <span className="min-w-0 flex-1 truncate font-semibold">
+                        {entry.label}
+                      </span>
+                      {index === 0 ? (
+                        <span className="text-[10px] text-muted">Tetap</span>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <button
+                            aria-label={`Pindahkan ${entry.label} ke atas`}
+                            className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
+                            disabled={index === 1}
+                            onClick={() =>
+                              reorderItem(entry.href, -1, 'primary')
+                            }
+                            type="button"
+                          >
+                            Naik
+                          </button>
+                          <button
+                            aria-label={`Pindahkan ${entry.label} ke bawah`}
+                            className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
+                            disabled={index === layout.primary.length - 1}
+                            onClick={() =>
+                              reorderItem(entry.href, 1, 'primary')
+                            }
+                            type="button"
+                          >
+                            Turun
+                          </button>
+                          <button
+                            className="secondary-button rounded-md px-2 py-1 text-xs"
+                            onClick={() => moveItem(entry.href, 'more')}
+                            type="button"
+                          >
+                            Lainnya
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
               </section>
-              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-ink">Menu berdasarkan Role</h3><span className="text-xs text-muted">{roleGroups.length} kategori</span></div>
-              <p className="-mt-2 text-xs text-muted">Setiap kategori menunjukkan menu dari role akun. Status Utama/Lainnya menunjukkan posisi menu pada navbar gabungan.</p>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-black text-ink">
+                  Menu berdasarkan Role
+                </h3>
+                <span className="text-xs text-muted">
+                  {roleGroups.length} kategori
+                </span>
+              </div>
+              <p className="-mt-2 text-xs text-muted">
+                Setiap kategori menunjukkan menu dari role akun. Status
+                Utama/Lainnya menunjukkan posisi menu pada navbar gabungan.
+              </p>
               {roleGroups.map((group) => (
-                <section key={group.role} className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-ink">{group.label}</h4><span className="text-xs text-muted">{group.items.length} menu</span></div>
+                <section
+                  key={group.role}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3"
+                >
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h4 className="text-sm font-bold text-ink">
+                      {group.label}
+                    </h4>
+                    <span className="text-xs text-muted">
+                      {group.items.length} menu
+                    </span>
+                  </div>
                   <div className="grid gap-2">
                     {group.items.map((entry) => {
-                      const inPrimary = layout.primary.some((item) => item.href === entry.href);
+                      const inPrimary = layout.primary.some(
+                        (item) => item.href === entry.href
+                      );
                       const zone = inPrimary ? 'primary' : 'more';
                       const currentList = layout[zone];
-                      const index = currentList.findIndex((item) => item.href === entry.href);
+                      const index = currentList.findIndex(
+                        (item) => item.href === entry.href
+                      );
                       const pinned = inPrimary && index === 0;
-                      return <div key={entry.href} className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink">
-                        <span className="min-w-0 flex-1 truncate font-semibold">{entry.label}</span>
-                        <span className="shrink-0 rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-bold text-muted">{inPrimary ? 'Utama' : 'Lainnya'}</span>
-                        {!pinned ? <div className="flex shrink-0 items-center gap-1">
-                          <button aria-label={`Pindahkan ${entry.label} ke atas`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index <= (inPrimary ? 1 : 0)} onClick={() => reorderItem(entry.href, -1, zone)} type="button">Naik</button>
-                          <button aria-label={`Pindahkan ${entry.label} ke bawah`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index < 0 || index === currentList.length - 1} onClick={() => reorderItem(entry.href, 1, zone)} type="button">Turun</button>
-                          <button className="secondary-button rounded-md px-2 py-1 text-xs" onClick={() => moveItem(entry.href, inPrimary ? 'more' : 'primary')} type="button">{inPrimary ? 'Lainnya' : 'Utama'}</button>
-                        </div> : <span className="text-[10px] text-muted">Tetap</span>}
-                      </div>;
+                      return (
+                        <div
+                          key={entry.href}
+                          className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink"
+                        >
+                          <span className="min-w-0 flex-1 truncate font-semibold">
+                            {entry.label}
+                          </span>
+                          <span className="shrink-0 rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-bold text-muted">
+                            {inPrimary ? 'Utama' : 'Lainnya'}
+                          </span>
+                          {!pinned ? (
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                aria-label={`Pindahkan ${entry.label} ke atas`}
+                                className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
+                                disabled={index <= (inPrimary ? 1 : 0)}
+                                onClick={() =>
+                                  reorderItem(entry.href, -1, zone)
+                                }
+                                type="button"
+                              >
+                                Naik
+                              </button>
+                              <button
+                                aria-label={`Pindahkan ${entry.label} ke bawah`}
+                                className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
+                                disabled={
+                                  index < 0 || index === currentList.length - 1
+                                }
+                                onClick={() => reorderItem(entry.href, 1, zone)}
+                                type="button"
+                              >
+                                Turun
+                              </button>
+                              <button
+                                className="secondary-button rounded-md px-2 py-1 text-xs"
+                                onClick={() =>
+                                  moveItem(
+                                    entry.href,
+                                    inPrimary ? 'more' : 'primary'
+                                  )
+                                }
+                                type="button"
+                              >
+                                {inPrimary ? 'Lainnya' : 'Utama'}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-muted">
+                              Tetap
+                            </span>
+                          )}
+                        </div>
+                      );
                     })}
                   </div>
                 </section>
               ))}
             </div>
-            <p className="mt-3 text-xs text-muted">Navigasi tetap digabung menjadi satu navbar. Setiap menu dikelompokkan berdasarkan role asal; maksimal empat menu tampil sebagai Menu Utama. Jika penuh, menu terakhir otomatis dipindah ke Lainnya saat Anda memilih menu pengganti.</p>
-            {saveError ? <p className="mt-2 text-sm font-semibold text-red-600">{saveError}</p> : null}
-            <div className="mt-4 flex justify-end gap-2"><button className="secondary-button rounded-lg px-4 py-2 text-sm" onClick={() => setEditing(false)} type="button">Batal</button><button className="primary-button rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-800 dark:hover:bg-blue-700" disabled={saving || layout.primary.length === 0} onClick={() => void saveLayout()} type="button">{saving ? 'Menyimpan...' : 'Simpan'}</button></div>
+            <p className="mt-3 text-xs text-muted">
+              Navigasi tetap digabung menjadi satu navbar. Setiap menu
+              dikelompokkan berdasarkan role asal; maksimal empat menu tampil
+              sebagai Menu Utama. Jika penuh, menu terakhir otomatis dipindah ke
+              Lainnya saat Anda memilih menu pengganti.
+            </p>
+            {saveError ? (
+              <p className="mt-2 text-sm font-semibold text-red-600">
+                {saveError}
+              </p>
+            ) : null}
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                className="secondary-button rounded-lg px-4 py-2 text-sm"
+                onClick={() => setEditing(false)}
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                className="primary-button rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-800 dark:hover:bg-blue-700"
+                disabled={saving || layout.primary.length === 0}
+                onClick={() => void saveLayout()}
+                type="button"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan'}
+              </button>
+            </div>
           </section>
         </div>
       ) : null}
@@ -383,7 +655,9 @@ function BottomNavContent({
     <>
       <span className="mobile-bottom-nav-icon">
         <NavigationIcon icon={item.icon} />
-        {item.badge === 'notifications' ? <NotificationBadge count={notificationBadgeCount} /> : null}
+        {item.badge === 'notifications' ? (
+          <NotificationBadge count={notificationBadgeCount} />
+        ) : null}
       </span>
       <span className="mobile-bottom-nav-label">{item.label}</span>
     </>
@@ -407,7 +681,13 @@ function MoreNavigationMenu({
 }) {
   return (
     <div className="mobile-bottom-nav-menu">
-      <button className="mb-2 w-full rounded-lg border border-blue-700 bg-blue-700 px-3 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-blue-800 dark:border-blue-600 dark:bg-blue-800 dark:hover:bg-blue-700" onClick={onCustomize} type="button">Atur Navigasi</button>
+      <button
+        className="mb-2 w-full rounded-lg border border-blue-700 bg-blue-700 px-3 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-blue-800 dark:border-blue-600 dark:bg-blue-800 dark:hover:bg-blue-700"
+        onClick={onCustomize}
+        type="button"
+      >
+        Atur Navigasi
+      </button>
       <div className="grid gap-1">
         {items.map((child, index) => {
           const active = isBottomNavItemActive({
@@ -423,14 +703,16 @@ function MoreNavigationMenu({
               className={cn(
                 'mobile-bottom-nav-menu-item',
                 itemToneClass,
-                active && 'mobile-bottom-nav-menu-item-active',
+                active && 'mobile-bottom-nav-menu-item-active'
               )}
               href={child.href}
               key={child.href}
             >
               <span className="mobile-bottom-nav-menu-icon">
                 <NavigationIcon icon={child.icon} />
-                {child.badge === 'notifications' ? <NotificationBadge count={notificationBadgeCount} /> : null}
+                {child.badge === 'notifications' ? (
+                  <NotificationBadge count={notificationBadgeCount} />
+                ) : null}
               </span>
               <span className="min-w-0 truncate">{child.label}</span>
             </Link>
