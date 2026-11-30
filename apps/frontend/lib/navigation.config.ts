@@ -257,9 +257,19 @@ const rolePriority: UserRole[] = [
 ];
 
 function getNavigationRole(role: string): UserRole | null {
-  // `super_admin` is the current database name for the former internal `admin` role.
-  if (role.trim().toLowerCase() === 'super_admin') return 'admin';
-  return rolePriority.includes(role as UserRole) ? (role as UserRole) : null;
+  const normalizedRole = role.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  // Accept both database role keys and the labels shown in the account greeting.
+  const roleAliases: Record<string, UserRole> = {
+    super_admin: 'admin',
+    super_administrator: 'admin',
+    superadministrator: 'admin',
+    opsek: 'operator_sekolah',
+    tata_usaha: 'tu',
+  };
+  const mappedRole = roleAliases[normalizedRole] ?? normalizedRole;
+  return rolePriority.includes(mappedRole as UserRole)
+    ? (mappedRole as UserRole)
+    : null;
 }
 
 function getNavigationRoles(roles: string[] = []) {
@@ -346,7 +356,7 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
     });
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
-  if (assignedRoles.length > 0 && !assignedRoles.includes('root')) {
+  if (assignedRoles.some((role) => role !== 'root')) {
     groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] });
   }
   return groups;
@@ -365,7 +375,7 @@ export function getPrimaryNavigation(roles: string[] = []) {
     .filter((role) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
     .flatMap((role) => roleNavigation[role]);
 
-  const canViewSchoolProfile = assignedRoles.length > 0 && !assignedRoles.includes('root');
+  const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const schoolProfileItem: NavigationItem[] = canViewSchoolProfile ? [{
     href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
   }] : [];

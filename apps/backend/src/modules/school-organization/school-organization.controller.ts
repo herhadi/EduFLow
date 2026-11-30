@@ -42,7 +42,9 @@ export class SchoolOrganizationController {
   }
 
   private assertSchoolProfileAccess(req: RequestWithUser) {
-    if ((req.user.roles ?? []).includes('root')) {
+    const roles = req.user.roles ?? [];
+    const isRootOnlyAccount = roles.length > 0 && roles.every((role) => role === 'root');
+    if (isRootOnlyAccount) {
       throw new ForbiddenException('Profil Sekolah tidak tersedia untuk role ini.');
     }
   }

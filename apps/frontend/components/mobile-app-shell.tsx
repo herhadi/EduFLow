@@ -81,9 +81,9 @@ export function MobileAppShell({ children }: { children: ReactNode }) {
     const assignedRoles = currentUser.roles ?? [];
     const requiredRole = getRequiredRoleForPath(pathname);
     const isSchoolOrganizationPage = pathname.startsWith('/school-profile');
-    const isExcludedFromSchoolProfile = assignedRoles.includes('root');
+    const isRootOnlyAccount = assignedRoles.length > 0 && assignedRoles.every((role) => role === 'root');
 
-    if (isSchoolOrganizationPage && isExcludedFromSchoolProfile) {
+    if (isSchoolOrganizationPage && isRootOnlyAccount) {
       window.alert('Menu Profil Sekolah tidak tersedia untuk role ini.');
       window.location.href = getDashboardPathForRole(primaryRole);
       return;
