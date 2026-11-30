@@ -468,7 +468,7 @@ export function SchoolOrganization() {
     );
   }
 
-  async function save() {
+  async function save(options: { keepEditing?: boolean } = {}) {
     setSaving(true);
     setError('');
     setNotice('');
@@ -549,8 +549,12 @@ export function SchoolOrganization() {
       lineStartRef.current = null;
       linePointsRef.current = [];
       setLinePreview(null);
-      setEditing(false);
-      setNotice('Struktur organisasi berhasil disimpan.');
+      if (!options.keepEditing) setEditing(false);
+      setNotice(
+        options.keepEditing
+          ? 'Perubahan berhasil disimpan. Mode edit tetap aktif.'
+          : 'Struktur organisasi berhasil disimpan.'
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -1419,6 +1423,8 @@ export function SchoolOrganization() {
           zoom={zoom}
           setZoom={setZoom}
           setPan={setPan}
+          onSave={() => void save({ keepEditing: true })}
+          saving={saving}
         />
         <div
           ref={canvasRef}
