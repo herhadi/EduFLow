@@ -63,7 +63,7 @@ export function OrganizationConnectorLayer({
       className="pointer-events-none absolute inset-0 z-30 overflow-visible"
       style={{ overflow: 'visible' }}
     >
-      {Object.entries(connectorPositions)
+      {editing && Object.entries(connectorPositions)
         .filter(([key]) => key.startsWith('node:'))
         .map(([key, value]) => (
           <g key={key}>

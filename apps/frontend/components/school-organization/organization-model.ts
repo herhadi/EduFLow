@@ -43,6 +43,27 @@ export type Connector = {
 };
 export type ConnectorMap = Record<string, Connector>;
 
+export function pruneJunctionNodes(connectors: ConnectorMap): ConnectorMap {
+  const shapes = Object.entries(connectors).filter(
+    ([key, value]) => key.startsWith('shape:') && value.start && value.end
+  );
+  return Object.fromEntries(
+    Object.entries(connectors).filter(([key, node]) => {
+      if (!key.startsWith('node:')) return true;
+      if (!node.start) return false;
+      const connectedShapes = shapes.filter(([, shape]) => {
+        const vertices = shape.points?.length
+          ? shape.points
+          : [shape.start!, shape.end!];
+        return vertices.some(
+          (point) => Math.hypot(point.x - node.start!.x, point.y - node.start!.y) < 1
+        );
+      });
+      return connectedShapes.length >= 2;
+    })
+  );
+}
+
 export function normalizeConnectors(
   input: Record<string, Connector>
 ): ConnectorMap {
@@ -58,7 +79,7 @@ export function normalizeConnectors(
           (point): point is { x: number; y: number } => Boolean(point)
         )
   );
-  return Object.fromEntries(
+  return pruneJunctionNodes(Object.fromEntries(
     [
       ...entries,
       ...Object.entries(input).filter(
@@ -84,7 +105,7 @@ export function normalizeConnectors(
         },
       ];
     })
-  );
+  ));
 }
 
 export type CardMove = {

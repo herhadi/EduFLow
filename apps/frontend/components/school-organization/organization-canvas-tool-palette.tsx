@@ -12,7 +12,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
-import type { ConnectorMap, Position } from './organization-model';
+import { pruneJunctionNodes, type ConnectorMap, type Position } from './organization-model';
 
 type Point = { x: number; y: number };
 type OrganizationCanvasToolPaletteProps = {
@@ -173,33 +173,7 @@ export function OrganizationCanvasToolPalette({
             setConnectorPositions((items) => {
               const next = { ...items };
               delete next[selectedShapeId];
-              // Junction dots are stored separately from their line. Keep a dot
-              // only while at least one remaining line still uses that junction.
-              for (const [nodeKey, node] of Object.entries(next)) {
-                if (!nodeKey.startsWith('node:') || !node.start) continue;
-                const stillConnected = Object.entries(next).some(
-                  ([shapeKey, shape]) => {
-                    if (
-                      !shapeKey.startsWith('shape:') ||
-                      !shape.start ||
-                      !shape.end
-                    )
-                      return false;
-                    const vertices = shape.points?.length
-                      ? shape.points
-                      : [shape.start, shape.end];
-                    return vertices.some(
-                      (point) =>
-                        Math.hypot(
-                          point.x - node.start!.x,
-                          point.y - node.start!.y
-                        ) < 1
-                    );
-                  }
-                );
-                if (!stillConnected) delete next[nodeKey];
-              }
-              return next;
+              return pruneJunctionNodes(next);
             });
             setSelectedShapeId(null);
             setNotice(

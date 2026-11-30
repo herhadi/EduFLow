@@ -33,6 +33,7 @@ import { OrganizationCanvasCard } from './organization-cards';
 
 import {
   normalizeConnectors,
+  pruneJunctionNodes,
   shiftAttachedConnectors,
   type CardMove,
   type Connector,
@@ -182,19 +183,37 @@ export function SchoolOrganization() {
   useEffect(() => {
     if (!editing) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      lineStartRef.current = null;
-      linePointsRef.current = [];
-      setLinePreview(null);
-      setLineSnapActive(false);
-      setDrawTool('pan');
-      setSelectedShapeId(null);
-      setNotice('Aksi dibatalkan. Mode edit tetap aktif.');
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        lineStartRef.current = null;
+        linePointsRef.current = [];
+        setLinePreview(null);
+        setLineSnapActive(false);
+        setDrawTool('pan');
+        setSelectedShapeId(null);
+        setNotice('Aksi dibatalkan. Mode edit tetap aktif.');
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        (event.key === 'Delete' || event.key === 'Backspace') &&
+        selectedShapeId &&
+        !target?.closest('input, textarea, select, [contenteditable="true"]')
+      ) {
+        event.preventDefault();
+        rememberChange();
+        setConnectorPositions((items) => {
+          const next = { ...items };
+          delete next[selectedShapeId];
+          return pruneJunctionNodes(next);
+        });
+        setSelectedShapeId(null);
+        setNotice('Garis dan node yang tidak lagi menjadi persilangan telah dihapus.');
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [editing, load]);
+  }, [editing, load, selectedShapeId]);
 
   const previousGeometryRef = useRef({
     rowGap,
