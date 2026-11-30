@@ -15,6 +15,7 @@ import {
   X,
   Printer,
   FileDown,
+  Save,
   UserRound,
 } from 'lucide-react';
 import { request, upload } from '../../lib/api-client';
