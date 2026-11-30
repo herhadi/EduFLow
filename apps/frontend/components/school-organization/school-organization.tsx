@@ -1333,18 +1333,10 @@ export function SchoolOrganization() {
       const anchors = Array.from(
         canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
       ).map((port) => {
-        const cardBounds = port.parentElement?.getBoundingClientRect();
-        if (!cardBounds) return null;
-        const side = port.dataset.connectorPort;
-        const centerX = cardBounds.left + cardBounds.width / 2;
-        const centerY = cardBounds.top + cardBounds.height / 2;
-        const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
-        const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
-        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
-        const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' && panelBounds ? panelBounds.top : side === 'bottom' && panelBounds ? panelBounds.bottom : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
+        const portBounds = port.getBoundingClientRect();
         return {
-          x: (x - rect.left - pan.x) / effectiveScale,
-          y: (y - rect.top - pan.y) / effectiveScale,
+          x: (portBounds.left + portBounds.width / 2 - rect.left - pan.x) / effectiveScale,
+          y: (portBounds.top + portBounds.height / 2 - rect.top - pan.y) / effectiveScale,
         };
       }).filter((point): point is { x: number; y: number } => point !== null);
       const nearest = anchors
@@ -1732,18 +1724,10 @@ export function SchoolOrganization() {
                 const anchors = Array.from(
                   canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
                 ).map((port) => {
-                  const cardBounds = port.parentElement?.getBoundingClientRect();
-                  if (!cardBounds) return null;
-                  const side = port.dataset.connectorPort;
-                  const centerX = cardBounds.left + cardBounds.width / 2;
-                  const centerY = cardBounds.top + cardBounds.height / 2;
-                  const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
-                  const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
-        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
-                  const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' && panelBounds ? panelBounds.top : side === 'bottom' && panelBounds ? panelBounds.bottom : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
+                  const portBounds = port.getBoundingClientRect();
                   return {
-                    x: (x - bounds.left - pan.x) / effectiveScale,
-                    y: (y - bounds.top - pan.y) / effectiveScale,
+                    x: (portBounds.left + portBounds.width / 2 - bounds.left - pan.x) / effectiveScale,
+                    y: (portBounds.top + portBounds.height / 2 - bounds.top - pan.y) / effectiveScale,
                   };
                 }).filter((point): point is { x: number; y: number } => point !== null);
                 const near = anchors
