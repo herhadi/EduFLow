@@ -1694,10 +1694,10 @@ export function SchoolOrganization() {
                 const anchors = Array.from(
                   canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
                 ).map((port) => {
-                  const bounds = port.getBoundingClientRect();
+                  const portBounds = port.getBoundingClientRect();
                   return {
-                    x: (bounds.left + bounds.width / 2 - rect.left - pan.x) / effectiveScale,
-                    y: (bounds.top + bounds.height / 2 - rect.top - pan.y) / effectiveScale,
+                    x: (portBounds.left + portBounds.width / 2 - bounds.left - pan.x) / effectiveScale,
+                    y: (portBounds.top + portBounds.height / 2 - bounds.top - pan.y) / effectiveScale,
                   };
                 });
                 const near = anchors
