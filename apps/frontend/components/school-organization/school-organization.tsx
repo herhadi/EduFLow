@@ -1874,6 +1874,7 @@ export function SchoolOrganization() {
                   selectedCardId={selectedCardId}
                   selectedCardIds={selectedCardIds}
                   contentScale={contentScale}
+                  connectorPositions={connectorPositions}
                   onCardPointerDown={beginCardPress}
                 />
               ))}

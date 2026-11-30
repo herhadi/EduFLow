@@ -137,6 +137,7 @@ export function OrganizationClassSection({
                   editing={editing}
                   selected={selectedCardIds.includes(cardId)}
                   contentScale={contentScale}
+                  connectorPositions={connectorPositions}
                   onPointerDown={beginCardPress}
                 />
               );
@@ -158,6 +159,7 @@ export function OrganizationClassSection({
           editing={editing}
           selected={selectedCardIds.includes('__students__')}
           contentScale={contentScale}
+          connectorPositions={connectorPositions}
           onPointerDown={beginCardPress}
         >
           <div className={`grid h-full w-full place-content-center rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-card to-orange-50 px-3 text-center shadow-[0_8px_24px_-12px_rgba(180,83,9,0.45)] dark:from-amber-950/40 dark:to-orange-950/30 ${cardHeight <= 70 ? 'py-1' : 'py-3'}`}>

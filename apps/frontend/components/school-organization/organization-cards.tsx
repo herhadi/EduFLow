@@ -1,6 +1,6 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { UserRound } from 'lucide-react';
-import type { Position, Teacher } from './organization-model';
+import type { ConnectorMap, Position, Teacher } from './organization-model';
 
 export type OrganizationCardData = {
   title: string;
@@ -134,6 +134,7 @@ type OrganizationNodeCardProps = {
   selected: boolean;
   selectedGroup?: boolean;
   contentScale: number;
+  connectorPositions: ConnectorMap;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>, item: Position) => void;
 };
 
@@ -151,6 +152,7 @@ export function OrganizationNodeCard({
   selected,
   selectedGroup = false,
   contentScale,
+  connectorPositions,
   onPointerDown,
 }: OrganizationNodeCardProps) {
   const height = editing && expanded && expandedCardHeight
@@ -174,31 +176,58 @@ export function OrganizationNodeCard({
       }}
       className={`org-print-node z-10 overflow-visible transition-shadow ${editing && selected ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
     >
-      {editing && (
-        <>
-          {[
-            { id: 'top', className: 'top-0 -translate-x-1/2 -translate-y-1/2' },
-            { id: 'right', className: 'right-0 top-1/2 translate-x-1/2 -translate-y-1/2' },
-            { id: 'bottom', className: 'bottom-0 -translate-x-1/2 translate-y-1/2' },
-            { id: 'left', className: 'top-1/2 -translate-x-1/2 -translate-y-1/2' },
-          ].map((port) => (
+      {(() => {
+        const anchors = [
+          {
+            id: 'top',
+            x: data ? (cardWidth + cardHeight * 0.36) / 2 : cardWidth / 2,
+            y: 0,
+          },
+          { id: 'right', x: cardWidth, y: cardHeight / 2 },
+          {
+            id: 'bottom',
+            x: data ? (cardWidth + cardHeight * 0.36) / 2 : cardWidth / 2,
+            y: cardHeight,
+          },
+          {
+            id: 'left',
+            x: data ? cardHeight / 2 : 0,
+            y: cardHeight / 2,
+          },
+        ];
+        const connected = new Set<string>();
+        for (const [key, connector] of Object.entries(connectorPositions)) {
+          if (!key.startsWith('shape:')) continue;
+          const endpoints = [connector.start, connector.end].filter(
+            (point): point is { x: number; y: number } => Boolean(point)
+          );
+          for (const anchor of anchors) {
+            if (
+              endpoints.some(
+                (point) =>
+                  Math.hypot(
+                    point.x - (x + anchor.x),
+                    point.y - (y + anchor.y)
+                  ) < 2
+              )
+            ) connected.add(anchor.id);
+          }
+        }
+        return anchors
+          .filter((anchor) => editing || connected.has(anchor.id))
+          .map((anchor) => (
             <span
-              key={port.id}
-              data-connector-port={port.id}
-              style={
-                port.id === 'left'
-                  ? { left: data ? cardHeight / 2 : 0 }
-                  : data && (port.id === 'top' || port.id === 'bottom')
-                    ? { left: (cardWidth + cardHeight * 0.36) / 2 }
-                    : port.id === 'top' || port.id === 'bottom'
-                      ? { left: cardWidth / 2 }
-                      : undefined
-              }
-              className={`pointer-events-none absolute z-40 size-3 rounded-full border-2 border-white bg-blue-600 shadow ${port.className}`}
+              key={anchor.id}
+              data-connector-port={anchor.id}
+              style={{
+                left: anchor.x,
+                top: anchor.y,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className="pointer-events-none absolute z-40 size-3 rounded-full border-2 border-white bg-blue-600 shadow"
             />
-          ))}
-        </>
-      )}
+          ));
+      })()}
       {data ? (
         <OrganizationProfileCard
           data={data}
@@ -226,6 +255,7 @@ type CanvasCardProps = {
   selectedCardId: string | null;
   selectedCardIds: string[];
   contentScale: number;
+  connectorPositions: ConnectorMap;
   onCardPointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     item: Position
@@ -243,6 +273,7 @@ export function OrganizationCanvasCard({
   selectedCardId,
   selectedCardIds,
   contentScale,
+  connectorPositions,
   onCardPointerDown,
 }: CanvasCardProps) {
   const teacher = teachers.find((person) => person.id === item.teacherId);
@@ -279,6 +310,7 @@ export function OrganizationCanvasCard({
       selected={selectedCardIds.includes(item.id)}
       selectedGroup={selectedCardIds.length > 1 && selectedCardIds.includes(item.id)}
       contentScale={contentScale}
+      connectorPositions={connectorPositions}
       onPointerDown={onCardPointerDown}
     />
   );
