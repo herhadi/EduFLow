@@ -91,6 +91,7 @@ export function OrganizationProfileCard({
         </div>
       </div>
       <div
+        data-profile-avatar="true"
         className="absolute left-0 top-1/2 z-20 grid -translate-y-1/2 place-items-center rounded-full border-[5px] border-white bg-white p-1 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.42)] ring-1 ring-slate-300 dark:border-slate-800 dark:bg-slate-800 dark:ring-slate-600"
         style={{
           width: avatarSize,
