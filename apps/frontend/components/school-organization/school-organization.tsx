@@ -927,7 +927,7 @@ export function SchoolOrganization() {
         key: string;
         segment: number;
       }> = [];
-      if (!cardBounds) {
+      if (!cardSnap) {
         for (const [key, connector] of Object.entries(connectorPositions)) {
           if (!key.startsWith('shape:') || connector.type !== 'line') continue;
           const vertices = connector.points?.length
