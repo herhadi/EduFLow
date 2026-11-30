@@ -890,21 +890,24 @@ export function SchoolOrganization() {
       const cardElement = target.closest<HTMLElement>(
         '[data-org-card],[data-homeroom-card]'
       );
-      let cardBounds: {
-        left: number;
-        top: number;
-        width: number;
-        height: number;
-      } | null = null;
-      if (cardElement) {
-        const bounds = cardElement.getBoundingClientRect();
-        cardBounds = {
-          left: (bounds.left - rect.left - pan.x) / effectiveScale,
-          top: (bounds.top - rect.top - pan.y) / effectiveScale,
-          width: bounds.width / effectiveScale,
-          height: bounds.height / effectiveScale,
-        };
-      }
+      // Gunakan koordinat titik bantu yang benar-benar dirender kartu.
+      // Jangan hitung ulang dari batas seluruh kartu karena panel bergeser
+      // akibat avatar dan titik tengahnya tidak sama dengan tengah kartu.
+      const cardSnap = cardElement
+        ? Array.from(
+            cardElement.querySelectorAll<HTMLElement>('[data-connector-port]')
+          )
+            .map((port) => ({
+              x: Number(port.dataset.canvasX),
+              y: Number(port.dataset.canvasY),
+            }))
+            .filter((anchor) => Number.isFinite(anchor.x) && Number.isFinite(anchor.y))
+            .sort(
+              (a, b) =>
+                Math.hypot(a.x - point.x, a.y - point.y) -
+                Math.hypot(b.x - point.x, b.y - point.y)
+            )[0] ?? null
+        : null;
       let lineSnap: {
         point: { x: number; y: number };
         distance: number;
@@ -1036,32 +1039,15 @@ export function SchoolOrganization() {
           lineSnap = { ...closest, matches };
         }
       }
-      if (cardBounds) {
-        const sides = [
-          { x: cardBounds.left + cardBounds.width / 2, y: cardBounds.top },
-          {
-            x: cardBounds.left + cardBounds.width / 2,
-            y: cardBounds.top + cardBounds.height,
-          },
-          { x: cardBounds.left, y: cardBounds.top + cardBounds.height / 2 },
-          {
-            x: cardBounds.left + cardBounds.width,
-            y: cardBounds.top + cardBounds.height / 2,
-          },
-        ];
-        point = sides.reduce((best, side) =>
-          Math.hypot(side.x - point.x, side.y - point.y) <
-          Math.hypot(best.x - point.x, best.y - point.y)
-            ? side
-            : best
-        );
+      if (cardSnap) {
+        point = cardSnap;
       } else if (lineSnap) {
         point = {
           x: Math.round(lineSnap.point.x / 5) * 5,
           y: Math.round(lineSnap.point.y / 5) * 5,
         };
       }
-      if (cardBounds || lineSnap) {
+      if (cardSnap || lineSnap) {
         if (!linePointsRef.current.length) {
           linePointsRef.current = [point];
           lineStartRef.current = point;
@@ -1069,7 +1055,7 @@ export function SchoolOrganization() {
           setNotice(
             lineSnap
               ? 'Titik awal menempel pada garis yang sudah ada. Klik titik sudut, lalu klik kartu atau garis tujuan.'
-              : 'Titik awal terpasang pada kartu. Klik titik sudut, lalu klik kartu atau garis tujuan.'
+              : 'Titik awal terpasang pada titik bantu kartu. Klik titik sudut, lalu klik kartu atau garis tujuan.'
           );
         } else {
           const aligned = [...linePointsRef.current];
