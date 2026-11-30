@@ -219,6 +219,8 @@ export function OrganizationNodeCard({
             <span
               key={anchor.id}
               data-connector-port={anchor.id}
+              data-canvas-x={x + anchor.x}
+              data-canvas-y={y + anchor.y}
               style={{
                 left: anchor.x,
                 top: anchor.y,

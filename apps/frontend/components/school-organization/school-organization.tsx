@@ -1332,13 +1332,10 @@ export function SchoolOrganization() {
       let y = Math.max(0, (event.clientY - rect.top - pan.y) / effectiveScale);
       const anchors = Array.from(
         canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
-      ).map((port) => {
-        const portBounds = port.getBoundingClientRect();
-        return {
-          x: (portBounds.left + portBounds.width / 2 - rect.left - pan.x) / effectiveScale,
-          y: (portBounds.top + portBounds.height / 2 - rect.top - pan.y) / effectiveScale,
-        };
-      }).filter((point): point is { x: number; y: number } => point !== null);
+      ).map((port) => ({
+        x: Number(port.dataset.canvasX),
+        y: Number(port.dataset.canvasY),
+      })).filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
       const nearest = anchors
         .map((point) => ({
           point,
@@ -1723,13 +1720,10 @@ export function SchoolOrganization() {
                 };
                 const anchors = Array.from(
                   canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
-                ).map((port) => {
-                  const portBounds = port.getBoundingClientRect();
-                  return {
-                    x: (portBounds.left + portBounds.width / 2 - bounds.left - pan.x) / effectiveScale,
-                    y: (portBounds.top + portBounds.height / 2 - bounds.top - pan.y) / effectiveScale,
-                  };
-                }).filter((point): point is { x: number; y: number } => point !== null);
+                ).map((port) => ({
+                  x: Number(port.dataset.canvasX),
+                  y: Number(port.dataset.canvasY),
+                })).filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
                 const near = anchors
                   .map((point) => ({
                     point,
