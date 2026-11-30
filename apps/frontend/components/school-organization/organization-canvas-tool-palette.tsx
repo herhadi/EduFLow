@@ -6,6 +6,7 @@ import {
   Minus,
   MousePointer2,
   Redo2,
+  Save,
   Square,
   Trash2,
   Undo2,
@@ -34,6 +35,8 @@ type OrganizationCanvasToolPaletteProps = {
   positions: Position[];
   setPositions: Dispatch<SetStateAction<Position[]>>;
   setNotice: Dispatch<SetStateAction<string>>;
+  onSave: () => void;
+  saving: boolean;
 };
 
 export function OrganizationCanvasToolPalette({
@@ -57,6 +60,8 @@ export function OrganizationCanvasToolPalette({
   positions,
   setPositions,
   setNotice,
+  onSave,
+  saving,
 }: OrganizationCanvasToolPaletteProps) {
   if (!editing) return null;
   return (
@@ -65,6 +70,17 @@ export function OrganizationCanvasToolPalette({
       onPointerDown={(event) => event.stopPropagation()}
       aria-label="Alat bagan"
     >
+      <button
+        type="button"
+        onClick={onSave}
+        disabled={saving}
+        title={saving ? 'Menyimpan...' : 'Simpan tanpa keluar dari mode edit'}
+        aria-label="Simpan perubahan dan tetap dalam mode edit"
+        className="rounded-lg bg-emerald-600 p-2 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Save size={18} />
+      </button>
+      <span className="my-1 h-px w-7 bg-border" />
       <button
         type="button"
         onClick={() => {

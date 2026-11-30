@@ -1423,8 +1423,6 @@ export function SchoolOrganization() {
           zoom={zoom}
           setZoom={setZoom}
           setPan={setPan}
-          onSave={() => void save({ keepEditing: true })}
-          saving={saving}
         />
         <div
           ref={canvasRef}
@@ -1536,6 +1534,8 @@ export function SchoolOrganization() {
             positions={positions}
             setPositions={setPositions}
             setNotice={setNotice}
+            onSave={() => void save({ keepEditing: true })}
+            saving={saving}
           />
           <div
             ref={printSourceRef}

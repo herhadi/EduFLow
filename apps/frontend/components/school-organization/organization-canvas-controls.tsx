@@ -1,7 +1,7 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Hand, Maximize2, Save, ZoomIn, ZoomOut } from 'lucide-react';
+import { Hand, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 
 type OrganizationCanvasControlsProps = {
   editing: boolean;
@@ -16,8 +16,6 @@ type OrganizationCanvasControlsProps = {
   zoom: number;
   setZoom: Dispatch<SetStateAction<number>>;
   setPan: Dispatch<SetStateAction<{ x: number; y: number }>>;
-  onSave?: () => void;
-  saving?: boolean;
 };
 
 export function OrganizationCanvasControls({
@@ -33,8 +31,6 @@ export function OrganizationCanvasControls({
   zoom,
   setZoom,
   setPan,
-  onSave,
-  saving = false,
 }: OrganizationCanvasControlsProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-3 py-2">
@@ -104,19 +100,6 @@ export function OrganizationCanvasControls({
               <span className="w-7 tabular-nums">{columnGap}</span>
             </label>
           </div>
-        )}
-        {editing && onSave && (
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-            title="Simpan tanpa keluar dari mode edit"
-            aria-label="Simpan perubahan dan tetap dalam mode edit"
-          >
-            <Save size={15} />
-            {saving ? 'Menyimpan...' : 'Simpan'}
-          </button>
         )}
         <div className="flex items-center gap-1">
           <button
