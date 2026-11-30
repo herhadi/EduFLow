@@ -1317,7 +1317,7 @@ export function SchoolOrganization() {
         const side = port.dataset.connectorPort;
         const centerX = cardBounds.left + cardBounds.width / 2;
         const centerY = cardBounds.top + cardBounds.height / 2;
-        const x = side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+        const x = side === 'left' ? cardBounds.left + cardBounds.height / 2 : side === 'right' ? cardBounds.right : centerX;
         const y = side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
         return {
           x: (x - rect.left - pan.x) / effectiveScale,
@@ -1705,7 +1705,7 @@ export function SchoolOrganization() {
                   const side = port.dataset.connectorPort;
                   const centerX = cardBounds.left + cardBounds.width / 2;
                   const centerY = cardBounds.top + cardBounds.height / 2;
-                  const x = side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+                  const x = side === 'left' ? cardBounds.left + cardBounds.height / 2 : side === 'right' ? cardBounds.right : centerX;
                   const y = side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
                   return {
                     x: (x - bounds.left - pan.x) / effectiveScale,
