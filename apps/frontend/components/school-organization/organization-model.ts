@@ -79,7 +79,7 @@ export function normalizeConnectors(
           (point): point is { x: number; y: number } => Boolean(point)
         )
   );
-  return pruneJunctionNodes(Object.fromEntries(
+  return Object.fromEntries(
     [
       ...entries,
       ...Object.entries(input).filter(
@@ -105,7 +105,7 @@ export function normalizeConnectors(
         },
       ];
     })
-  ));
+  );
 }
 
 export type CardMove = {
