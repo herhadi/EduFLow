@@ -1339,7 +1339,7 @@ export function SchoolOrganization() {
         const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
         const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
         const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
-        const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
+        const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' && panelBounds ? panelBounds.top : side === 'bottom' && panelBounds ? panelBounds.bottom : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
         return {
           x: (x - rect.left - pan.x) / effectiveScale,
           y: (y - rect.top - pan.y) / effectiveScale,
@@ -1646,6 +1646,15 @@ export function SchoolOrganization() {
             >
               <X size={16} /> Batal
             </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void save()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Save size={17} />
+              {saving ? 'Menyimpan...' : 'Simpan Perubahan'} <Check size={16} />
+            </button>
           </div>
         )}
       </header>
@@ -1729,7 +1738,7 @@ export function SchoolOrganization() {
                   const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
                   const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
         const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
-                  const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
+                  const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' && panelBounds ? panelBounds.top : side === 'bottom' && panelBounds ? panelBounds.bottom : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
                   return {
                     x: (x - bounds.left - pan.x) / effectiveScale,
                     y: (y - bounds.top - pan.y) / effectiveScale,

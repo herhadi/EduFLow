@@ -180,14 +180,14 @@ export function OrganizationNodeCard({
         const anchors = [
           {
             id: 'top',
-            x: data ? (cardWidth + cardHeight * 0.36) / 2 : cardWidth / 2,
+            x: data ? cardWidth / 2 + cardHeight * 0.18 : cardWidth / 2,
             y: 0,
           },
           { id: 'right', x: cardWidth, y: cardHeight / 2 },
           {
             id: 'bottom',
-            x: data ? (cardWidth + cardHeight * 0.36) / 2 : cardWidth / 2,
-            y: cardHeight,
+            x: data ? cardWidth / 2 + cardHeight * 0.18 : cardWidth / 2,
+            y: height,
           },
           {
             id: 'left',
