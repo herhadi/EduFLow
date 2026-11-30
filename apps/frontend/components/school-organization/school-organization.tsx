@@ -9,10 +9,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
-  Check,
   ChevronDown,
   ImagePlus,
-  Save,
   Users,
   X,
   Printer,
@@ -65,7 +63,7 @@ export function SchoolOrganization() {
   const [connectorPositions, setConnectorPositions] = useState<ConnectorMap>(
     {}
   );
-  const [drawTool, setDrawTool] = useState<'pan' | 'select' | 'line' | 'rect'>(
+  const [drawTool, setDrawTool] = useState<'pan' | 'select' | 'line' | 'rect' | 'node'>(
     'pan'
   );
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
@@ -101,6 +99,12 @@ export function SchoolOrganization() {
     originY: number;
     panX: number;
     panY: number;
+  } | null>(null);
+  const connectorMoveOriginRef = useRef<{
+    key: string;
+    points: Array<{ x: number; y: number }>;
+    junctions: Array<{ key: string; point: { x: number; y: number } }>;
+    connectors: ConnectorMap;
   } | null>(null);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [cardWidth, setCardWidth] = useState(320);
@@ -181,11 +185,12 @@ export function SchoolOrganization() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       lineStartRef.current = null;
+      linePointsRef.current = [];
       setLinePreview(null);
-      setSelectedCardId(null);
+      setLineSnapActive(false);
+      setDrawTool('pan');
       setSelectedShapeId(null);
-      setEditing(false);
-      void load();
+      setNotice('Aksi dibatalkan. Mode edit tetap aktif.');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -664,26 +669,6 @@ export function SchoolOrganization() {
     canvasWidth,
   ]);
 
-  const cardConnectionNodes = useMemo(
-    () =>
-      positions.flatMap((item) => {
-        const point = nodePositions.get(item.id);
-        if (!point) return [];
-        const left =
-          950 + (point.x - 950) * (cardWidth / 220) + cardHeight * 0.36;
-        const width = cardWidth - cardHeight * 0.36;
-        const centerX = left + width / 2;
-        const centerY = point.y + cardHeight / 2;
-        return [
-          { id: item.id + ':top', x: centerX, y: point.y },
-          { id: item.id + ':bottom', x: centerX, y: point.y + cardHeight },
-          { id: item.id + ':left', x: left, y: centerY },
-          { id: item.id + ':right', x: left + width, y: centerY },
-        ];
-      }),
-    [positions, nodePositions, cardWidth, cardHeight]
-  );
-
   const canvasHeight = useMemo(() => {
     const deepestOrgBottom = Math.max(
       0,
@@ -779,6 +764,95 @@ export function SchoolOrganization() {
     }
     if (
       editing &&
+      drawTool === 'node' &&
+      !target.closest('button,[data-connector-handle]')
+    ) {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const click = {
+        x: (event.clientX - rect.left - pan.x) / effectiveScale,
+        y: (event.clientY - rect.top - pan.y) / effectiveScale,
+      };
+      const segments: Array<{
+        key: string;
+        index: number;
+        a: { x: number; y: number };
+        b: { x: number; y: number };
+      }> = [];
+      for (const [key, connector] of Object.entries(connectorPositions)) {
+        if (!key.startsWith('shape:') || connector.type !== 'line') continue;
+        const vertices = connector.points?.length
+          ? connector.points
+          : [connector.start, connector.end].filter(
+              (value): value is { x: number; y: number } => Boolean(value)
+            );
+        for (let index = 0; index < vertices.length - 1; index++)
+          segments.push({ key, index, a: vertices[index], b: vertices[index + 1] });
+      }
+      const intersections: Array<{
+        point: { x: number; y: number };
+        first: typeof segments[number];
+        second: typeof segments[number];
+      }> = [];
+      for (let i = 0; i < segments.length; i++) {
+        for (let j = i + 1; j < segments.length; j++) {
+          const a = segments[i], b = segments[j];
+          if (a.key === b.key) continue;
+          const aVertical = Math.abs(a.a.x - a.b.x) < 1;
+          const bVertical = Math.abs(b.a.x - b.b.x) < 1;
+          if (aVertical === bVertical) continue;
+          const vertical = aVertical ? a : b;
+          const horizontal = aVertical ? b : a;
+          const point = { x: vertical.a.x, y: horizontal.a.y };
+          const withinV =
+            point.y >= Math.min(vertical.a.y, vertical.b.y) - 1 &&
+            point.y <= Math.max(vertical.a.y, vertical.b.y) + 1;
+          const withinH =
+            point.x >= Math.min(horizontal.a.x, horizontal.b.x) - 1 &&
+            point.x <= Math.max(horizontal.a.x, horizontal.b.x) + 1;
+          if (withinV && withinH && Math.hypot(point.x-click.x, point.y-click.y) <= 22)
+            intersections.push({ point, first: a, second: b });
+        }
+      }
+      const hit = intersections.sort(
+        (a,b) => Math.hypot(a.point.x-click.x,a.point.y-click.y) -
+                 Math.hypot(b.point.x-click.x,b.point.y-click.y)
+      )[0];
+      if (!hit) {
+        setNotice('Tidak ada persilangan garis di dekat klik. Node hanya dapat dibuat pada pertemuan dua garis.');
+        return;
+      }
+      rememberChange();
+      setConnectorPositions((items) => {
+        const next = { ...items };
+        for (const segment of [hit.first, hit.second]) {
+          const shape = next[segment.key];
+          if (!shape) continue;
+          const vertices = shape.points?.length
+            ? [...shape.points]
+            : [shape.start, shape.end].filter(
+                (value): value is { x: number; y: number } => Boolean(value)
+              );
+          if (!vertices.some((value) => Math.hypot(value.x-hit.point.x,value.y-hit.point.y)<1))
+            vertices.splice(segment.index + 1, 0, hit.point);
+          next[segment.key] = {
+            ...shape,
+            start: vertices[0],
+            end: vertices[vertices.length - 1],
+            points: vertices,
+          };
+        }
+        next['node:' + Math.round(hit.point.x) + ':' + Math.round(hit.point.y)] = {
+          type: 'line', start: hit.point, end: hit.point, points: [hit.point, hit.point],
+        };
+        return next;
+      });
+      setDrawTool('select');
+      setNotice('Node persilangan berhasil dibuat dan menghubungkan kedua garis.');
+      return;
+    }
+    if (
+      editing &&
       drawTool === 'line' &&
       !target.closest('button,[data-connector-handle]')
     ) {
@@ -798,9 +872,7 @@ export function SchoolOrganization() {
         height: number;
       } | null = null;
       if (cardElement) {
-        const bounds = (
-          cardElement.querySelector('[data-profile-card-panel]') ?? cardElement
-        ).getBoundingClientRect();
+        const bounds = cardElement.getBoundingClientRect();
         cardBounds = {
           left: (bounds.left - rect.left - pan.x) / effectiveScale,
           top: (bounds.top - rect.top - pan.y) / effectiveScale,
@@ -1170,55 +1242,82 @@ export function SchoolOrganization() {
     if (drag.id?.startsWith('connector:')) {
       const separator = drag.id.lastIndexOf(':');
       const key = drag.id.slice('connector:'.length, separator);
-      const end = drag.id.slice(separator + 1) as 'start' | 'end';
+      const end = drag.id.slice(separator + 1);
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
+      if (end === 'move') {
+        const origin = connectorMoveOriginRef.current;
+        if (!origin || origin.key !== key) return;
+        const dx = (event.clientX - drag.startX) / effectiveScale;
+        const dy = (event.clientY - drag.startY) / effectiveScale;
+        const movedJunctions = origin.junctions.map((junction) => ({
+          key: junction.key,
+          old: junction.point,
+          next: { x: junction.point.x + dx, y: junction.point.y + dy },
+        }));
+        setConnectorPositions(() => {
+          const next: ConnectorMap = { ...origin.connectors };
+          for (const [shapeKey, shape] of Object.entries(origin.connectors)) {
+            if (!shapeKey.startsWith('shape:') || shape.type !== 'line') continue;
+            const original = shapeKey === key
+              ? origin.points
+              : (shape.points?.length ? shape.points : [shape.start, shape.end].filter(
+                  (point): point is { x: number; y: number } => Boolean(point)
+                ));
+            const points =
+              shapeKey === key && original.length === 2
+                ? [
+                    { ...original[0] },
+                    { x: original[0].x + dx, y: original[0].y + dy },
+                    { x: original[1].x + dx, y: original[1].y + dy },
+                    { ...original[1] },
+                  ]
+                : original.map((point, index) => {
+                    if (shapeKey === key)
+                      return index === 0 || index === original.length - 1
+                        ? { ...point }
+                        : { x: point.x + dx, y: point.y + dy };
+                    const junction = movedJunctions.find((item) =>
+                      Math.hypot(point.x - item.old.x, point.y - item.old.y) < 1
+                    );
+                    return junction ? { ...junction.next } : { ...point };
+                  });
+            if (shapeKey === key || movedJunctions.some((junction) =>
+              original.some((point) =>
+                Math.hypot(point.x - junction.old.x, point.y - junction.old.y) < 1
+              )
+            )) {
+              next[shapeKey] = {
+                ...shape,
+                start: points[0],
+                end: points[points.length - 1],
+                points,
+              };
+            }
+          }
+          for (const junction of movedJunctions)
+            next[junction.key] = {
+              ...origin.connectors[junction.key],
+              start: junction.next,
+              end: junction.next,
+              points: [junction.next, junction.next],
+            };
+          return next;
+        });
+        return;
+      }
+      const endpoint = end as 'start' | 'end';
       let x = Math.max(0, (event.clientX - rect.left - pan.x) / effectiveScale);
       let y = Math.max(0, (event.clientY - rect.top - pan.y) / effectiveScale);
-      const anchors = positions.flatMap((item) => {
-        const point = nodePositions.get(item.id);
-        if (!point) return [];
-        const left =
-          950 + (point.x - 950) * (cardWidth / 220) + cardHeight * 0.36;
-        const top = point.y;
-        const width = cardWidth - cardHeight * 0.36;
-        const height =
-          editing && selectedCardId === item.id
-            ? expandedCardHeight
-            : cardHeight;
-        return [
-          { x: left + width / 2, y: top },
-          { x: left + width / 2, y: top + height },
-          { x: left, y: top + height / 2 },
-          { x: left + width, y: top + height / 2 },
-        ];
+      const anchors = Array.from(
+        canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
+      ).map((port) => {
+        const bounds = port.getBoundingClientRect();
+        return {
+          x: (bounds.left + bounds.width / 2 - rect.left - pan.x) / effectiveScale,
+          y: (bounds.top + bounds.height / 2 - rect.top - pan.y) / effectiveScale,
+        };
       });
-      const studentX =
-        950 + ((studentPosition.x ?? 840) - 950) * (cardWidth / 220);
-      const deepestOrgBottom = Math.max(
-        0,
-        ...positions.map((item) => {
-          const point = nodePositions.get(item.id);
-          return point ? point.y + cardHeight : 0;
-        })
-      );
-      const classRows = Math.ceil(classCards.length / 4);
-      const classSectionBottom = classCards.length
-        ? deepestOrgBottom +
-          rowGap -
-          cardHeight +
-          Math.max(0, classRows - 1) * rowGap +
-          cardHeight
-        : deepestOrgBottom;
-      const studentY =
-        studentPosition.y ??
-        Math.max(900, classSectionBottom + (classCards.length ? 100 : 150));
-      anchors.push(
-        { x: studentX + cardWidth / 2, y: studentY },
-        { x: studentX + cardWidth / 2, y: studentY + cardHeight },
-        { x: studentX, y: studentY + cardHeight / 2 },
-        { x: studentX + cardWidth, y: studentY + cardHeight / 2 }
-      );
       const nearest = anchors
         .map((point) => ({
           point,
@@ -1232,15 +1331,55 @@ export function SchoolOrganization() {
         const points = connector.points
           ? [...connector.points]
           : [connector.start ?? { x, y }, connector.end ?? { x, y }];
-        points[end === 'start' ? 0 : points.length - 1] = { x, y };
-        return {
+        const index = endpoint === 'start' ? 0 : points.length - 1;
+        const oldPoint = points[index];
+        points[index] = { x, y };
+        const linkedNode = Object.entries(items).find(
+          ([nodeKey, node]) =>
+            nodeKey.startsWith('node:') &&
+            node.start &&
+            Math.hypot(node.start.x - oldPoint.x, node.start.y - oldPoint.y) < 1
+        );
+        const next: ConnectorMap = {
           ...items,
           [key]: {
             ...connector,
-            [end]: { x, y },
+            [endpoint]: { x, y },
             ...(connector.points ? { points } : {}),
           },
         };
+        if (linkedNode) {
+          const [nodeKey] = linkedNode;
+          for (const [shapeKey, shape] of Object.entries(items)) {
+            if (!shapeKey.startsWith('shape:') || shapeKey === key || shape.type !== 'line') continue;
+            const vertices = shape.points?.length
+              ? [...shape.points]
+              : [shape.start, shape.end].filter(
+                  (point): point is { x: number; y: number } => Boolean(point)
+                );
+            let changed = false;
+            const updated = vertices.map((point) => {
+              if (Math.hypot(point.x - oldPoint.x, point.y - oldPoint.y) >= 1)
+                return point;
+              changed = true;
+              return { x, y };
+            });
+            if (changed)
+              next[shapeKey] = {
+                ...shape,
+                start: updated[0],
+                end: updated[updated.length - 1],
+                points: updated,
+              };
+          }
+          next[nodeKey] = {
+            ...items[nodeKey],
+            start: { x, y },
+            end: { x, y },
+            points: [{ x, y }, { x, y }],
+          };
+        }
+        return next;
       });
     } else if (drag.id) {
       const rect = canvasRef.current?.getBoundingClientRect();
@@ -1296,6 +1435,7 @@ export function SchoolOrganization() {
       drawTool === 'pan' ||
       drawTool === 'line' ||
       drawTool === 'rect' ||
+      drawTool === 'node' ||
       (event.target as HTMLElement).closest('button,input,select')
     )
       return;
@@ -1390,6 +1530,7 @@ export function SchoolOrganization() {
       setSelectedCardId(press.id);
       if (!press.id.startsWith('homeroom:') && press.id !== '__students__')
         setCardEditorId(press.id);
+      else setCardEditorId(null);
       setSelectedShapeId(null);
     }
     pressRef.current = null;
@@ -1478,15 +1619,6 @@ export function SchoolOrganization() {
             >
               <X size={16} /> Batal
             </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void save()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <Save size={17} />
-              {saving ? 'Menyimpan...' : 'Simpan Perubahan'} <Check size={16} />
-            </button>
           </div>
         )}
       </header>
@@ -1559,20 +1691,14 @@ export function SchoolOrganization() {
                     (event.clientY - bounds.top - pan.y) / effectiveScale
                   ),
                 };
-                const anchors = positions.flatMap((item) => {
-                  const point = nodePositions.get(item.id);
-                  if (!point) return [];
-                  const left =
-                    950 +
-                    (point.x - 950) * (cardWidth / 220) +
-                    cardHeight * 0.36;
-                  const width = cardWidth - cardHeight * 0.36;
-                  return [
-                    { x: left + width / 2, y: point.y },
-                    { x: left + width / 2, y: point.y + cardHeight },
-                    { x: left, y: point.y + cardHeight / 2 },
-                    { x: left + width, y: point.y + cardHeight / 2 },
-                  ];
+                const anchors = Array.from(
+                  canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
+                ).map((port) => {
+                  const bounds = port.getBoundingClientRect();
+                  return {
+                    x: (bounds.left + bounds.width / 2 - rect.left - pan.x) / effectiveScale,
+                    y: (bounds.top + bounds.height / 2 - rect.top - pan.y) / effectiveScale,
+                  };
                 });
                 const near = anchors
                   .map((point) => ({
@@ -1588,12 +1714,15 @@ export function SchoolOrganization() {
           }}
           onPointerUp={(event) => {
             endCardPress(event);
-            if (dragRef.current?.pointerId === event.pointerId)
+            if (dragRef.current?.pointerId === event.pointerId) {
               dragRef.current = null;
+              connectorMoveOriginRef.current = null;
+            }
           }}
           onPointerCancel={() => {
             pressRef.current = null;
             dragRef.current = null;
+            connectorMoveOriginRef.current = null;
           }}
           onWheel={(event) => {
             event.preventDefault();
@@ -1694,7 +1823,7 @@ export function SchoolOrganization() {
                 linePointsRef={linePointsRef}
                 linePreview={linePreview}
                 lineSnapActive={lineSnapActive}
-                cardConnectionNodes={cardConnectionNodes}
+                connectorMoveOriginRef={connectorMoveOriginRef}
               />
 
               {positions.map((item) => (

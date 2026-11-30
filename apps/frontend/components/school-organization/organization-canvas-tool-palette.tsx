@@ -2,6 +2,7 @@
 
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import {
+  CircleDot,
   Hand,
   Minus,
   MousePointer2,
@@ -16,8 +17,8 @@ import type { ConnectorMap, Position } from './organization-model';
 type Point = { x: number; y: number };
 type OrganizationCanvasToolPaletteProps = {
   editing: boolean;
-  drawTool: 'pan' | 'select' | 'line' | 'rect';
-  setDrawTool: Dispatch<SetStateAction<'pan' | 'select' | 'line' | 'rect'>>;
+  drawTool: 'pan' | 'select' | 'line' | 'rect' | 'node';
+  setDrawTool: Dispatch<SetStateAction<'pan' | 'select' | 'line' | 'rect' | 'node'>>;
   lineStartRef: MutableRefObject<Point | null>;
   linePointsRef: MutableRefObject<Point[]>;
   setLinePreview: Dispatch<SetStateAction<Point | null>>;
@@ -72,17 +73,6 @@ export function OrganizationCanvasToolPalette({
     >
       <button
         type="button"
-        onClick={onSave}
-        disabled={saving}
-        title={saving ? 'Menyimpan...' : 'Simpan tanpa keluar dari mode edit'}
-        aria-label="Simpan perubahan dan tetap dalam mode edit"
-        className="rounded-lg bg-emerald-600 p-2 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Save size={18} />
-      </button>
-      <span className="my-1 h-px w-7 bg-border" />
-      <button
-        type="button"
         onClick={() => {
           setDrawTool('pan');
           lineStartRef.current = null;
@@ -124,6 +114,22 @@ export function OrganizationCanvasToolPalette({
         className={`rounded-lg p-2 ${drawTool === 'line' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
       >
         <Minus size={18} />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setDrawTool('node');
+          lineStartRef.current = null;
+          linePointsRef.current = [];
+          setLinePreview(null);
+          setSelectedShapeId(null);
+          setSelectedCardId(null);
+        }}
+        title="Buat node pada persilangan garis"
+        aria-pressed={drawTool === 'node'}
+        className={`rounded-lg p-2 ${drawTool === 'node' ? 'bg-blue-600 text-white' : 'hover:bg-muted'}`}
+      >
+        <CircleDot size={18} />
       </button>
       <button
         type="button"
@@ -225,6 +231,17 @@ export function OrganizationCanvasToolPalette({
         className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-30"
       >
         <Trash2 size={18} />
+      </button>
+      <span className="my-1 h-px w-7 bg-border" />
+      <button
+        type="button"
+        onClick={onSave}
+        disabled={saving}
+        title={saving ? 'Menyimpan...' : 'Simpan tanpa keluar dari mode edit'}
+        aria-label="Simpan perubahan dan tetap dalam mode edit"
+        className="rounded-lg bg-emerald-600 p-2 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Save size={18} />
       </button>
     </div>
   );

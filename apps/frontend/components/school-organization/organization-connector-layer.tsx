@@ -20,7 +20,7 @@ type OrganizationConnectorLayerProps = {
   connectorPositions: ConnectorMap;
   selectedShapeId: string | null;
   editing: boolean;
-  drawTool: 'pan' | 'select' | 'line' | 'rect';
+  drawTool: 'pan' | 'select' | 'line' | 'rect' | 'node';
   setSelectedShapeId: Dispatch<SetStateAction<string | null>>;
   setSelectedCardId: Dispatch<SetStateAction<string | null>>;
   rememberChange: () => void;
@@ -30,7 +30,12 @@ type OrganizationConnectorLayerProps = {
   linePointsRef: MutableRefObject<Array<{ x: number; y: number }>>;
   linePreview: { x: number; y: number } | null;
   lineSnapActive: boolean;
-  cardConnectionNodes: Array<{ id: string; x: number; y: number }>;
+  connectorMoveOriginRef: MutableRefObject<{
+    key: string;
+    points: Array<{ x: number; y: number }>;
+    junctions: Array<{ key: string; point: { x: number; y: number } }>;
+    connectors: ConnectorMap;
+  } | null>;
 };
 
 export function OrganizationConnectorLayer({
@@ -49,7 +54,7 @@ export function OrganizationConnectorLayer({
   linePointsRef,
   linePreview,
   lineSnapActive,
-  cardConnectionNodes,
+  connectorMoveOriginRef,
 }: OrganizationConnectorLayerProps) {
   return (
     <svg
@@ -58,18 +63,6 @@ export function OrganizationConnectorLayer({
       className="pointer-events-none absolute inset-0 z-30 overflow-visible"
       style={{ overflow: 'visible' }}
     >
-      {editing &&
-        cardConnectionNodes.map((node) => (
-          <circle
-            key={node.id}
-            cx={node.x}
-            cy={node.y}
-            r="5.5"
-            fill="#2563eb"
-            stroke="#ffffff"
-            strokeWidth="1.5"
-          />
-        ))}
       {Object.entries(connectorPositions)
         .filter(([key]) => key.startsWith('node:'))
         .map(([key, value]) => (
@@ -161,6 +154,45 @@ export function OrganizationConnectorLayer({
                       event.stopPropagation();
                       setSelectedShapeId(key);
                       setSelectedCardId(null);
+                      rememberChange();
+                      connectorMoveOriginRef.current = {
+                        key,
+                        points: points.map((point) => ({ ...point })),
+                        junctions: Object.entries(connectorPositions)
+                          .filter(([nodeKey, node]) =>
+                            nodeKey.startsWith('node:') &&
+                            Boolean(node.start) &&
+                            points.slice(1, -1).some((point) =>
+                              Math.hypot(point.x - node.start!.x, point.y - node.start!.y) < 1
+                            )
+                          )
+                          .map(([nodeKey, node]) => ({
+                            key: nodeKey,
+                            point: { ...node.start! },
+                          })),
+                        connectors: Object.fromEntries(
+                          Object.entries(connectorPositions).map(([shapeKey, shape]) => [
+                            shapeKey,
+                            {
+                              ...shape,
+                              start: shape.start ? { ...shape.start } : undefined,
+                              end: shape.end ? { ...shape.end } : undefined,
+                              points: shape.points?.map((point) => ({ ...point })),
+                            },
+                          ])
+                        ),
+                      };
+                      dragRef.current = {
+                        id: `connector:${key}:move`,
+                        pointerId: event.pointerId,
+                        startX: event.clientX,
+                        startY: event.clientY,
+                        originX: 0,
+                        originY: 0,
+                        panX: pan.x,
+                        panY: pan.y,
+                      };
+                      canvasRef.current?.setPointerCapture(event.pointerId);
                     }}
                   />
                   <path
