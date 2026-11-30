@@ -177,15 +177,23 @@ export function OrganizationNodeCard({
       {editing && (
         <>
           {[
-            { id: 'top', className: 'left-1/2 top-0 -translate-x-1/2 -translate-y-1/2' },
+            { id: 'top', className: 'top-0 -translate-x-1/2 -translate-y-1/2' },
             { id: 'right', className: 'right-0 top-1/2 translate-x-1/2 -translate-y-1/2' },
-            { id: 'bottom', className: 'bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2' },
+            { id: 'bottom', className: 'bottom-0 -translate-x-1/2 translate-y-1/2' },
             { id: 'left', className: 'top-1/2 -translate-x-1/2 -translate-y-1/2' },
           ].map((port) => (
             <span
               key={port.id}
               data-connector-port={port.id}
-              style={port.id === 'left' ? { left: data ? cardHeight / 2 : 0 } : undefined}
+              style={
+                port.id === 'left'
+                  ? { left: data ? cardHeight / 2 : 0 }
+                  : data && (port.id === 'top' || port.id === 'bottom')
+                    ? { left: (cardWidth + cardHeight * 0.36) / 2 }
+                    : port.id === 'top' || port.id === 'bottom'
+                      ? { left: cardWidth / 2 }
+                      : undefined
+              }
               className={`pointer-events-none absolute z-40 size-3 rounded-full border-2 border-white bg-blue-600 shadow ${port.className}`}
             />
           ))}

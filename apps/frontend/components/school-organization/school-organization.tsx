@@ -1318,7 +1318,8 @@ export function SchoolOrganization() {
         const centerX = cardBounds.left + cardBounds.width / 2;
         const centerY = cardBounds.top + cardBounds.height / 2;
         const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
-        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+        const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
+        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
         const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
         return {
           x: (x - rect.left - pan.x) / effectiveScale,
@@ -1707,7 +1708,8 @@ export function SchoolOrganization() {
                   const centerX = cardBounds.left + cardBounds.width / 2;
                   const centerY = cardBounds.top + cardBounds.height / 2;
                   const avatarBounds = port.parentElement?.querySelector('[data-profile-avatar]')?.getBoundingClientRect();
-        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+                  const panelBounds = port.parentElement?.querySelector('[data-profile-card-panel]')?.getBoundingClientRect();
+        const x = side === 'left' && avatarBounds ? avatarBounds.left + avatarBounds.width / 2 : (side === 'top' || side === 'bottom') && panelBounds ? panelBounds.left + panelBounds.width / 2 : side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
                   const y = side === 'left' && avatarBounds ? avatarBounds.top + avatarBounds.height / 2 : side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
                   return {
                     x: (x - bounds.left - pan.x) / effectiveScale,
