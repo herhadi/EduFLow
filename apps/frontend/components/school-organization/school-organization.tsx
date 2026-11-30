@@ -309,19 +309,23 @@ export function SchoolOrganization() {
             x: item.x ?? 0,
             y: item.y ?? 0,
           };
-          const left = 950 + (p.x - 950) * (oldWidth / 220);
+          const oldLeft = 950 + (p.x - 950) * (oldWidth / 220);
+          const nextLeft = 950 + (p.x - 950) * (nextWidth / 220);
+          // Ikuti titik bantu yang sama dengan kartu: tengah panel (atas/bawah)
+          // dan tengah sisi kanan. Jangan gunakan tengah seluruh kartu/avatar.
+          const oldPanelCenterX = oldLeft + (oldHeight * 0.36 + oldWidth) / 2;
+          const nextPanelCenterX =
+            nextLeft + (nextHeight * 0.36 + nextWidth) / 2;
           return {
             old: [
-              { x: left + oldWidth / 2, y: p.y },
-              { x: left + oldWidth / 2, y: p.y + oldHeight },
-              { x: left, y: p.y + oldHeight / 2 },
-              { x: left + oldWidth, y: p.y + oldHeight / 2 },
+              { x: oldPanelCenterX, y: p.y },
+              { x: oldPanelCenterX, y: p.y + oldHeight },
+              { x: oldLeft + oldWidth, y: p.y + oldHeight / 2 },
             ],
             next: [
-              { x: left + nextWidth / 2, y: p.y },
-              { x: left + nextWidth / 2, y: p.y + nextHeight },
-              { x: left, y: p.y + nextHeight / 2 },
-              { x: left + nextWidth, y: p.y + nextHeight / 2 },
+              { x: nextPanelCenterX, y: p.y },
+              { x: nextPanelCenterX, y: p.y + nextHeight },
+              { x: nextLeft + nextWidth, y: p.y + nextHeight / 2 },
             ],
           };
         });
