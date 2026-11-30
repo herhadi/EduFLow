@@ -30,6 +30,7 @@ type OrganizationConnectorLayerProps = {
   linePointsRef: MutableRefObject<Array<{ x: number; y: number }>>;
   linePreview: { x: number; y: number } | null;
   lineSnapActive: boolean;
+  cardConnectionNodes: Array<{ id: string; x: number; y: number }>;
 };
 
 export function OrganizationConnectorLayer({
@@ -48,6 +49,7 @@ export function OrganizationConnectorLayer({
   linePointsRef,
   linePreview,
   lineSnapActive,
+  cardConnectionNodes,
 }: OrganizationConnectorLayerProps) {
   return (
     <svg
@@ -56,6 +58,18 @@ export function OrganizationConnectorLayer({
       className="pointer-events-none absolute inset-0 z-30 overflow-visible"
       style={{ overflow: 'visible' }}
     >
+      {editing &&
+        cardConnectionNodes.map((node) => (
+          <circle
+            key={node.id}
+            cx={node.x}
+            cy={node.y}
+            r="5.5"
+            fill="#2563eb"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+        ))}
       {Object.entries(connectorPositions)
         .filter(([key]) => key.startsWith('node:'))
         .map(([key, value]) => (

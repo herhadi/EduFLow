@@ -664,6 +664,26 @@ export function SchoolOrganization() {
     canvasWidth,
   ]);
 
+  const cardConnectionNodes = useMemo(
+    () =>
+      positions.flatMap((item) => {
+        const point = nodePositions.get(item.id);
+        if (!point) return [];
+        const left =
+          950 + (point.x - 950) * (cardWidth / 220) + cardHeight * 0.36;
+        const width = cardWidth - cardHeight * 0.36;
+        const centerX = left + width / 2;
+        const centerY = point.y + cardHeight / 2;
+        return [
+          { id: item.id + ':top', x: centerX, y: point.y },
+          { id: item.id + ':bottom', x: centerX, y: point.y + cardHeight },
+          { id: item.id + ':left', x: left, y: centerY },
+          { id: item.id + ':right', x: left + width, y: centerY },
+        ];
+      }),
+    [positions, nodePositions, cardWidth, cardHeight]
+  );
+
   const canvasHeight = useMemo(() => {
     const deepestOrgBottom = Math.max(
       0,
@@ -793,7 +813,20 @@ export function SchoolOrganization() {
         distance: number;
         key: string;
         segment: number;
+        matches: Array<{ key: string; segment: number }>;
       } | null = null;
+      const snapCandidates: Array<{
+        point: { x: number; y: number };
+        distance: number;
+        key: string;
+        segment: number;
+      }> = [];
+      const lineSegments: Array<{
+        a: { x: number; y: number };
+        b: { x: number; y: number };
+        key: string;
+        segment: number;
+      }> = [];
       if (!cardBounds) {
         for (const [key, connector] of Object.entries(connectorPositions)) {
           if (!key.startsWith('shape:') || connector.type !== 'line') continue;
@@ -805,6 +838,7 @@ export function SchoolOrganization() {
           for (let index = 0; index < vertices.length - 1; index++) {
             const a = vertices[index];
             const b = vertices[index + 1];
+            lineSegments.push({ a, b, key, segment: index });
             const vx = b.x - a.x;
             const vy = b.y - a.y;
             const lengthSquared = vx * vx + vy * vy;
@@ -823,9 +857,86 @@ export function SchoolOrganization() {
               projected.x - point.x,
               projected.y - point.y
             );
-            if (distance <= 16 && (!lineSnap || distance < lineSnap.distance))
-              lineSnap = { point: projected, distance, key, segment: index };
+            if (distance <= 16)
+              snapCandidates.push({
+                point: projected,
+                distance,
+                key,
+                segment: index,
+              });
           }
+        }
+        // A click near a geometric crossing should snap to the crossing itself,
+        // not merely to whichever of the two lines happens to be closer.
+        for (let first = 0; first < lineSegments.length; first++) {
+          const a = lineSegments[first];
+          for (let second = first + 1; second < lineSegments.length; second++) {
+            const b = lineSegments[second];
+            const aVertical = Math.abs(a.a.x - a.b.x) < 1;
+            const bVertical = Math.abs(b.a.x - b.b.x) < 1;
+            if (aVertical === bVertical) continue;
+            const vertical = aVertical ? a : b;
+            const horizontal = aVertical ? b : a;
+            const intersection = {
+              x: vertical.a.x,
+              y: horizontal.a.y,
+            };
+            const withinVertical =
+              intersection.y >= Math.min(vertical.a.y, vertical.b.y) - 1 &&
+              intersection.y <= Math.max(vertical.a.y, vertical.b.y) + 1;
+            const withinHorizontal =
+              intersection.x >= Math.min(horizontal.a.x, horizontal.b.x) - 1 &&
+              intersection.x <= Math.max(horizontal.a.x, horizontal.b.x) + 1;
+            if (withinVertical && withinHorizontal) {
+              const distance = Math.hypot(
+                intersection.x - point.x,
+                intersection.y - point.y
+              );
+              if (distance <= 16)
+                snapCandidates.push({
+                  point: intersection,
+                  distance,
+                  key: vertical.key,
+                  segment: vertical.segment,
+                });
+            }
+          }
+        }
+        snapCandidates.sort((a, b) => a.distance - b.distance);
+        const closest = snapCandidates[0];
+        if (closest) {
+          const matches = lineSegments
+            .filter((segment) => {
+              const vx = segment.b.x - segment.a.x;
+              const vy = segment.b.y - segment.a.y;
+              const lengthSquared = vx * vx + vy * vy;
+              const ratio = lengthSquared
+                ? Math.max(
+                    0,
+                    Math.min(
+                      1,
+                      ((closest.point.x - segment.a.x) * vx +
+                        (closest.point.y - segment.a.y) * vy) /
+                        lengthSquared
+                    )
+                  )
+                : 0;
+              const projected = {
+                x: segment.a.x + ratio * vx,
+                y: segment.a.y + ratio * vy,
+              };
+              return (
+                Math.hypot(
+                  projected.x - closest.point.x,
+                  projected.y - closest.point.y
+                ) < 1
+              );
+            })
+            .map(({ key, segment }) => ({ key, segment }))
+            .sort((a, b) =>
+              a.key === b.key ? b.segment - a.segment : a.key.localeCompare(b.key)
+            );
+          lineSnap = { ...closest, matches };
         }
       }
       if (cardBounds) {
@@ -911,38 +1022,42 @@ export function SchoolOrganization() {
           setConnectorPositions((items) => {
             const next = { ...items };
             if (lineSnap) {
-              const existing = next[lineSnap.key];
-              if (existing) {
+              const junction = {
+                x: lineSnap.point.x,
+                y: lineSnap.point.y,
+              };
+              for (const match of lineSnap.matches) {
+                const existing = next[match.key];
+                if (!existing) continue;
                 const vertices = existing.points?.length
                   ? [...existing.points]
                   : [existing.start, existing.end].filter(
                       (p): p is { x: number; y: number } => Boolean(p)
                     );
-                const junction = { x: lineSnap.point.x, y: lineSnap.point.y };
                 if (
                   !vertices.some(
                     (p) => Math.hypot(p.x - junction.x, p.y - junction.y) < 1
                   )
                 )
-                  vertices.splice(lineSnap.segment + 1, 0, junction);
-                next[lineSnap.key] = {
+                  vertices.splice(match.segment + 1, 0, junction);
+                next[match.key] = {
                   ...existing,
                   start: vertices[0],
                   end: vertices[vertices.length - 1],
                   points: vertices,
                 };
-                next[
-                  'node:' +
-                    Math.round(junction.x) +
-                    ':' +
-                    Math.round(junction.y)
-                ] = {
-                  type: 'line',
-                  start: junction,
-                  end: junction,
-                  points: [junction, junction],
-                };
               }
+              next[
+                'node:' +
+                  Math.round(junction.x) +
+                  ':' +
+                  Math.round(junction.y)
+              ] = {
+                type: 'line',
+                start: junction,
+                end: junction,
+                points: [junction, junction],
+              };
             }
             next[key] = { type: 'line', start: points[0], end: point, points };
             return next;
@@ -1579,6 +1694,7 @@ export function SchoolOrganization() {
                 linePointsRef={linePointsRef}
                 linePreview={linePreview}
                 lineSnapActive={lineSnapActive}
+                cardConnectionNodes={cardConnectionNodes}
               />
 
               {positions.map((item) => (
