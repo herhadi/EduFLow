@@ -177,23 +177,15 @@ export function OrganizationNodeCard({
       className={`org-print-node z-10 overflow-visible transition-shadow ${editing && selected ? 'ring-[3px] ring-blue-500 shadow-xl z-20' : editing ? 'ring-1 ring-dashed ring-slate-300' : 'hover:drop-shadow-lg'}`}
     >
       {(() => {
+        // Snap hanya pada tiga sisi lurus panel kartu: atas, kanan, bawah.
+        // Titik atas/bawah dihitung dari titik tengah lebar panel, bukan tengah
+        // keseluruhan kartu/avatar, agar proporsional terhadap bidang panel.
+        const panelLeft = data ? cardHeight * 0.36 : 0;
+        const panelCenterX = (panelLeft + cardWidth) / 2;
         const anchors = [
-          {
-            id: 'top',
-            x: data ? cardWidth / 2 + cardHeight * 0.18 : cardWidth / 2,
-            y: 0,
-          },
-          { id: 'right', x: cardWidth, y: cardHeight / 2 },
-          {
-            id: 'bottom',
-            x: data ? cardWidth / 2 + cardHeight * 0.18 : cardWidth / 2,
-            y: height,
-          },
-          {
-            id: 'left',
-            x: data ? cardHeight / 2 : 0,
-            y: cardHeight / 2,
-          },
+          { id: 'top', x: panelCenterX, y: 0 },
+          { id: 'right', x: cardWidth, y: height / 2 },
+          { id: 'bottom', x: panelCenterX, y: height },
         ];
         const connected = new Set<string>();
         for (const [key, connector] of Object.entries(connectorPositions)) {
