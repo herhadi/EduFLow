@@ -1312,12 +1312,18 @@ export function SchoolOrganization() {
       const anchors = Array.from(
         canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
       ).map((port) => {
-        const bounds = port.getBoundingClientRect();
+        const cardBounds = port.parentElement?.getBoundingClientRect();
+        if (!cardBounds) return null;
+        const side = port.dataset.connectorPort;
+        const centerX = cardBounds.left + cardBounds.width / 2;
+        const centerY = cardBounds.top + cardBounds.height / 2;
+        const x = side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+        const y = side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
         return {
-          x: (bounds.left + bounds.width / 2 - rect.left - pan.x) / effectiveScale,
-          y: (bounds.top + bounds.height / 2 - rect.top - pan.y) / effectiveScale,
+          x: (x - rect.left - pan.x) / effectiveScale,
+          y: (y - rect.top - pan.y) / effectiveScale,
         };
-      });
+      }).filter((point): point is { x: number; y: number } => point !== null);
       const nearest = anchors
         .map((point) => ({
           point,
@@ -1694,12 +1700,18 @@ export function SchoolOrganization() {
                 const anchors = Array.from(
                   canvasRef.current?.querySelectorAll<HTMLElement>('[data-connector-port]') ?? []
                 ).map((port) => {
-                  const portBounds = port.getBoundingClientRect();
+                  const cardBounds = port.parentElement?.getBoundingClientRect();
+                  if (!cardBounds) return null;
+                  const side = port.dataset.connectorPort;
+                  const centerX = cardBounds.left + cardBounds.width / 2;
+                  const centerY = cardBounds.top + cardBounds.height / 2;
+                  const x = side === 'left' ? cardBounds.left : side === 'right' ? cardBounds.right : centerX;
+                  const y = side === 'top' ? cardBounds.top : side === 'bottom' ? cardBounds.bottom : centerY;
                   return {
-                    x: (portBounds.left + portBounds.width / 2 - bounds.left - pan.x) / effectiveScale,
-                    y: (portBounds.top + portBounds.height / 2 - bounds.top - pan.y) / effectiveScale,
+                    x: (x - bounds.left - pan.x) / effectiveScale,
+                    y: (y - bounds.top - pan.y) / effectiveScale,
                   };
-                });
+                }).filter((point): point is { x: number; y: number } => point !== null);
                 const near = anchors
                   .map((point) => ({
                     point,
