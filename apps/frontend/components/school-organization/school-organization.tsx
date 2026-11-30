@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   ChevronDown,
+  Check,
   ImagePlus,
   Users,
   X,
