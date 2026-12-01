@@ -1705,16 +1705,13 @@ export function SchoolOrganization() {
           </summary>
           <div className="border-t border-blue-200/70 px-4 py-3 dark:border-blue-900">
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>Klik satu kartu jabatan untuk mengubah jabatan, guru/pegawai, identitas, atau foto melalui modal.</li>
-              <li>Shift + klik beberapa kartu untuk memilih lebih dari satu kartu. Cara ini tidak membuka modal.</li>
-              <li>Klik dan geser kartu untuk memindahkan posisi. Jika beberapa kartu dipilih, semuanya ikut berpindah.</li>
-              <li>Gunakan alat Garis, Kotak, dan Node untuk mengatur garis koordinasi serta persilangannya.</li>
-              <li>Atur ukuran kartu, jarak baris/kolom, dan zoom melalui panel pengaturan kanvas.</li>
-              <li>Tekan Simpan Perubahan untuk menyimpan tata letak dan pengaturan bagan.</li>
+              <li>Pilih kartu jabatan untuk memperbarui informasi jabatan, nama, atau foto.</li>
+              <li>Geser kartu untuk mengatur susunan dan posisi dalam bagan.</li>
+              <li>Pilih beberapa kartu sekaligus dengan menekan Shift saat memilih kartu.</li>
+              <li>Gunakan pilihan pengaturan untuk menyesuaikan ukuran kartu, jarak, dan tampilan bagan.</li>
+              <li>Atur garis penghubung agar hubungan antarbagian terlihat jelas.</li>
+              <li>Simpan perubahan setelah penataan bagan selesai.</li>
             </ul>
-            <p className="mt-2 text-xs text-blue-800 dark:text-blue-300">
-              Foto dan identitas mengikuti data profil guru/pegawai. Foto yang diunggah dari kartu jabatan juga memperbarui foto profil akun guru terkait.
-            </p>
           </div>
         </details>
       )}
@@ -1735,7 +1732,7 @@ export function SchoolOrganization() {
         </div>
       )}
       <div className="rounded-2xl border bg-muted/20">
-        <div className="sticky top-14 z-[110] rounded-t-2xl border-b border-slate-300/70 bg-slate-100/95 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-800/95">
+        <div className="sticky top-14 z-[110] rounded-t-2xl border-b border-slate-300/70 bg-[#f1f5f9]/[0.98] shadow-sm backdrop-blur dark:border-slate-700 dark:bg-[#1e293b]/[0.98]">
           <OrganizationCanvasControls
             editing={editing}
             cardWidth={cardWidth}
