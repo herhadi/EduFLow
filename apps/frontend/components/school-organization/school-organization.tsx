@@ -690,6 +690,7 @@ export function SchoolOrganization() {
   const contentGap = Math.max(6, 12 * contentScale);
   const contentPadding = Math.max(4, 10 * contentScale);
   const [cardEditorId, setCardEditorId] = useState<string | null>(null);
+  const [homeroomEditorId, setHomeroomEditorId] = useState<string | null>(null);
 
   const nodePositions = useMemo(() => {
     const layout = getOrganizationCardLayout(positions, {
@@ -1470,6 +1471,7 @@ export function SchoolOrganization() {
     if (event.shiftKey) {
       pressRef.current = null;
       setCardEditorId(null);
+      setHomeroomEditorId(null);
       group = selectedCardIds.includes(item.id)
         ? selectedCardIds.filter((id) => id !== item.id)
         : [...selectedCardIds, item.id];
@@ -1553,9 +1555,13 @@ export function SchoolOrganization() {
     if (!press || press.pointerId !== event.pointerId) return;
     if (!press.dragging) {
       setSelectedCardId(press.id);
-      if (!press.id.startsWith('homeroom:') && press.id !== '__students__')
-        setCardEditorId(press.id);
-      else setCardEditorId(null);
+      if (press.id.startsWith('homeroom:')) {
+        setCardEditorId(null);
+        setHomeroomEditorId(press.id.slice('homeroom:'.length));
+      } else {
+        setHomeroomEditorId(null);
+        setCardEditorId(press.id !== '__students__' ? press.id : null);
+      }
       setSelectedShapeId(null);
     }
     pressRef.current = null;
@@ -1663,16 +1669,28 @@ export function SchoolOrganization() {
         </div>
       )}
       {editing && (
-        <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
-          <ImagePlus size={18} className="mt-0.5 shrink-0" />
-          <p>
-            <b>Mode pengelolaan aktif.</b> Klik kartu untuk membuka isian
-            jabatan tersebut. Klik dan geser kartu untuk memindahkannya. Pilih
-            kartu untuk mengubah jabatan, guru/pegawai, identitas, atau foto
-            melalui modal. Foto yang diunggah juga memperbarui foto profil akun
-            guru terkait.
-          </p>
-        </div>
+        <details className="group rounded-xl border border-blue-200 bg-blue-50 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2">
+              <ImagePlus size={18} />
+              Cara Mengelola Bagan
+            </span>
+            <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="border-t border-blue-200/70 px-4 py-3 dark:border-blue-900">
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>Klik satu kartu jabatan untuk mengubah jabatan, guru/pegawai, identitas, atau foto melalui modal.</li>
+              <li>Shift + klik beberapa kartu untuk memilih lebih dari satu kartu. Cara ini tidak membuka modal.</li>
+              <li>Klik dan geser kartu untuk memindahkan posisi. Jika beberapa kartu dipilih, semuanya ikut berpindah.</li>
+              <li>Gunakan alat Garis, Kotak, dan Node untuk mengatur garis koordinasi serta persilangannya.</li>
+              <li>Atur ukuran kartu, jarak baris/kolom, dan zoom melalui panel pengaturan kanvas.</li>
+              <li>Tekan Simpan Perubahan untuk menyimpan tata letak dan pengaturan bagan.</li>
+            </ul>
+            <p className="mt-2 text-xs text-blue-800 dark:text-blue-300">
+              Foto dan identitas mengikuti data profil guru/pegawai. Foto yang diunggah dari kartu jabatan juga memperbarui foto profil akun guru terkait.
+            </p>
+          </div>
+        </details>
       )}
       {error && (
         <div
@@ -1930,10 +1948,10 @@ export function SchoolOrganization() {
           );
         })()}
       {editing &&
-        selectedCardId?.startsWith('homeroom:') &&
+        homeroomEditorId &&
         (() => {
           const selectedClass = classCards.find(
-            (item) => item.id === selectedCardId.slice('homeroom:'.length)
+            (item) => item.id === homeroomEditorId
           );
           return selectedClass ? (
             <HomeroomCardEditor
@@ -1946,7 +1964,7 @@ export function SchoolOrganization() {
               onChange={(classId, teacherId) =>
                 void updateHomeroomTeacher(classId, teacherId)
               }
-              onClose={() => setSelectedCardId(null)}
+              onClose={() => setHomeroomEditorId(null)}
             />
           ) : null;
         })()}
