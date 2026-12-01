@@ -69,8 +69,10 @@ export function normalizeConnectors(
 ): ConnectorMap {
   const entries = Object.entries(input).filter(
     ([key, value]) =>
-      key.startsWith('shape:') &&
-      ((value.start && value.end) || (value.points && value.points.length >= 2))
+      (key.startsWith('shape:') &&
+        ((value.start && value.end) || (value.points && value.points.length >= 2))) ||
+      key.startsWith('__homeroom_position__:') ||
+      key.startsWith('__homeroom_hidden__:')
   );
   const connectedPoints = entries.flatMap(([, value]) =>
     value.points?.length
@@ -95,6 +97,11 @@ export function normalizeConnectors(
       const cleanKey = key.replace(/^`|`$/g, '');
       const points =
         value.points && value.points.length >= 2 ? value.points : undefined;
+      if (
+        cleanKey.startsWith('__homeroom_position__:') ||
+        cleanKey.startsWith('__homeroom_hidden__:')
+      )
+        return [cleanKey, value];
       return [
         cleanKey,
         {

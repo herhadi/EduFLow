@@ -154,7 +154,24 @@ export function SchoolOrganization() {
         parsedConnectors = {};
       }
       setConnectorPositions(parsedConnectors);
-      setClassCards(data.classes ?? []);
+      const gradeOrder: Record<string, number> = {
+        VII: 7,
+        VIII: 8,
+        IX: 9,
+      };
+      setClassCards(
+        [...(data.classes ?? [])].sort((a, b) => {
+          const gradeA = String(a.grade ?? a.name.match(/^(VII|VIII|IX)\b/i)?.[1] ?? '')
+            .trim()
+            .toUpperCase();
+          const gradeB = String(b.grade ?? b.name.match(/^(VII|VIII|IX)\b/i)?.[1] ?? '')
+            .trim()
+            .toUpperCase();
+          const rankA = gradeOrder[gradeA] ?? (Number(gradeA) || 99);
+          const rankB = gradeOrder[gradeB] ?? (Number(gradeB) || 99);
+          return rankA - rankB || a.name.localeCompare(b.name, 'id', { numeric: true });
+        })
+      );
       setSchoolYearName(data.schoolYear?.name ?? '');
       const studentNode = data.positions.find(
         (item) => item.id === '__students__'
