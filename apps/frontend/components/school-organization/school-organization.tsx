@@ -1734,9 +1734,8 @@ export function SchoolOrganization() {
           {notice}
         </div>
       )}
-      <div className="rounded-2xl border bg-muted/20">
-        <div className="sticky top-14 z-[110] rounded-t-2xl bg-card shadow-sm">
-          <OrganizationCanvasControls
+      <div className="sticky top-14 z-[110] -mb-5 rounded-2xl border bg-card shadow-sm">
+        <OrganizationCanvasControls
           editing={editing}
           cardWidth={cardWidth}
           setCardWidth={setCardWidth}
@@ -1749,8 +1748,9 @@ export function SchoolOrganization() {
           zoom={zoom}
           setZoom={setZoom}
           setPan={setPan}
-          />
-        </div>
+        />
+      </div>
+      <div className="rounded-2xl border bg-muted/20">
         <div
           ref={canvasRef}
           className="org-print-canvas relative min-h-[680px] w-full overflow-hidden rounded-b-2xl bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/70 via-background to-slate-100/70 dark:from-blue-950/20 dark:via-background dark:to-slate-950/30"
