@@ -66,7 +66,7 @@ export default function AdminAccessPage() {
           eyebrow="Admin Akses"
           title="User & Hak Akses"
         />
-        <AdminAccessCenter canAssignRootRole bootstrapOnly />
+        <AdminAccessCenter canAssignRootRole bootstrapOnly rootDeveloperOnly />
         <RolePermissionMatrix />
         <div className="mt-6 border-t border-slate-200 pt-6 dark:border-[var(--border)]">
           <PageHeader description="Daftar akun aktif maupun nonaktif. Penghapusan permanen hanya tersedia untuk Root." eyebrow="Root · Administrasi Sistem" title="Kelola Akun" />

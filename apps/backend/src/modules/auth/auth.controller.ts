@@ -198,8 +198,8 @@ export class AuthController {
   @Get('active-accounts')
   getActiveAccounts(@Req() request: RequestWithUser) {
     const roles = (request.user.roles ?? []).map((role) => role.trim().toLowerCase());
-    if (!roles.includes('super_admin') && !roles.includes('operator_sekolah')) {
-      throw new ForbiddenException('Hanya Super Administrator atau Operator Sekolah yang dapat melihat daftar akun aktif');
+    if (!roles.includes('root') && !roles.includes('super_admin') && !roles.includes('operator_sekolah')) {
+      throw new ForbiddenException('Hanya Root, Super Administrator, atau Operator Sekolah yang dapat melihat daftar akun aktif');
     }
     return this.authService.getActiveAccounts();
   }

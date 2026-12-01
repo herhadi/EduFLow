@@ -23,6 +23,7 @@ type DirectoryProps = {
   audience: Audience;
   canManage?: boolean;
   canAssignRootRole?: boolean;
+  rootDeveloperOnly?: boolean;
   refreshKey?: number;
   onUpdateUserRoles?: (user: AppUser, roles: string[]) => Promise<void>;
   onUpdateUsername?: (user: AppUser, username: string) => Promise<void>;
@@ -69,6 +70,7 @@ export function ActiveAccountDirectory({
   audience,
   canManage = false,
   canAssignRootRole = false,
+  rootDeveloperOnly = false,
   refreshKey = 0,
   onUpdateUserRoles,
   onUpdateUsername,
@@ -117,9 +119,10 @@ export function ActiveAccountDirectory({
           (account.username ?? '').trim().toLocaleLowerCase('id-ID') ===
             'developer' ||
           roles.includes('developer');
+        if (rootDeveloperOnly) return isDeveloperAccount;
         return !isDeveloperAccount && !roles.includes('root');
       }),
-    [accounts]
+    [accounts, rootDeveloperOnly]
   );
 
   const availableRoleNames = useMemo(() => {
@@ -162,7 +165,8 @@ export function ActiveAccountDirectory({
     page * DEFAULT_PAGE_SIZE
   );
   const assignableRoles = roleCards.filter(
-    (role) => canAssignRootRole || role.role !== 'root'
+    (role) => (canAssignRootRole || role.role !== 'root') &&
+      (!rootDeveloperOnly || role.role !== 'root')
   );
   const availableRoles = assignableRoles.filter(
     (role) => !selectedRoles.includes(role.role)
@@ -328,20 +332,20 @@ export function ActiveAccountDirectory({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">
-            Daftar Akun Aktif
+            {rootDeveloperOnly ? 'Pengaturan Role Akun Developer' : 'Daftar Akun Aktif'}
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Akun pengguna, identitas, role, dan status akses
+            {rootDeveloperOnly ? 'Root hanya dapat mengatur role akun Developer di bagian ini.' : 'Akun pengguna, identitas, role, dan status akses'}
           </p>
         </div>
-        <button
+        {!rootDeveloperOnly ? <button
           className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           disabled={loadState !== 'success' || filteredAccounts.length === 0}
           onClick={() => setShowPreview(true)}
           type="button"
         >
           Preview & Cetak
-        </button>
+        </button> : null}
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-[var(--surface-soft)]">
@@ -533,7 +537,7 @@ export function ActiveAccountDirectory({
       {canManage && selectedAccount ? (
         <Dialog
           className="max-w-lg"
-          description="Perbarui role atau lakukan tindakan pada akun ini."
+          description={rootDeveloperOnly ? "Atur role untuk akun Developer saja." : "Perbarui role atau lakukan tindakan pada akun ini."}
           onClose={() => setSelectedAccount(null)}
           open
           title="Kelola Akun"
@@ -547,7 +551,7 @@ export function ActiveAccountDirectory({
                 @{selectedAccount.username || selectedAccount.email}
               </p>
             </div>
-            <div className="grid gap-2">
+            {!rootDeveloperOnly ? <div className="grid gap-2">
               <label
                 className="text-sm font-bold text-muted"
                 htmlFor="account-username"
@@ -589,7 +593,7 @@ export function ActiveAccountDirectory({
                 3-50 karakter: huruf, angka, titik, garis bawah, atau tanda
                 hubung. Username langsung berlaku untuk login.
               </p>
-            </div>
+            </div> : null}
             <div className="grid gap-3">
               <p className="text-sm font-bold text-muted">Role akun</p>
               <div className="flex min-h-12 flex-wrap content-start gap-2 rounded-xl border border-slate-200 p-3 dark:border-[var(--border)]">
@@ -664,7 +668,7 @@ export function ActiveAccountDirectory({
             >
               Simpan Perubahan Role
             </Button>
-            <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 dark:border-[var(--border)] sm:grid-cols-2">
+            {!rootDeveloperOnly ? <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 dark:border-[var(--border)] sm:grid-cols-2">
               <Button
                 className="min-h-11 w-full px-4"
                 onClick={async () => {
@@ -689,7 +693,7 @@ export function ActiveAccountDirectory({
               >
                 Nonaktifkan
               </Button>
-            </div>
+            </div> : null}
           </div>
         </Dialog>
       ) : null}

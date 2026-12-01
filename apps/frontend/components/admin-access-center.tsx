@@ -12,9 +12,11 @@ type ActionState = 'idle' | 'loading' | 'success' | 'error';
 export function AdminAccessCenter({
   canAssignRootRole = false,
   bootstrapOnly = false,
+  rootDeveloperOnly = false,
 }: {
   canAssignRootRole?: boolean;
   bootstrapOnly?: boolean;
+  rootDeveloperOnly?: boolean;
 }) {
   const toast = useToast();
   const [directoryRefreshKey, setDirectoryRefreshKey] = useState(0);
@@ -186,11 +188,12 @@ export function AdminAccessCenter({
         userMessage={userMessage}
       />
 
-      {!bootstrapOnly ? (
+      {!bootstrapOnly || rootDeveloperOnly ? (
         <ActiveAccountDirectory
           audience="admin"
-          canManage
-          canAssignRootRole={canAssignRootRole}
+          canManage={rootDeveloperOnly || !bootstrapOnly}
+          canAssignRootRole={rootDeveloperOnly ? false : canAssignRootRole}
+          rootDeveloperOnly={rootDeveloperOnly}
           refreshKey={directoryRefreshKey}
           onDeactivateUser={handleDeactivateUser}
           onResetUserPassword={handleResetUserPassword}

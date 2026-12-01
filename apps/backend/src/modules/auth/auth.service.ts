@@ -795,7 +795,17 @@ export class AuthService {
       include: { role: true },
     });
     const currentIsRoot = currentRoles.some(({ role }) => role.name === 'root');
+    const currentIsDeveloper = currentRoles.some(({ role }) => role.name === 'developer')
+      || user.name.trim().toLowerCase() === 'developer'
+      || (user.username ?? '').trim().toLowerCase() === 'developer';
     const roles = await this.getRolesByNames(roleNames);
+
+    if (actorIsRoot && !currentIsDeveloper) {
+      throw new ForbiddenException('Root hanya dapat mengatur role akun Developer melalui menu ini');
+    }
+    if (actorIsRoot && roles.some((role) => role.name === 'root')) {
+      throw new ForbiddenException('Role Root tidak dapat diberikan ke akun Developer melalui menu ini');
+    }
 
     if (!actorIsRoot && roles.some((role) => role.name === 'root')) {
       throw new ForbiddenException('Super Administrator tidak dapat memberikan role Root');
