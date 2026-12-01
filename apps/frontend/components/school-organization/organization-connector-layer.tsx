@@ -70,16 +70,11 @@ export function OrganizationConnectorLayer({
             <circle
               cx={value.start!.x}
               cy={value.start!.y}
-              r="7"
-              fill="#ffffff"
-              stroke="#2563eb"
-              strokeWidth="2"
-            />
-            <circle
-              cx={value.start!.x}
-              cy={value.start!.y}
-              r="3.5"
+              r="5"
               fill="#2563eb"
+              stroke="#ffffff"
+              strokeWidth="2"
+              style={{ filter: 'drop-shadow(0 1px 2px rgb(0 0 0 / 0.2))' }}
             />
           </g>
         ))}
