@@ -51,6 +51,7 @@ export function RoleDashboard({
         .then((response) => {
           const refreshedUser = { ...user, ...response.data, roles: [...new Set(response.data.roles ?? user.roles ?? [])] };
           setCurrentUser(refreshedUser);
+          setRole(getPrimaryRole(refreshedUser.roles ?? []));
           setTeacherPhotoUrl(response.data.photoUrl ?? null);
           localStorage.setItem('currentUser', JSON.stringify(refreshedUser));
           window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
