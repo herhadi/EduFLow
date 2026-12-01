@@ -1,4 +1,4 @@
-import { type AttendanceStatus } from '../../lib/api';
+import { type AttendanceStatus, type DailyAgenda } from '../../lib/api';
 import { getSchoolDateKey } from '../../lib/school-time';
 
 export const attendanceStatuses: Array<{ value: AttendanceStatus; label: string }> = [
@@ -20,6 +20,25 @@ export type ClassPhotoMetadata = {
   longitude?: number;
   takenAt: string;
 };
+
+export function groupConsecutiveClassAgendas(agendas: DailyAgenda[]): DailyAgenda[][] {
+  const buckets = new Map<string, DailyAgenda[]>();
+  for (const agenda of agendas) { const key = agenda.date.slice(0, 10) + ':' + agenda.class.id; buckets.set(key, [...(buckets.get(key) ?? []), agenda]); }
+  const groups: DailyAgenda[][] = [];
+  for (const bucket of buckets.values()) {
+    bucket.sort((a, b) => (a.effectivePeriodNumber ?? 9999) - (b.effectivePeriodNumber ?? 9999));
+    let current: DailyAgenda[] = [];
+    for (const agenda of bucket) {
+      const prev = current[current.length - 1];
+      const gap = prev?.effectivePeriodNumber != null && agenda.effectivePeriodNumber != null ? agenda.effectivePeriodNumber - prev.effectivePeriodNumber : 9999;
+      if (current.length && gap !== 1 && gap !== 2) { groups.push(current); current = []; }
+      current.push(agenda);
+      if (agenda.effectivePeriodNumber == null) { groups.push(current); current = []; }
+    }
+    if (current.length) groups.push(current);
+  }
+  return groups.sort((a, b) => (a[0].effectivePeriodNumber ?? 9999) - (b[0].effectivePeriodNumber ?? 9999));
+}
 
 export function getToday() {
   return getSchoolDateKey();

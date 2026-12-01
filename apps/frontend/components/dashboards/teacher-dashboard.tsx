@@ -10,6 +10,7 @@ import {
 import { UserAvatar } from '../ui/user-avatar';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { formatSchoolDate, getSchoolDateKey } from '../../lib/school-time';
+import { groupConsecutiveClassAgendas } from '../teacher-attendance/teacher-attendance-utils';
 
 export function TeacherHome({
   currentUser,
@@ -168,7 +169,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
   );
 
   return (
-    <section className="mt-4 grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.8fr)]">
+    <section className="mt-4">
       <div className="surface-card rounded-2xl p-3 sm:p-4">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
           <div className="min-w-0">
@@ -252,7 +253,12 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           ) : null}
           {agendaListState === 'success' && todayAgendas.length > 0 ? (
             <div className="mt-2 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-              {todayAgendas.map((item) => (
+              {groupConsecutiveClassAgendas(todayAgendas).map((group) => {
+                const item = group[0];
+                const firstPeriod = item.effectivePeriodNumber;
+                const lastPeriod = group[group.length - 1].effectivePeriodNumber;
+                const subjects = [...new Set(group.map((agenda) => agenda.subject.name))].join(', ');
+                return (
                 <article
                   className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-slate-200 p-2.5 dark:border-[var(--border)]"
                   key={item.id}
@@ -276,7 +282,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                     </div>
                     <div className="min-w-0">
                       <h4 className="truncate text-sm font-black text-slate-900 dark:text-[var(--text)]">
-                        {item.subject.name}
+                        {subjects}
                       </h4>
                       <p className="mt-1 text-sm text-muted">
                         {item.class.name}
@@ -287,9 +293,9 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                           ? ' · Ruang ' + item.schedule.room
                           : ''}
                       </p>
-                      {item.effectivePeriodNumber ? (
+                      {firstPeriod ? (
                         <p className="mt-1 text-xs text-muted">
-                          Jam ke-{item.effectivePeriodNumber}
+                          Jam ke-{firstPeriod}{lastPeriod && lastPeriod > firstPeriod ? '-' + lastPeriod : ''}
                         </p>
                       ) : null}
                     </div>
@@ -304,7 +310,8 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                     </span>
                   </Link>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : null}
         </div>
@@ -361,7 +368,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
         </div>
       </div>
 
-      <div className="surface-card rounded-2xl p-3 sm:p-4">
+      <div className="mt-4 border-t border-slate-100 pt-4 dark:border-[var(--border)]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">

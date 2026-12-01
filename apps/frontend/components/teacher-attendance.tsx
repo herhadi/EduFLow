@@ -14,6 +14,7 @@ import {
   formatClassPhotoSize,
   getClassPhotoMetadata,
   getChecklistLabel,
+  groupConsecutiveClassAgendas,
   getToday,
   type ClassPhotoMetadata,
   prepareClassPhotoForUpload,
@@ -365,8 +366,8 @@ export function TeacherAttendance() {
 
   return (
     <section className="mt-6 grid gap-3">
-      {agendas.map((agenda) => (
-        <AgendaCard agenda={agenda} key={agenda.id} onOpen={open} />
+      {groupConsecutiveClassAgendas(agendas).map((group) => (
+        <AgendaCard agendas={group} key={group[0].id} onOpen={open} />
       ))}
       {!agendas.length ? (
         <EmptyState

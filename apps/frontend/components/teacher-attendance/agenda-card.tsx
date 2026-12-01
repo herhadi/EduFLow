@@ -3,11 +3,16 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 type AgendaCardProps = {
-  agenda: DailyAgenda;
+  agendas: DailyAgenda[];
   onOpen: (agenda: DailyAgenda) => void;
 };
 
-export function AgendaCard({ agenda, onOpen }: AgendaCardProps) {
+export function AgendaCard({ agendas, onOpen }: AgendaCardProps) {
+  const agenda = agendas[0];
+  const firstPeriod = agenda.effectivePeriodNumber;
+  const lastPeriod = agendas[agendas.length - 1].effectivePeriodNumber;
+  const periodLabel = firstPeriod ? 'Jam ke-' + firstPeriod + (lastPeriod && lastPeriod > firstPeriod ? '-' + lastPeriod : '') + ' - ' : '';
+  const subjects = [...new Set(agendas.map((item) => item.subject.name))].join(', ');
   const isSubmitted =
     agenda.status === 'COMPLETED' ||
     Boolean(agenda.attendance?.submittedAt) ||
@@ -20,7 +25,7 @@ export function AgendaCard({ agenda, onOpen }: AgendaCardProps) {
         <p className="text-xs font-black text-brand-700">
           {agenda.effectivePeriodNumber ? `Jam ke-${agenda.effectivePeriodNumber} · ` : ''}{agenda.effectiveStartsAt ?? agenda.schedule?.startsAt ?? 'Jam belum diatur'}{agenda.effectiveEndsAt ? `–${agenda.effectiveEndsAt}` : agenda.schedule?.endsAt ? `–${agenda.schedule.endsAt}` : ''} · {agenda.class.name}
         </p>
-        <h2 className="mt-1 text-lg font-black">{agenda.subject.name}</h2>
+        <h2 className="mt-1 text-lg font-black">{subjects}</h2>
         {agenda.substituteTeacher ? (
           <p className="mt-1 text-xs font-black text-amber-700">
             Guru pengganti: {agenda.substituteTeacher.name}
