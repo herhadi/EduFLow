@@ -93,6 +93,31 @@ export function SchoolOrganization() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const canvasRef = useRef<HTMLDivElement | null>(null);
+
+  // React may register wheel listeners as passive in some browser versions.
+  // A native non-passive listener is required so canvas panning never scrolls the page.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.ctrlKey || event.metaKey) {
+        setZoom((value) =>
+          Math.max(0.35, Math.min(1.5, value + (event.deltaY < 0 ? 0.05 : -0.05)))
+        );
+      } else {
+        setPan((value) => ({
+          x: value.x - event.deltaX,
+          y: value.y - event.deltaY,
+        }));
+      }
+    };
+
+    canvas.addEventListener("wheel", handleWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", handleWheel);
+  }, []);
   const dragRef = useRef<{
     id: string | null;
     pointerId: number;
@@ -1775,20 +1800,9 @@ export function SchoolOrganization() {
             dragRef.current = null;
             connectorMoveOriginRef.current = null;
           }}
-          onWheel={(event) => {
-            event.preventDefault();
-            if (event.ctrlKey || event.metaKey)
-              setZoom((v) =>
-                Math.max(
-                  0.35,
-                  Math.min(1.5, v + (event.deltaY < 0 ? 0.05 : -0.05))
-                )
-              );
-            else
-              setPan((v) => ({ x: v.x - event.deltaX, y: v.y - event.deltaY }));
-          }}
           style={{
             touchAction: 'none',
+            overscrollBehavior: 'contain',
             height: Math.max(
               680,
               Math.ceil(canvasHeight * effectiveScale + 48)
