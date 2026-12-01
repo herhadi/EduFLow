@@ -97,6 +97,7 @@ export function SchoolOrganization() {
   // React may register wheel listeners as passive in some browser versions.
   // A native non-passive listener is required so canvas panning never scrolls the page.
   useEffect(() => {
+    if (loading) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -117,7 +118,7 @@ export function SchoolOrganization() {
 
     canvas.addEventListener("wheel", handleWheel, { passive: false });
     return () => canvas.removeEventListener("wheel", handleWheel);
-  }, []);
+  }, [loading]);
   const dragRef = useRef<{
     id: string | null;
     pointerId: number;
