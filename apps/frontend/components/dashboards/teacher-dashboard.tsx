@@ -25,10 +25,10 @@ export function TeacherHome({
 
   return (
     <>
-      <section className="page-hero relative w-full overflow-hidden rounded-[2rem] border border-blue-100/70 p-5 shadow-sm sm:p-7">
+      <section className="page-hero relative w-full overflow-hidden rounded-2xl border border-blue-100/70 px-4 py-3 shadow-sm sm:px-5 sm:py-4">
         <div className="flex items-center gap-4 sm:gap-5">
           <UserAvatar
-            className="size-20 sm:size-24"
+            className="size-14 sm:size-16"
             name={displayName}
             photoUrl={photoUrl}
           />
@@ -36,11 +36,11 @@ export function TeacherHome({
             <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">
               {isHomeroom ? 'Guru & Wali Kelas' : 'Guru'}
             </p>
-            <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-0.5 text-xl font-black tracking-tight sm:text-2xl">
               Halo, {displayName}
               {getRoleGreeting(currentUser?.roles)}
             </h1>
-            <p className="mt-2 text-sm leading-6 text-muted">
+            <p className="mt-1 text-xs leading-5 text-muted">
               Pantau agenda mengajar, presensi yang belum selesai, perangkat
               ajar, dan nilai harian dari satu beranda.
             </p>
@@ -195,9 +195,9 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
   );
 
   return (
-    <section className="mt-6 grid min-h-[36rem] items-start gap-4 sm:min-h-[28rem] xl:min-h-[22rem] xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-      <div className="surface-card rounded-[2rem] p-4 sm:p-5">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)] lg:items-start">
+    <section className="mt-4 grid items-start gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.8fr)]">
+      <div className="surface-card rounded-2xl p-3 sm:p-4">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
           <div className="min-w-0">
             <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">
               Agenda Hari Ini
@@ -212,7 +212,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
               jadwal mingguan.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             <TeacherMiniStat
               label="Total agenda"
               value={agendaSummary.total}
@@ -243,7 +243,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           </p>
         ) : null}
 
-        <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[var(--border)]">
+        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-[var(--border)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-black text-slate-900 dark:text-[var(--text)]">
@@ -278,10 +278,10 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
             </p>
           ) : null}
           {agendaListState === 'success' && todayAgendas.length > 0 ? (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
               {todayAgendas.map((item) => (
                 <article
-                  className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-slate-200 p-3 dark:border-[var(--border)]"
+                  className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-slate-200 p-2.5 dark:border-[var(--border)]"
                   key={item.id}
                 >
                   <div className="flex items-start gap-3">
@@ -322,7 +322,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                     </div>
                   </div>
                   <Link
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-brand-700"
+                    className="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-700"
                     href="/teacher/attendance"
                   >
                     Buka Presensi{' '}
@@ -336,8 +336,8 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           ) : null}
         </div>
 
-        <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)]">
-          <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-3 dark:border-blue-400/20 dark:bg-blue-400/10">
+        <div className="mt-3 grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.85fr)]">
+          <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-2.5 dark:border-blue-400/20 dark:bg-blue-400/10">
             <p className="text-xs font-black text-brand-700">
               Prioritas berikutnya
             </p>
@@ -361,14 +361,14 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
               </p>
             )}
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
             <p className="text-xs font-black text-slate-600 dark:text-[var(--text-soft)]">
               Aksi cepat
             </p>
-            <div className="mt-2 min-h-32 space-y-2">
+            <div className="mt-2 space-y-1.5">
               {urgentActions.slice(0, 3).map((action) => (
                 <Link
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-900 transition hover:border-brand-300 hover:text-brand-700 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text)]"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-black text-slate-900 transition hover:border-brand-300 hover:text-brand-700 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text)]"
                   href={action.href}
                   key={action.href}
                 >
@@ -388,7 +388,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
         </div>
       </div>
 
-      <div className="surface-card rounded-[2rem] p-4 sm:p-5">
+      <div className="surface-card rounded-2xl p-3 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">
@@ -405,7 +405,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           ) : null}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-1.5">
           <TeacherMiniStat
             label="Revisi ajar"
             value={teachingPlanSummary.revision}
@@ -453,9 +453,9 @@ function TeacherMiniStat({
   }[tone];
 
   return (
-    <div className={`rounded-2xl border px-3 py-2 ${toneClass}`}>
-      <p className="text-xl font-black leading-none">{value}</p>
-      <p className="mt-1 text-[11px] font-black leading-tight">{label}</p>
+    <div className={`rounded-xl border px-2.5 py-1.5 ${toneClass}`}>
+      <p className="text-lg font-black leading-none">{value}</p>
+      <p className="mt-0.5 text-[10px] font-black leading-tight">{label}</p>
     </div>
   );
 }
