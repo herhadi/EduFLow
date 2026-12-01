@@ -67,7 +67,7 @@ export function OrganizationCanvasToolPalette({
   if (!editing) return null;
   return (
     <div
-      className="absolute right-3 top-3 z-40 flex flex-col items-center gap-1 rounded-xl border bg-card/95 p-1.5 shadow-lg backdrop-blur"
+      className="absolute right-3 top-3 z-40 flex flex-col items-center gap-1 rounded-xl border border-slate-300 bg-[#e8eef6]/[0.98] p-1.5 shadow-lg backdrop-blur dark:border-slate-600 dark:bg-[#26364a]/[0.98]"
       onPointerDown={(event) => event.stopPropagation()}
       aria-label="Alat bagan"
     >
