@@ -1709,7 +1709,7 @@ export function SchoolOrganization() {
         </div>
       )}
       <div className="rounded-2xl border bg-muted/20">
-        <div className="sticky top-0 z-40 rounded-t-2xl bg-card shadow-sm">
+        <div className="sticky top-14 z-[110] rounded-t-2xl bg-card shadow-sm">
           <OrganizationCanvasControls
           editing={editing}
           cardWidth={cardWidth}
