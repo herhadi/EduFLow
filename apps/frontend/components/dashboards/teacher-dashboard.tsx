@@ -182,8 +182,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                 : `${agendaSummary.total} agenda mengajar`}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              {formatReadableDate(today)} · {scheduleSummary.today} sesi pada
-              jadwal rutin mingguan.
+              {formatReadableDate(today)} · {scheduleSummary.today} sesi jadwal mingguan.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -193,7 +192,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
               tone="primary"
             />
             <TeacherMiniStat
-              label="Jadwal rutin"
+              label="Sesi jadwal mingguan"
               value={scheduleSummary.today}
               tone="neutral"
             />
