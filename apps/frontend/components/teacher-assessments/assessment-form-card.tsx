@@ -85,7 +85,7 @@ export function AssessmentFormCard({
           <p className="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">
             {canCreate
               ? `${selectedClass?.name ?? 'Kelas'} · ${selectedSubject?.name ?? 'Mapel'} · ${assessmentTypeLabels[form.type]} · skor maksimal ${form.maxScore}`
-              : `Masih perlu melengkapi ${missingFields.join(', ')} sebelum penilaian dapat disimpan sementara.`}
+              : `Masih perlu melengkapi ${missingFields.join(', ')} sebelum draft dapat dibuat.`}
           </p>
           <p className="mt-2 text-xs font-semibold text-muted">
             Tombol simpan tersedia di bagian bawah setelah data wajib dilengkapi.
@@ -190,7 +190,7 @@ export function AssessmentFormCard({
               </p>
             ) : null}
             <Button disabled={saving || !canCreate} onClick={onCreate}>
-              {saving ? 'Membuat...' : 'Simpan Sementara'}
+              {saving ? 'Membuat...' : 'Buat Draft'}
             </Button>
           </div>
         </>

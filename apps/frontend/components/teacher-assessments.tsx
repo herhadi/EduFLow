@@ -157,7 +157,7 @@ export function TeacherAssessments() {
     setSaving(true);
     try {
       const assessment = await persistScores();
-      toast.success('Nilai berhasil disimpan sementara.');
+      toast.success('Draft nilai disimpan.');
       setSelectedAssessment(assessment);
       setScoreDraft(toScoreDraft(assessment.scores ?? []));
       await refreshAssessments();

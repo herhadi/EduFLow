@@ -129,12 +129,12 @@ export function TeacherTeachingPlans() {
       setShowCreateForm(false);
       toast.success(
         attachment
-          ? 'Perangkat ajar dan dokumen berhasil disimpan sementara.'
-          : (response.message ?? 'Perangkat ajar berhasil disimpan sementara.')
+          ? 'Draft dan dokumen berhasil disimpan.'
+          : (response.message ?? 'Draft berhasil disimpan.')
       );
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Perangkat ajar gagal disimpan.'
+        error instanceof Error ? error.message : 'Draft gagal disimpan.'
       );
     } finally {
       setSaving(false);
@@ -261,7 +261,7 @@ export function TeacherTeachingPlans() {
             Perangkat Ajar Saya
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Pantau simpanan sementara, pengajuan, perbaikan, dan persetujuan sebelum membuat
+            Pantau draft, pengajuan, revisi, dan persetujuan sebelum membuat
             dokumen baru.
           </p>
         </div>
@@ -397,7 +397,7 @@ export function TeacherTeachingPlans() {
             }
             type="submit"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Sementara'}
+            {saving ? 'Menyimpan...' : 'Simpan Draft'}
           </Button>
         </SurfaceFormCard>
       ) : null}

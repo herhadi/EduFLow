@@ -371,7 +371,7 @@ export function TeacherAttendance() {
       ))}
       {!agendas.length ? (
         <EmptyState
-          description="Jika seharusnya ada jadwal, minta operator sekolah memeriksa pembuatan agenda untuk hari ini."
+          description="Jika seharusnya ada jadwal, minta operator mengecek generate agenda untuk hari ini."
           title="Tidak ada agenda mengajar hari ini."
         />
       ) : null}
