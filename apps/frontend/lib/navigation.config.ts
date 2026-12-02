@@ -137,7 +137,7 @@ const parentNavigation: NavigationItem[] = [
   { href: '/parent/profile', label: 'Profil', icon: 'profile' },
 ];
 
-const studentNavigation: NavigationItem[] = [{ href: '/student/quizzes', label: 'Kuis Saya', icon: 'grades' }];
+const studentNavigation: NavigationItem[] = [{ href: '/student/dashboard', label: 'Beranda', icon: 'home' }, { href: '/student/quizzes', label: 'Kuis Saya', icon: 'grades' }];
 
 const roleNavigation: Record<UserRole, NavigationItem[]> = {
   root: rootNavigation,
@@ -208,6 +208,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'reports', href: '/parent-portal', label: 'Parent Portal' },
   { section: 'profile', href: '/profile', label: 'Profil' },
   { section: 'profile', href: '/notifications', label: 'Notifikasi' },
+  { section: 'student', href: '/student/dashboard', label: 'Beranda' },
   { section: 'student', href: '/student/quizzes', label: 'Kuis Saya' },
   { section: 'teacher', href: '/teacher/schedules', label: 'Jadwal Saya' },
   { section: 'teacher', href: '/teacher/attendance', label: 'Agenda' },
@@ -447,7 +448,7 @@ export function getDashboardPathForRole(role: UserRole) {
     tu: '/tu/dashboard',
     bk: '/bk/dashboard',
     orang_tua: '/parent/dashboard',
-    siswa: '/student/quizzes',
+    siswa: '/student/dashboard',
   };
 
   return paths[role];

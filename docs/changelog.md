@@ -565,3 +565,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan endpoint administrasi untuk menautkan akun khusus siswa dan memberikan role siswa secara terkontrol.
 
 - Memperbaiki penyimpanan jawaban kosong agar guru dapat mengoreksi isian yang tidak dijawab, serta menutup percobaan yang telah melewati batas waktu.
+
+
+## 2026-12-02 - Dashboard Siswa
+
+- Menambahkan beranda role siswa di `/student/dashboard` sebagai tujuan login default.
+- Menampilkan nama dan username dari profil akun serta ringkasan dan tiga kuis terbaru dari endpoint kuis siswa.
+- Mempertahankan halaman `/student/quizzes` dan menambahkan navigasi Beranda/Kuis Saya.
+- Menandai jadwal, agenda, nilai, dan pengumuman sebagai integrasi lanjutan; tidak menampilkan data contoh atau tautan fitur yang belum tersedia.
