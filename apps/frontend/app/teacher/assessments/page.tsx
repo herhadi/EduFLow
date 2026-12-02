@@ -7,7 +7,7 @@ export default function TeacherAssessmentsPage() {
     <main className="py-5 sm:py-6">
       <Container>
         <PageHeader backHref="/teacher/dashboard"
-          description="Buat komponen nilai harian, simpan draft skor siswa, dan submit nilai sesuai kelas serta mata pelajaran yang diampu."
+          description="Buat komponen nilai harian, simpan nilai sementara, dan kirim nilai sesuai kelas serta mata pelajaran yang diampu."
           eyebrow="Guru"
           title="Penilaian"
         />

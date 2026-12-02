@@ -157,12 +157,12 @@ export function TeacherAssessments() {
     setSaving(true);
     try {
       const assessment = await persistScores();
-      toast.success('Draft nilai disimpan.');
+      toast.success('Nilai berhasil disimpan sementara.');
       setSelectedAssessment(assessment);
       setScoreDraft(toScoreDraft(assessment.scores ?? []));
       await refreshAssessments();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Draft nilai gagal disimpan.');
+      toast.error(error instanceof Error ? error.message : 'Nilai gagal disimpan.');
     } finally {
       setSaving(false);
     }

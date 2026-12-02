@@ -100,7 +100,7 @@ const teacherNavigation: NavigationItem[] = [
     badge: 'notifications',
     children: [
       { href: '/teacher/journals', label: 'Jurnal Harian', icon: 'document' },
-      { href: '/teacher/teaching-plans', label: 'Perangkat', icon: 'document' },
+      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document' },
       { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
       { href: '/teacher/profile', label: 'Profil', icon: 'profile' },
     ],
@@ -121,7 +121,7 @@ const homeroomNavigation: NavigationItem[] = [
       { href: '/homeroom/students', label: 'Kelas Binaan', icon: 'students' },
       { href: '/homeroom/journals', label: 'Jurnal Kelas', icon: 'document' },
       { href: '/homeroom/leave-requests', label: 'Izin/Sakit', icon: 'permit' },
-      { href: '/teacher/teaching-plans', label: 'Perangkat', icon: 'document' },
+      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document' },
       { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
       { href: '/teacher/profile', label: 'Profil', icon: 'profile' },
     ],

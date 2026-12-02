@@ -129,12 +129,12 @@ export function TeacherTeachingPlans() {
       setShowCreateForm(false);
       toast.success(
         attachment
-          ? 'Draft dan dokumen berhasil disimpan.'
-          : (response.message ?? 'Draft berhasil disimpan.')
+          ? 'Perangkat ajar dan dokumen berhasil disimpan sementara.'
+          : (response.message ?? 'Perangkat ajar berhasil disimpan sementara.')
       );
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Draft gagal disimpan.'
+        error instanceof Error ? error.message : 'Perangkat ajar gagal disimpan.'
       );
     } finally {
       setSaving(false);
@@ -261,7 +261,7 @@ export function TeacherTeachingPlans() {
             Perangkat Ajar Saya
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Pantau draft, pengajuan, revisi, dan persetujuan sebelum membuat
+            Pantau simpanan sementara, pengajuan, perbaikan, dan persetujuan sebelum membuat
             dokumen baru.
           </p>
         </div>
@@ -269,7 +269,7 @@ export function TeacherTeachingPlans() {
           className="w-full sm:w-auto"
           onClick={() => setShowCreateForm((current) => !current)}
         >
-          {showCreateForm ? 'Tutup Form' : 'Buat Draft'}
+          {showCreateForm ? 'Tutup Form' : 'Buat Perangkat Ajar'}
         </Button>
       </div>
 
@@ -277,7 +277,7 @@ export function TeacherTeachingPlans() {
         <SurfaceFormCard onSubmit={handleSubmit}>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 className="text-lg font-black">Buat Draft Baru</h2>
+              <h2 className="text-lg font-black">Buat Perangkat Ajar Baru</h2>
               <p className="mt-1 text-sm text-muted">
                 Unggah dokumen DOCX/PDF maksimal 10 MB. Buku KBM menggunakan
                 foto buku dari kamera atau galeri.
@@ -397,7 +397,7 @@ export function TeacherTeachingPlans() {
             }
             type="submit"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Draft'}
+            {saving ? 'Menyimpan...' : 'Simpan Sementara'}
           </Button>
         </SurfaceFormCard>
       ) : null}

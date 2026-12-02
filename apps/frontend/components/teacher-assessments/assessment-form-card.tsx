@@ -85,10 +85,10 @@ export function AssessmentFormCard({
           <p className="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">
             {canCreate
               ? `${selectedClass?.name ?? 'Kelas'} · ${selectedSubject?.name ?? 'Mapel'} · ${assessmentTypeLabels[form.type]} · skor maksimal ${form.maxScore}`
-              : `Masih perlu melengkapi ${missingFields.join(', ')} sebelum draft bisa dibuat.`}
+              : `Masih perlu melengkapi ${missingFields.join(', ')} sebelum penilaian dapat disimpan sementara.`}
           </p>
           <p className="mt-2 text-xs font-semibold text-muted">
-            Tombol Buat Draft hanya muncul di bagian bawah form agar tidak terpencet sebelum input siap.
+            Tombol simpan tersedia di bagian bawah setelah data wajib dilengkapi.
           </p>
         </div>
       ) : (
@@ -186,11 +186,11 @@ export function AssessmentFormCard({
           <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-end">
             {!canCreate ? (
               <p className="text-xs font-bold text-muted sm:mr-auto">
-                Lengkapi tahun ajaran, semester, kelas, mapel, dan judul sebelum membuat draft.
+                Lengkapi tahun ajaran, semester, kelas, mapel, dan judul sebelum menyimpan penilaian.
               </p>
             ) : null}
             <Button disabled={saving || !canCreate} onClick={onCreate}>
-              {saving ? 'Membuat...' : 'Buat Draft'}
+              {saving ? 'Membuat...' : 'Simpan Sementara'}
             </Button>
           </div>
         </>

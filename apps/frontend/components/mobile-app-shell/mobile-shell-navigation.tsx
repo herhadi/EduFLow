@@ -714,7 +714,7 @@ function MoreNavigationMenu({
                   <NotificationBadge count={notificationBadgeCount} />
                 ) : null}
               </span>
-              <span className="min-w-0 truncate">{child.label}</span>
+              <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug" title={child.label}>{child.label}</span>
             </Link>
           );
         })}

@@ -2,7 +2,7 @@ import { type TeachingPlan } from '../../lib/api';
 import { Badge } from '../ui/badge';
 
 const labels: Record<TeachingPlan['status'], string> = {
-  DRAFT: 'Draft',
+  DRAFT: 'Tersimpan sementara',
   SUBMITTED: 'Menunggu Review',
   REVISION_REQUESTED: 'Perlu Revisi',
   APPROVED: 'Disetujui',
