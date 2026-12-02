@@ -240,12 +240,9 @@ else
 fi
 
 if [ "$BUILD_BACKEND" = "1" ] && [ "$BUILD_FRONTEND" = "1" ]; then
-  log_section "Build backend image"
-  compose build backend
+  log_section "Build backend dan frontend image secara paralel"
+  compose build --parallel backend frontend
   BACKEND_STATUS="Built"
-
-  log_section "Build frontend image"
-  compose build frontend
   FRONTEND_STATUS="Built"
 elif [ "$BUILD_BACKEND" = "1" ]; then
   log_section "Build backend image"

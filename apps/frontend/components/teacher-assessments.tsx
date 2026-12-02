@@ -333,19 +333,20 @@ export function TeacherAssessments() {
             </Button>
           </div>
         </div>
-        {exportPreview ? (
-          <PrintPreview
-            title={previewPayload?.period === 'monthly' ? 'Rekap Nilai Harian Bulanan' : 'Rekap Nilai Harian Semester'}
-            pages={[<AssessmentExcelPreviewPage key={exportPreview.filename} preview={exportPreview} />]}
-            paperSize="A4_LANDSCAPE"
-            paperId="teacher-assessment-export-preview"
-            footerText="Rekap nilai harian"
-            onClose={() => setExportPreview(null)}
-            onDownloadExcel={() => void exportExcel()}
-            contentFlows
-          />
-        ) : null}
       </SurfaceCard>
+
+      {exportPreview ? (
+        <PrintPreview
+          title={previewPayload?.period === 'monthly' ? 'Rekap Nilai Harian Bulanan' : 'Rekap Nilai Harian Semester'}
+          pages={[<AssessmentExcelPreviewPage key={exportPreview.filename} preview={exportPreview} />]}
+          paperSize="A4_LANDSCAPE"
+          paperId="teacher-assessment-export-preview"
+          footerText="Rekap nilai harian"
+          onClose={() => setExportPreview(null)}
+          onDownloadExcel={() => void exportExcel()}
+          contentFlows
+        />
+      ) : null}
 
       <AssessmentListCard
         agendas={agendas.filter((agenda) => agenda.class.id === form.classId && agenda.subject.id === form.subjectId && agenda.semesterId === form.semesterId)}
