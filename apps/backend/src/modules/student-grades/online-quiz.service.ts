@@ -65,6 +65,147 @@ export class OnlineQuizService {
     return { data: quiz.attempts };
   }
 
+
+  async getStudentReportCards(userId: string) {
+    const student = await this.getStudent(userId);
+    const enrollments = await this.prisma.studentEnrollment.findMany({
+      where: { studentId: student.id, deletedAt: null },
+      include: {
+        class: { include: { homeroomTeacher: { select: { name: true } } } },
+        schoolYear: { include: { semesters: { where: { deletedAt: null }, orderBy: { type: 'asc' } } } },
+        promotionRecommendation: true,
+      },
+      orderBy: { schoolYear: { startsAt: 'desc' } },
+    });
+
+    const reports = await Promise.all(enrollments.map(async (enrollment) => {
+      const semesters = await Promise.all(enrollment.schoolYear.semesters.map(async (semester) => {
+        const assessments = await this.prisma.assessment.findMany({
+          where: {
+            classId: enrollment.classId,
+            schoolYearId: enrollment.schoolYearId,
+            semesterId: semester.id,
+            status: { in: ['SUBMITTED', 'LOCKED'] },
+            deletedAt: null,
+          },
+          include: {
+            subject: { select: { id: true, name: true, code: true } },
+            scores: { where: { enrollmentId: enrollment.id }, select: { score: true, notes: true } },
+          },
+          orderBy: [{ subject: { name: 'asc' } }, { assessmentDate: 'asc' }],
+        });
+
+        const subjectMap = new Map<string, { subject: { id: string; name: string; code: string | null }; components: Array<{ title: string; type: string; score: number | null; maxScore: number; weight: number; notes: string | null }>; weightedTotal: number; totalWeight: number }>();
+        for (const assessment of assessments) {
+          const score = assessment.scores[0];
+          if (!subjectMap.has(assessment.subjectId)) {
+            subjectMap.set(assessment.subjectId, { subject: assessment.subject, components: [], weightedTotal: 0, totalWeight: 0 });
+          }
+          const item = subjectMap.get(assessment.subjectId)!;
+          const numericScore = score?.score === null || score?.score === undefined ? null : Number(score.score);
+          const maxScore = Number(assessment.maxScore);
+          const weight = Number(assessment.weight);
+          item.components.push({ title: assessment.title, type: assessment.type, score: numericScore, maxScore, weight, notes: score?.notes ?? null });
+          if (numericScore !== null && maxScore > 0 && weight > 0) {
+            item.weightedTotal += (numericScore / maxScore) * 100 * weight;
+            item.totalWeight += weight;
+          }
+        }
+
+        const attendanceItems = await this.prisma.attendanceItem.findMany({
+          where: {
+            enrollmentId: enrollment.id,
+            attendance: {
+              submittedAt: { not: null },
+              agenda: { semesterId: semester.id },
+            },
+          },
+          select: { status: true },
+        });
+        const attendance = {
+          present: attendanceItems.filter((item) => item.status === 'PRESENT').length,
+          sick: attendanceItems.filter((item) => item.status === 'SICK').length,
+          excused: attendanceItems.filter((item) => item.status === 'EXCUSED').length,
+          absent: attendanceItems.filter((item) => item.status === 'ABSENT').length,
+          total: attendanceItems.length,
+        };
+
+        const journals = await this.prisma.teachingJournal.findMany({
+          where: {
+            status: { in: ['SUBMITTED', 'LOCKED'] },
+            agenda: { classId: enrollment.classId, semesterId: semester.id },
+          },
+          select: { learningObjectives: true, learningOutcome: true, material: true, agenda: { select: { subject: { select: { name: true } }, date: true } } },
+          orderBy: { agenda: { date: 'asc' } },
+        });
+        const learningRecords = journals
+          .filter((journal) => journal.learningObjectives || journal.learningOutcome)
+          .map((journal) => ({
+            subject: journal.agenda.subject.name,
+            date: journal.agenda.date,
+            objectives: journal.learningObjectives,
+            outcome: journal.learningOutcome,
+            material: journal.material,
+          }));
+
+        const subjects = [...subjectMap.values()].map((item) => ({
+          subject: item.subject,
+          finalScore: item.totalWeight > 0 ? Math.round((item.weightedTotal / item.totalWeight) * 100) / 100 : null,
+          componentCount: item.components.length,
+          components: item.components,
+        }));
+        const gradedSubjects = subjects.filter((item) => item.finalScore !== null);
+        const average = gradedSubjects.length
+          ? Math.round((gradedSubjects.reduce((sum, item) => sum + (item.finalScore ?? 0), 0) / gradedSubjects.length) * 100) / 100
+          : null;
+
+        const extracurriculars = await this.prisma.extracurricularEnrollment.findMany({
+          where: { studentId: student.id, extracurricular: { schoolYearId: enrollment.schoolYearId } },
+          include: {
+            extracurricular: { select: { name: true, category: true } },
+            attendanceItems: { where: { session: { extracurricular: { schoolYearId: enrollment.schoolYearId } } }, select: { status: true } },
+          },
+        });
+
+        return {
+          semester: { id: semester.id, type: semester.type, startsAt: semester.startsAt, endsAt: semester.endsAt },
+          subjects,
+          average,
+          attendance,
+          learningRecords,
+          extracurriculars: extracurriculars.map((item) => ({
+            name: item.extracurricular.name,
+            category: item.extracurricular.category,
+            present: item.attendanceItems.filter((attendance) => attendance.status === 'PRESENT').length,
+            sick: item.attendanceItems.filter((attendance) => attendance.status === 'SICK').length,
+            excused: item.attendanceItems.filter((attendance) => attendance.status === 'EXCUSED').length,
+            absent: item.attendanceItems.filter((attendance) => attendance.status === 'ABSENT').length,
+          })),
+        };
+      }));
+
+      return {
+        enrollmentId: enrollment.id,
+        className: enrollment.class.name,
+        homeroomTeacher: enrollment.class.homeroomTeacher?.name ?? null,
+        schoolYear: enrollment.schoolYear.name,
+        schoolYearStartsAt: enrollment.schoolYear.startsAt,
+        schoolYearEndsAt: enrollment.schoolYear.endsAt,
+        enrollmentActive: enrollment.isActive,
+        academicStatus: student.academicStatus,
+        decision: enrollment.promotionRecommendation?.decision ?? null,
+        semesters,
+      };
+    }));
+
+    return {
+      data: {
+        student: { id: student.id, name: student.name, nis: student.nis, nisn: student.nisn, academicStatus: student.academicStatus },
+        reports,
+      },
+    };
+  }
+
   async getStudentQuizzes(userId: string) {
     const student = await this.getStudent(userId);
     const enrollments = await this.prisma.studentEnrollment.findMany({ where: { studentId: student.id, isActive: true, deletedAt: null }, select: { classId: true, schoolYearId: true } });

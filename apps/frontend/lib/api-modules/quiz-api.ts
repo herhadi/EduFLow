@@ -11,6 +11,7 @@ export const quizApi = {
   getAssessmentQuizResults: (id: string) => request<ApiResponse<any[]>>('/student-grades/assessments/' + id + '/quiz/results'),
   gradeOnlineQuizAttempt: (assessmentId: string, attemptId: string, answers: Array<{ questionId: string; awarded: number }>) => request<ApiResponse<any>>('/student-grades/assessments/' + assessmentId + '/quiz/attempts/' + attemptId + '/grade', { method: 'PATCH', body: JSON.stringify({ answers }) }),
   getMyOnlineQuizzes: () => request<ApiResponse<any[]>>('/student-grades/quizzes/mine'),
+  getMyReportCards: () => request<ApiResponse<any>>('/student-grades/rapor/mine'),
   startOnlineQuiz: (id: string) => request<ApiResponse<any>>('/student-grades/quizzes/' + id + '/attempts', { method: 'POST' }),
   getOnlineQuizAttempt: (id: string) => request<ApiResponse<any>>('/student-grades/quiz-attempts/' + id),
   saveOnlineQuizAnswers: (id: string, answers: Array<{ questionId: string; optionIds?: string[]; answerText?: string }>) => request<ApiResponse<unknown>>('/student-grades/quiz-attempts/' + id + '/answers', { method: 'PATCH', body: JSON.stringify({ answers }) }),

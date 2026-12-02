@@ -55,7 +55,7 @@ export function StudentDashboard() {
         <p className="text-xs font-bold uppercase tracking-wider text-blue-100">Selamat datang</p>
         <h2 className="mt-2 text-2xl font-black">{profile?.name ?? 'Siswa'}</h2>
         <p className="mt-1 text-sm text-blue-100">NIS / Username: {profile?.username ?? 'Belum tersedia'}</p>
-        <div className="mt-4 flex flex-wrap gap-2"><Link href="/student/quizzes" className="inline-flex min-h-10 items-center rounded-xl bg-white px-4 text-sm font-black text-blue-800 transition hover:bg-blue-50">Buka Kuis Saya</Link></div>
+        <div className="mt-4 flex flex-wrap gap-2"><Link href="/student/quizzes" className="inline-flex min-h-10 items-center rounded-xl bg-white px-4 text-sm font-black text-blue-800 transition hover:bg-blue-50">Buka Kuis Saya</Link><Link href="/student/rapor" className="inline-flex min-h-10 items-center rounded-xl border border-white/40 px-4 text-sm font-black text-white transition hover:bg-white/10">Lihat Rapor</Link></div>
       </Card>
       <section>
         <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-base font-black">Ringkasan Kuis</h2><Link href="/student/quizzes" className="text-xs font-bold text-blue-700 hover:underline dark:text-sky-300">Lihat semua</Link></div>
@@ -82,7 +82,7 @@ export function StudentDashboard() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link href="/student/quizzes" className="block"><Card className="h-full transition hover:border-blue-300 hover:shadow-md"><p className="text-sm font-black">Kuis Saya</p><p className="mt-1 text-xs leading-5 text-muted">Kerjakan kuis dari guru, lanjutkan percobaan, dan lihat status pengumpulan.</p></Card></Link>
           <Card className="h-full opacity-80"><p className="text-sm font-black">Jadwal & Agenda</p><p className="mt-1 text-xs leading-5 text-muted">Integrasi jadwal pelajaran dan agenda kelas akan ditambahkan pada tahap berikutnya.</p></Card>
-          <Card className="h-full opacity-80"><p className="text-sm font-black">Nilai & Hasil Belajar</p><p className="mt-1 text-xs leading-5 text-muted">Ringkasan nilai akan ditampilkan setelah layanan nilai siswa tersedia.</p></Card>
+          <Link href="/student/rapor" className="block"><Card className="h-full transition hover:border-blue-300 hover:shadow-md"><p className="text-sm font-black">Rapor & Hasil Belajar</p><p className="mt-1 text-xs leading-5 text-muted">Lihat nilai per mata pelajaran, presensi, capaian pembelajaran, dan ekstrakurikuler.</p></Card></Link>
           <Card className="h-full opacity-80"><p className="text-sm font-black">Pengumuman Sekolah</p><p className="mt-1 text-xs leading-5 text-muted">Informasi dan pengumuman sekolah akan diintegrasikan berikutnya.</p></Card>
         </div>
       </section>

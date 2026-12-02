@@ -41,6 +41,9 @@ export class OnlineQuizController {
   @Patch('assessments/:assessmentId/quiz/attempts/:attemptId/grade')
   gradeAttempt(@Req() req: RequestWithUser, @Param('assessmentId') assessmentId: string, @Param('attemptId') attemptId: string, @Body() dto: GradeQuizAttemptDto) { return this.grading.gradeAttempt(req.user.id, assessmentId, attemptId, dto); }
 
+  @Get('rapor/mine')
+  getStudentReportCards(@Req() req: RequestWithUser) { return this.quizzes.getStudentReportCards(req.user.id); }
+
   @Get('quizzes/mine')
   getStudentQuizzes(@Req() req: RequestWithUser) { return this.quizzes.getStudentQuizzes(req.user.id); }
 

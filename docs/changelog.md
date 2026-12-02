@@ -582,3 +582,10 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 
 - Menambahkan `Student.academicStatus` untuk membedakan siswa aktif, alumni, pindah, dan nonaktif tanpa memindahkan identitas ke tabel lain.
 - Finalisasi keputusan LULUS mengubah status akademik siswa menjadi ALUMNI, sementara akun login dan relasi Student-User tetap dipertahankan; keputusan naik/tinggal kelas menetapkan status ACTIVE.
+
+## 2026-12-02
+- Menambahkan tahap awal E-Rapor pada portal siswa di `/student/rapor`.
+- Rapor menampilkan nilai per mapel dari komponen penilaian SUBMITTED/LOCKED, rekap presensi yang disubmit, capaian pembelajaran dari jurnal guru, serta rekap ekstrakurikuler per tahun ajaran/semester.
+- Menyediakan akses rapor berdasarkan seluruh riwayat enrollment untuk akun siswa dan alumni; data diambil berdasarkan identitas akun yang login.
+- Menambahkan menu Rapor Saya pada navigasi dan dashboard siswa.
+- Mendokumentasikan formula rekap sementara dan batasan tahap awal pada `docs/student-report-cards.md`.

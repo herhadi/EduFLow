@@ -139,7 +139,7 @@ const parentNavigation: NavigationItem[] = [
   { href: '/parent/profile', label: 'Profil', icon: 'profile' },
 ];
 
-const studentNavigation: NavigationItem[] = [{ href: '/student/dashboard', label: 'Beranda', icon: 'home' }, { href: '/student/quizzes', label: 'Kuis Saya', icon: 'grades' }];
+const studentNavigation: NavigationItem[] = [{ href: '/student/dashboard', label: 'Beranda', icon: 'home' }, { href: '/student/quizzes', label: 'Kuis Saya', icon: 'grades' }, { href: '/student/rapor', label: 'Rapor Saya', icon: 'report' }];
 
 const roleNavigation: Record<UserRole, NavigationItem[]> = {
   root: rootNavigation,
@@ -213,6 +213,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'profile', href: '/notifications', label: 'Notifikasi' },
   { section: 'student', href: '/student/dashboard', label: 'Beranda' },
   { section: 'student', href: '/student/quizzes', label: 'Kuis Saya' },
+  { section: 'student', href: '/student/rapor', label: 'Rapor Saya' },
   { section: 'teacher', href: '/teacher/schedules', label: 'Jadwal Saya' },
   { section: 'teacher', href: '/teacher/attendance', label: 'Agenda' },
   { section: 'teacher', href: '/teacher/assessments', label: 'Penilaian' },
