@@ -90,7 +90,10 @@ export class OnlineQuizService {
     if (closesAt && now > closesAt) throw new BadRequestException('Quiz has closed.');
     return this.prisma.$transaction(async tx => {
       const active = await tx.quizAttempt.findFirst({ where: { quizId, studentId: student.id, status: QuizAttemptStatus.IN_PROGRESS } });
-      if (active) return { data: active, message: 'Resuming active attempt.' };
+      if (active && (!active.expiresAt || active.expiresAt > now)) return { data: active, message: 'Resuming active attempt.' };
+      if (active?.expiresAt && active.expiresAt <= now) {
+        await tx.quizAttempt.update({ where: { id: active.id }, data: { status: QuizAttemptStatus.EXPIRED } });
+      }
       const count = await tx.quizAttempt.count({ where: { quizId, studentId: student.id } });
       if (count >= (override?.attemptsAllowed ?? quiz.defaultAttempts)) throw new BadRequestException('No attempts remaining.');
       const expiresAt = quiz.durationMinutes ? new Date(Math.min(now.getTime() + quiz.durationMinutes * 60000, closesAt?.getTime() ?? Number.MAX_SAFE_INTEGER)) : closesAt;
@@ -110,6 +113,10 @@ export class OnlineQuizService {
     const student = await this.getStudent(userId);
     const attempt = await this.prisma.quizAttempt.findFirst({ where: { id: attemptId, studentId: student.id }, include: { quiz: { include: { questions: { include: { options: true } } } } } });
     if (!attempt) throw new NotFoundException('Attempt not found.');
+    if (attempt.expiresAt && new Date() > attempt.expiresAt) {
+      await this.prisma.quizAttempt.update({ where: { id: attemptId }, data: { status: QuizAttemptStatus.EXPIRED } });
+      throw new BadRequestException('Time expired. This attempt is closed.');
+    }
     this.ensureAttemptOpen(attempt);
     const questions = new Map(attempt.quiz.questions.map(q => [q.id, q]));
     await this.prisma.$transaction(async tx => {
@@ -121,7 +128,8 @@ export class OnlineQuizService {
         if (ids.some(id => !q.options.some(o => o.id === id))) throw new BadRequestException('Invalid answer option.');
         await tx.quizAnswer.deleteMany({ where: { attemptId, questionId: q.id } });
         if (ids.length) await tx.quizAnswer.createMany({ data: ids.map(optionId => ({ attemptId, questionId: q.id, optionId })) });
-        else if (q.type === QuizQuestionType.SHORT_ANSWER && answer.answerText?.trim()) await tx.quizAnswer.create({ data: { attemptId, questionId: q.id, answerText: answer.answerText.trim() } });
+        else if (q.type === QuizQuestionType.SHORT_ANSWER) await tx.quizAnswer.create({ data: { attemptId, questionId: q.id, answerText: answer.answerText?.trim() || null } });
+        else await tx.quizAnswer.create({ data: { attemptId, questionId: q.id } });
       }
     });
     return { message: 'Answers saved.' };
@@ -131,7 +139,11 @@ export class OnlineQuizService {
     const student = await this.getStudent(userId);
     const attempt = await this.prisma.quizAttempt.findFirst({ where: { id: attemptId, studentId: student.id }, include: { quiz: { include: { assessment: true, questions: { include: { options: true } } } }, answers: true } });
     if (!attempt) throw new NotFoundException('Attempt not found.');
-    if (attempt.status !== QuizAttemptStatus.IN_PROGRESS) throw new BadRequestException('Attempt already submitted.');
+    if (attempt.status !== QuizAttemptStatus.IN_PROGRESS) throw new BadRequestException('Attempt already submitted or expired.');
+    if (attempt.expiresAt && new Date() > attempt.expiresAt) {
+      await this.prisma.quizAttempt.update({ where: { id: attemptId }, data: { status: QuizAttemptStatus.EXPIRED } });
+      throw new BadRequestException('Time expired. This attempt is closed.');
+    }
     let total = 0; let hasManual = false;
     for (const q of attempt.quiz.questions) {
       if (q.type === QuizQuestionType.SHORT_ANSWER) { hasManual = true; continue; }

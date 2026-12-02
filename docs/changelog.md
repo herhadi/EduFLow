@@ -563,3 +563,5 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan koreksi manual jawaban isian oleh guru dan sinkronisasi nilai akhir ke komponen penilaian.
 
 - Menambahkan endpoint administrasi untuk menautkan akun khusus siswa dan memberikan role siswa secara terkontrol.
+
+- Memperbaiki penyimpanan jawaban kosong agar guru dapat mengoreksi isian yang tidak dijawab, serta menutup percobaan yang telah melewati batas waktu.

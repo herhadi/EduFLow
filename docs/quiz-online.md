@@ -73,3 +73,9 @@ Identitas siswa diturunkan dari akun login; klien tidak mengirim studentId untuk
 - PATCH /student-grades/assessments/:assessmentId/quiz/attempts/:attemptId/grade — guru memberi nilai manual pada jawaban isian; nilai akhir mengikuti kebijakan percobaan kuis.
 
 - PATCH /student-grades/students/:studentId/account — operator sekolah dengan permission academic.manage menautkan akun login dan memberi role siswa.
+
+
+## Aturan batas waktu dan jawaban kosong
+
+- Percobaan yang melewati `expiresAt` ditandai `EXPIRED` saat siswa mencoba menyimpan jawaban atau memulai kembali kuis. Percobaan yang sudah kedaluwarsa tidak dapat dikirim atau diedit.
+- Sistem menyimpan placeholder jawaban meskipun siswa membiarkan soal kosong. Dengan demikian guru tetap dapat melihat soal isian yang tidak dijawab dan memberikan nilai 0 saat koreksi.
