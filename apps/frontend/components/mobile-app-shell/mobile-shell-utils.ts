@@ -19,6 +19,7 @@ export function getRequiredRoleForPath(pathname: string): UserRole | null {
   if (pathname.startsWith('/parent')) return 'orang_tua';
   if (pathname.startsWith('/tu')) return 'tu';
   if (pathname.startsWith('/bk')) return 'bk';
+  if (pathname.startsWith('/student')) return 'siswa';
   if (pathname.startsWith('/teacher')) return 'guru';
   if (pathname.startsWith('/opsek')) return 'operator_sekolah';
   if (pathname.startsWith('/admin')) return 'admin';

@@ -1,4 +1,6 @@
 'use client';
+import { Button } from '../ui/button';
+import { OnlineQuizEditor } from './online-quiz-editor';
 
 import { useState } from 'react';
 import { type Assessment, type DailyAgenda } from '../../lib/api';
@@ -41,6 +43,7 @@ export function AssessmentListCard({
   selectedAssessment,
 }: AssessmentListCardProps) {
   const [page, setPage] = useState(1);
+  const [quizEditorOpen, setQuizEditorOpen] = useState(false);
   const pageCount = Math.max(1, Math.ceil(agendas.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const visibleAgendas = agendas.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -66,6 +69,10 @@ export function AssessmentListCard({
         {isSelected ? (
           <div className="border-t border-brand-100 p-3 dark:border-blue-400/20">
             <AssessmentScoresEditor assessment={selectedAssessment} draft={draft} embedded onDraftChange={onDraftChange} onSave={onSave} onSubmit={onSubmit} saving={saving} />
+            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+              <Button onClick={() => setQuizEditorOpen((open) => !open)} size="sm" variant="outline">{quizEditorOpen ? 'Tutup Kuis Online' : 'Atur Kuis Online'}</Button>
+              {quizEditorOpen ? <OnlineQuizEditor assessment={selectedAssessment ?? assessment} /> : null}
+            </div>
           </div>
         ) : null}
       </div>

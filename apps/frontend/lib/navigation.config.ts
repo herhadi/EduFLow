@@ -7,7 +7,8 @@ export type UserRole =
   | 'wali_kelas'
   | 'tu'
   | 'bk'
-  | 'orang_tua';
+  | 'orang_tua'
+  | 'siswa';
 
 export interface NavigationItem {
   href: string;
@@ -136,6 +137,8 @@ const parentNavigation: NavigationItem[] = [
   { href: '/parent/profile', label: 'Profil', icon: 'profile' },
 ];
 
+const studentNavigation: NavigationItem[] = [{ href: '/student/quizzes', label: 'Kuis Saya', icon: 'grades' }];
+
 const roleNavigation: Record<UserRole, NavigationItem[]> = {
   root: rootNavigation,
   admin: adminNavigation,
@@ -168,6 +171,7 @@ const roleNavigation: Record<UserRole, NavigationItem[]> = {
     { href: '/bk/profile', label: 'Profil', icon: 'profile' },
   ],
   orang_tua: parentNavigation,
+  siswa: studentNavigation,
 };
 
 export const sectionSubNavigation: Array<NavigationItem & { section: string }> = [
@@ -204,6 +208,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'reports', href: '/parent-portal', label: 'Parent Portal' },
   { section: 'profile', href: '/profile', label: 'Profil' },
   { section: 'profile', href: '/notifications', label: 'Notifikasi' },
+  { section: 'student', href: '/student/quizzes', label: 'Kuis Saya' },
   { section: 'teacher', href: '/teacher/schedules', label: 'Jadwal Saya' },
   { section: 'teacher', href: '/teacher/attendance', label: 'Agenda' },
   { section: 'teacher', href: '/teacher/assessments', label: 'Penilaian' },
@@ -254,6 +259,7 @@ const rolePriority: UserRole[] = [
   'tu',
   'bk',
   'orang_tua',
+  'siswa',
 ];
 
 function getNavigationRole(role: string): UserRole | null {
@@ -339,7 +345,7 @@ export interface NavigationRoleGroup {
 const navigationRoleLabels: Record<UserRole, string> = {
   root: 'Root', admin: 'Super Administrator', operator_sekolah: 'Operator Sekolah',
   kepala_sekolah: 'Kepala Sekolah', guru: 'Guru', wali_kelas: 'Wali Kelas',
-  tu: 'Tata Usaha (TU)', bk: 'Bimbingan Konseling (BK)', orang_tua: 'Orang Tua',
+  tu: 'Tata Usaha (TU)', bk: 'Bimbingan Konseling (BK)', orang_tua: 'Orang Tua', siswa: 'Siswa',
 };
 export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGroup[] {
   const navigationRoles = getNavigationRoles(roles);
@@ -425,6 +431,7 @@ export function getNotificationAccess(roles: string[] = []): NotificationAccess 
       return { mode: 'operational', canRetry: true };
     case 'tu':
     case 'bk':
+    case 'siswa':
       return { mode: 'operational', canRetry: false };
   }
 }
@@ -440,6 +447,7 @@ export function getDashboardPathForRole(role: UserRole) {
     tu: '/tu/dashboard',
     bk: '/bk/dashboard',
     orang_tua: '/parent/dashboard',
+    siswa: '/student/quizzes',
   };
 
   return paths[role];
@@ -462,6 +470,7 @@ export function getSectionFromPath(pathname: string) {
     return 'admin';
   }
 
+  if (pathname.startsWith('/student')) return 'student';
   if (pathname.startsWith('/teacher/')) {
     return 'teacher';
   }

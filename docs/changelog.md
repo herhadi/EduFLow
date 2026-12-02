@@ -1,3 +1,10 @@
+## 2026-12-02 — Fondasi data Kuis Online
+
+- Menetapkan mode penilaian `MANUAL` dan `ONLINE` pada komponen `Assessment`; mode manual tetap menjadi default agar alur lama tidak berubah.
+- Menambahkan model konfigurasi kuis, soal, opsi, override kesempatan/waktu per siswa, percobaan, dan jawaban. Kebijakan nilai akhir mendukung nilai tertinggi, terakhir, atau pertama.
+- Menambahkan relasi akun login opsional pada data siswa sebagai fondasi akses kuis melalui akun masing-masing tanpa membuat kredensial otomatis.
+- Menambahkan dokumen rancangan alur, aturan percobaan, integritas jawaban, dan kebutuhan akses siswa pada `docs/quiz-online.md`.
+
 ## 2026-11-25 — Penyegaran ringkasan Setup Jadwal dan Jadwal Kelas
 
 - Memperbesar dan mempertegas ringkasan pilihan guru, tahun ajaran, semester, dan kelas dengan highlight yang konsisten pada mode terang maupun gelap.
@@ -545,3 +552,14 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Memperbaiki dropdown Lainnya agar dapat digulir dan tidak memotong daftar panjang pada akun multi-role.
 - Menempatkan tombol Atur Navigasi di bagian atas dropdown.
 - Memungkinkan penggantian otomatis slot menu utama yang penuh, sehingga pemindahan menu dari Lainnya tidak tampak gagal.
+
+## 2026-12-02 — Implementasi alur Kuis Online
+
+- Menambahkan endpoint guru untuk menyimpan, memublikasikan, mengatur pengecualian percobaan per siswa, dan melihat hasil kuis.
+- Menambahkan endpoint siswa untuk daftar kuis, memulai atau melanjutkan percobaan, menyimpan jawaban, dan submit dengan koreksi objektif di server.
+- Menambahkan editor kuis pada detail penilaian guru dan halaman Kuis Saya untuk akun siswa yang telah ditautkan.
+- Menambahkan role navigasi siswa; akun siswa harus ditautkan ke data Student sebelum dapat mengakses kuis.
+
+- Menambahkan koreksi manual jawaban isian oleh guru dan sinkronisasi nilai akhir ke komponen penilaian.
+
+- Menambahkan endpoint administrasi untuk menautkan akun khusus siswa dan memberikan role siswa secara terkontrol.

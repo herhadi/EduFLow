@@ -1,3 +1,4 @@
+import { quizApi } from './api-modules/quiz-api';
 import { academicApi } from './api-modules/academic-api';
 import { authApi } from './api-modules/auth-api';
 import { gradesApi } from './api-modules/grades-api';
@@ -24,4 +25,5 @@ export const api = {
   ...importExportApi,
   ...journalApi,
   ...parentApi,
+  ...quizApi,
 };

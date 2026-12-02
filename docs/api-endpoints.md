@@ -1049,3 +1049,27 @@ Content-Type: application/json
 Payload memperbarui permission untuk satu role dan satu modul. Bentuk field mengikuti DTO `UpdateRolePermissionMatrixDto` pada backend; frontend mengirim daftar permission yang dipilih untuk pasangan role/modul. Backend memvalidasi role, modul, dan seluruh permission sebelum menyimpan perubahan secara transaksional. Role Root dilindungi dan tidak dapat diubah melalui endpoint ini.
 
 Perubahan tersimpan pada tabel `RolePermission`. Token akses yang sudah diterbitkan dapat tetap membawa klaim permission sebelumnya sampai token diperbarui atau sesi login dibuat ulang.
+
+
+
+
+## Kuis Online
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | /student-grades/assessments/:assessmentId/quiz | Guru: nilai baca | Konfigurasi dan soal kuis |
+| PUT | /student-grades/assessments/:assessmentId/quiz | Guru: nilai kelola | Simpan konfigurasi dan soal draft |
+| POST | /student-grades/assessments/:assessmentId/quiz/publish | Guru: nilai kelola | Publikasikan kuis |
+| PATCH | /student-grades/assessments/:assessmentId/quiz/overrides | Guru: nilai kelola | Atur kesempatan khusus per siswa |
+| GET | /student-grades/assessments/:assessmentId/quiz/results | Guru: nilai baca | Riwayat percobaan dan jawaban |
+| GET | /student-grades/quizzes/mine | Akun siswa tertaut | Daftar kuis sesuai enrollment aktif |
+| POST | /student-grades/quizzes/:quizId/attempts | Akun siswa tertaut | Mulai atau lanjutkan percobaan |
+| GET | /student-grades/quiz-attempts/:attemptId | Pemilik percobaan | Ambil soal tanpa kunci jawaban |
+| PATCH | /student-grades/quiz-attempts/:attemptId/answers | Pemilik percobaan | Simpan jawaban sementara |
+| POST | /student-grades/quiz-attempts/:attemptId/submit | Pemilik percobaan | Kirim dan koreksi soal objektif |
+
+Endpoint siswa mengikat identitas melalui Student.userId; tidak menerima studentId dari request. Kunci jawaban hanya digunakan server saat koreksi dan endpoint siswa hanya mengirim label opsi.
+
+- PATCH /student-grades/assessments/:assessmentId/quiz/attempts/:attemptId/grade — Guru: koreksi jawaban isian siswa
+
+- PATCH /student-grades/students/:studentId/account — Operator (academic.manage): tautkan akun siswa dan tetapkan role siswa

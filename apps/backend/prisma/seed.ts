@@ -130,6 +130,7 @@ async function main() {
       'notification.read',
       'reporting.read',
     ],
+    siswa: [],
     orang_tua: [
       'auth.session.manage',
       'student-grade.read',

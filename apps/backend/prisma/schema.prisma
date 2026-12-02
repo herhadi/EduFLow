@@ -89,6 +89,29 @@ enum AssessmentType {
   OTHER
 }
 
+enum AssessmentMode {
+  MANUAL
+  ONLINE
+}
+
+enum QuizGradingPolicy {
+  HIGHEST
+  LATEST
+  FIRST
+}
+
+enum QuizQuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  SHORT_ANSWER
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
 enum AssessmentStatus {
   DRAFT
   SUBMITTED
@@ -263,6 +286,7 @@ model User {
   lockedAttendances     Attendance[]          @relation("AttendanceLockedBy")
   receivedPayments      Payment[]             @relation("PaymentReceivedBy")
   teacherProfile        Teacher?
+  studentProfile        Student?
   reviewedTeachingPlans TeachingPlan[]        @relation("TeachingPlanReviewedBy")
   submittedAssessments  Assessment[]          @relation("AssessmentSubmittedBy")
   requestedLeaves       StudentLeaveRequest[] @relation("StudentLeaveRequestedBy")
@@ -648,6 +672,8 @@ model Assessment {
   teacher        Teacher           @relation(fields: [teacherId], references: [id])
   agendaId       String?           @db.Uuid
   agenda         DailyAgenda?      @relation(fields: [agendaId], references: [id], onDelete: SetNull)
+  mode           AssessmentMode    @default(MANUAL)
+  onlineQuiz     OnlineQuiz?
   schoolYear     SchoolYear        @relation(fields: [schoolYearId], references: [id])
   semester       Semester          @relation(fields: [semesterId], references: [id])
   class          Class             @relation(fields: [classId], references: [id])
@@ -797,6 +823,10 @@ model Student {
   phone            String?
   isActive         Boolean               @default(true)
   enrollments      StudentEnrollment[]
+  userId           String?               @unique @db.Uuid
+  user             User?                 @relation(fields: [userId], references: [id])
+  quizAttempts     QuizAttempt[]
+  quizOverrides    QuizStudentOverride[]
   guardians        StudentGuardian[]
   attendanceItems  AttendanceItem[]
   assessmentScores AssessmentScore[]
@@ -1312,4 +1342,102 @@ model IncomingLetter {
   receiver        User     @relation("IncomingLetterReceiver", fields: [receivedById], references: [id])
   @@index([receivedAt])
   @@index([referenceNumber])
+}
+
+
+model OnlineQuiz {
+  id                 String             @id @default(uuid()) @db.Uuid
+  assessmentId       String             @unique @db.Uuid
+  instructions       String?
+  durationMinutes    Int?
+  opensAt            DateTime?          @db.Timestamptz(3)
+  closesAt           DateTime?          @db.Timestamptz(3)
+  defaultAttempts    Int                @default(1)
+  gradingPolicy      QuizGradingPolicy  @default(HIGHEST)
+  shuffleQuestions   Boolean            @default(false)
+  shuffleOptions     Boolean            @default(false)
+  isPublished        Boolean            @default(false)
+  assessment         Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  questions          QuizQuestion[]
+  studentOverrides  QuizStudentOverride[]
+  attempts           QuizAttempt[]
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+}
+
+model QuizQuestion {
+  id          String            @id @default(uuid()) @db.Uuid
+  quizId      String            @db.Uuid
+  type        QuizQuestionType
+  prompt      String
+  points      Decimal           @default(1) @db.Decimal(7, 2)
+  position    Int               @default(0)
+  explanation String?
+  quiz        OnlineQuiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options     QuizOption[]
+  answers     QuizAnswer[]
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(3)
+  @@index([quizId, position])
+}
+
+model QuizOption {
+  id          String       @id @default(uuid()) @db.Uuid
+  questionId  String       @db.Uuid
+  label       String
+  isCorrect   Boolean      @default(false)
+  position    Int          @default(0)
+  question    QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers     QuizAnswer[]
+  @@index([questionId, position])
+}
+
+model QuizStudentOverride {
+  id             String     @id @default(uuid()) @db.Uuid
+  quizId         String     @db.Uuid
+  studentId      String     @db.Uuid
+  attemptsAllowed Int
+  opensAt        DateTime?  @db.Timestamptz(3)
+  closesAt       DateTime?  @db.Timestamptz(3)
+  reason         String?
+  quiz           OnlineQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student        Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+  @@unique([quizId, studentId])
+}
+
+model QuizAttempt {
+  id          String            @id @default(uuid()) @db.Uuid
+  quizId      String            @db.Uuid
+  studentId   String            @db.Uuid
+  attemptNo   Int
+  status      QuizAttemptStatus @default(IN_PROGRESS)
+  startedAt   DateTime          @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime?         @db.Timestamptz(3)
+  expiresAt   DateTime?         @db.Timestamptz(3)
+  score       Decimal?          @db.Decimal(7, 2)
+  maxScore    Decimal           @default(0) @db.Decimal(7, 2)
+  quiz        OnlineQuiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student     Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers     QuizAnswer[]
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(3)
+  @@unique([quizId, studentId, attemptNo])
+  @@index([studentId, status])
+}
+
+model QuizAnswer {
+  id          String       @id @default(uuid()) @db.Uuid
+  attemptId   String       @db.Uuid
+  questionId  String       @db.Uuid
+  optionId    String?      @db.Uuid
+  answerText  String?
+  isCorrect   Boolean?
+  awarded     Decimal?     @db.Decimal(7, 2)
+  attempt     QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question    QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option      QuizOption?  @relation(fields: [optionId], references: [id], onDelete: SetNull)
+  @@unique([attemptId, questionId, optionId])
+  @@index([attemptId])
 }

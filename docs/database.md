@@ -238,3 +238,8 @@ Class -> ClassJournalNote
 `TeachingJournal` berelasi satu-ke-satu dengan `DailyAgenda` melalui `agendaId` unik. Field konseptual: `teacherId`, `learningObjectives` (opsional), `material` (wajib sebelum submit), `learningActivities`, `learningOutcome`, `reflection`, `issueNotes`, `status` (`DRAFT`, `SUBMITTED`, `LOCKED`), `submittedAt`, `lockedAt`, `createdAt`, dan `updatedAt`. Field ini adalah rancangan, bukan klaim bahwa migration Prisma sudah dibuat.
 
 `ClassJournalNote` menyimpan catatan wali kelas per `classId` dan tanggal dengan penulis, isi, serta timestamp. Catatan tidak menggantikan atau mengubah jurnal guru; beberapa catatan pada kelas/tanggal yang sama diperbolehkan. Jurnal Kelas tidak memerlukan tabel agregat di fase awal: hitung dari `DailyAgenda`, `TeachingJournal`, `Attendance`, dan `ClassJournalNote`. Audit diperlukan untuk pembuatan, perubahan, submit, lock, koreksi jurnal, dan perubahan catatan wali kelas.
+
+
+## Model Kuis Online
+
+Kuis online menggunakan `Assessment` sebagai komponen nilai induk. `Assessment.mode` default `MANUAL` agar data dan alur penilaian lama tetap kompatibel. Mode `ONLINE` memiliki relasi satu-ke-satu ke `OnlineQuiz`. Soal, opsi, override per siswa, percobaan, dan jawaban disimpan terpisah melalui `QuizQuestion`, `QuizOption`, `QuizStudentOverride`, `QuizAttempt`, dan `QuizAnswer`. `Student.userId` nullable dan unik untuk menautkan akun login siswa tanpa mengganggu data lama. Detail alur dan aturan ada di [Kuis Online](quiz-online.md).
