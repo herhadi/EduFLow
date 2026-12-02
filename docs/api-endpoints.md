@@ -1073,3 +1073,8 @@ Endpoint siswa mengikat identitas melalui Student.userId; tidak menerima student
 - PATCH /student-grades/assessments/:assessmentId/quiz/attempts/:attemptId/grade — Guru: koreksi jawaban isian siswa
 
 - PATCH /student-grades/students/:studentId/account — Operator (academic.manage): tautkan akun siswa dan tetapkan role siswa
+
+## Rekomendasi Kenaikan Kelas
+- GET /academic/promotion/recommendations?schoolYearId={id} — wali kelas melihat siswa dari kelas binaannya; Opsek/kepala sekolah dapat melihat daftar tahun ajaran.
+- PATCH /academic/promotion/recommendations/{enrollmentId} — wali kelas menyimpan rekomendasi PROMOTE, REVIEW, atau RETAIN beserta catatan.
+- POST /academic/promotion/finalize — khusus Opsek, mencatat keputusan rapat PROMOTED, RETAINED, atau GRADUATED beserta tahun ajaran tujuan, tanggal rapat, dan pemetaan kelas.

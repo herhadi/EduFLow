@@ -5,6 +5,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { RequestWithUser } from '../../core/http/request-with-user';
 import { AcademicService } from './academic.service';
+import { StudentPromotionService } from './student-promotion.service';
 import { ConfigureTeacherAccountDto } from './dto/configure-teacher-account.dto';
 import { CloneSchoolYearMasterDto } from './dto/clone-school-year-master.dto';
 import { CreateAcademicTimeSlotDto } from './dto/create-academic-time-slot.dto';
@@ -30,7 +31,7 @@ import { UpdateSemesterDatesDto } from './dto/update-semester-dates.dto';
 
 @Controller('academic')
 export class AcademicController {
-  constructor(private readonly academicService: AcademicService) {}
+  constructor(private readonly academicService: AcademicService, private readonly studentPromotionService: StudentPromotionService) {}
 
   @Public()
   @Get('school-years')
@@ -245,6 +246,24 @@ export class AcademicController {
   @Delete('teachers/:id/permanent')
   deleteTeacherPermanently(@Param('id') id: string) {
     return this.academicService.deleteTeacherPermanently(id);
+  }
+
+
+  @Get('promotion/recommendations')
+  getPromotionRecommendations(@Query('schoolYearId') schoolYearId: string, @Req() request: RequestWithUser) {
+    return this.studentPromotionService.getRecommendations(schoolYearId, request.user.id, request.user.roles ?? []);
+  }
+
+  @Patch('promotion/recommendations/:enrollmentId')
+  savePromotionRecommendation(@Param('enrollmentId') enrollmentId: string, @Body() dto: { recommendation: 'PROMOTE' | 'REVIEW' | 'RETAIN'; note?: string }, @Req() request: RequestWithUser) {
+    if (!(request.user.roles ?? []).includes('wali_kelas')) throw new ForbiddenException('Hanya wali kelas yang dapat menyusun rekomendasi.');
+    return this.studentPromotionService.saveRecommendation(enrollmentId, request.user.id, dto.recommendation, dto.note);
+  }
+
+  @Post('promotion/finalize')
+  finalizePromotion(@Body() dto: { sourceSchoolYearId: string; targetSchoolYearId: string; meetingDate: string; meetingNotes?: string; decisions: Array<{ enrollmentId: string; decision: 'PROMOTED' | 'RETAINED' | 'GRADUATED'; targetClassId?: string; note?: string }> }, @Req() request: RequestWithUser) {
+    if (!(request.user.roles ?? []).includes('operator_sekolah')) throw new ForbiddenException('Hanya Opsek yang dapat memproses keputusan rapat.');
+    return this.studentPromotionService.finalize(dto, request.user.id);
   }
 
   @Get('students')

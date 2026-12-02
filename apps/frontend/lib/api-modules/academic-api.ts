@@ -167,4 +167,10 @@ export const academicApi = {
   }) => request<ApiResponse<Attendance>>('/attendance/submit', { method: 'POST', body: JSON.stringify(payload) }),
   getMySubjects: () => request<ApiResponse<Subject[]>>('/academic/me/subjects'),
   getMyHomeroom: () => request<ApiResponse<HomeroomOverview>>('/academic/me/homeroom'),
+  getPromotionRecommendations: (schoolYearId: string) => request<ApiResponse<any[]>>('/academic/promotion/recommendations?schoolYearId=' + encodeURIComponent(schoolYearId)),
+  savePromotionRecommendation: (enrollmentId: string, payload: { recommendation: 'PROMOTE' | 'REVIEW' | 'RETAIN'; note?: string }) =>
+    request<ApiResponse<any>>('/academic/promotion/recommendations/' + enrollmentId, { method: 'PATCH', body: JSON.stringify(payload) }),
+  finalizeStudentPromotion: (payload: { sourceSchoolYearId: string; targetSchoolYearId: string; meetingDate: string; meetingNotes?: string; decisions: Array<{ enrollmentId: string; decision: 'PROMOTED' | 'RETAINED' | 'GRADUATED'; targetClassId?: string; note?: string }> }) =>
+    request<ApiResponse<any>>('/academic/promotion/finalize', { method: 'POST', body: JSON.stringify(payload) }),
+
 };

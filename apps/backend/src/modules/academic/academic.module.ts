@@ -21,6 +21,7 @@ import { AcademicMasterService } from './master/academic-master.service';
 import { TeacherPortalService } from './teachers/teacher-portal.service';
 import { StudentAcademicService } from './students/student-academic.service';
 import { AgendaManagementService } from './schedules/agenda-management.service';
+import { StudentPromotionService } from './student-promotion.service';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { AgendaManagementService } from './schedules/agenda-management.service';
   controllers: [AcademicController, AcademicImportController],
   providers: [
     AcademicService,
+    StudentPromotionService,
     AcademicCalendarService,
     AcademicMasterService,
     AcademicScheduleService,

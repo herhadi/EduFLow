@@ -44,6 +44,7 @@ const operatorNavigation: NavigationItem[] = [
   { href: '/opsek/data', label: 'Master', icon: 'database' },
   { href: '/opsek/schedules', label: 'Jadwal', icon: 'schedule' },
   { href: '/opsek/extracurricular', label: 'Ekskul', icon: 'students' },
+  { href: '/opsek/promotion', label: 'Kenaikan & Kelulusan', icon: 'grades' },
   {
     href: '/opsek/profile', label: 'Lainnya', icon: 'more',
     children: [
@@ -120,6 +121,7 @@ const homeroomNavigation: NavigationItem[] = [
     badge: 'notifications',
     children: [
       { href: '/homeroom/students', label: 'Kelas Binaan', icon: 'students' },
+      { href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan', icon: 'grades' },
       { href: '/homeroom/journals', label: 'Jurnal Kelas', icon: 'document' },
       { href: '/homeroom/leave-requests', label: 'Izin/Sakit', icon: 'permit' },
       { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document' },
@@ -184,6 +186,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'opsek', href: '/opsek/akademik', label: 'Akademik' },
   { section: 'opsek', href: '/opsek/schedules', label: 'Jadwal' },
   { section: 'opsek', href: '/opsek/extracurricular', label: 'Ekstrakurikuler' },
+  { section: 'opsek', href: '/opsek/promotion', label: 'Kenaikan & Kelulusan' },
   { section: 'opsek', href: '/opsek/import-data', label: 'Import' },
   { section: 'opsek', href: '/opsek/audit', label: 'Audit' },
   { section: 'opsek', href: '/opsek/leave-requests', label: 'Izin/Sakit' },
@@ -221,6 +224,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'homeroom', href: '/homeroom/schedules', label: 'Jadwal Saya' },
   { section: 'homeroom', href: '/homeroom/attendance', label: 'Presensi' },
   { section: 'homeroom', href: '/homeroom/students', label: 'Kelas Binaan' },
+  { section: 'homeroom', href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan' },
   { section: 'homeroom', href: '/homeroom/journals', label: 'Jurnal Kelas' },
   { section: 'homeroom', href: '/homeroom/leave-requests', label: 'Izin/Sakit' },
   { section: 'homeroom', href: '/homeroom/notifications', label: 'Notifikasi' },

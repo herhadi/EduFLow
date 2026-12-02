@@ -243,3 +243,6 @@ Class -> ClassJournalNote
 ## Model Kuis Online
 
 Kuis online menggunakan `Assessment` sebagai komponen nilai induk. `Assessment.mode` default `MANUAL` agar data dan alur penilaian lama tetap kompatibel. Mode `ONLINE` memiliki relasi satu-ke-satu ke `OnlineQuiz`. Soal, opsi, override per siswa, percobaan, dan jawaban disimpan terpisah melalui `QuizQuestion`, `QuizOption`, `QuizStudentOverride`, `QuizAttempt`, dan `QuizAnswer`. `Student.userId` nullable dan unik untuk menautkan akun login siswa tanpa mengganggu data lama. Detail alur dan aturan ada di [Kuis Online](quiz-online.md).
+
+## StudentPromotionRecommendation
+Menyimpan rekomendasi wali kelas dan keputusan final rapat dewan guru per StudentEnrollment. Rekomendasi (PROMOTE/REVIEW/RETAIN) terpisah dari keputusan (PROMOTED/RETAINED/GRADUATED). Data mencatat penulis rekomendasi, catatan, tanggal rapat, catatan rapat, pencatat keputusan, dan kelas tujuan. Enrollment tahun ajaran lama tetap dipertahankan sebagai riwayat; finalisasi menutup enrollment lama dan membuat enrollment baru untuk siswa yang masih bersekolah.

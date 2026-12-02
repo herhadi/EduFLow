@@ -483,6 +483,7 @@ model Class {
   schoolYear         SchoolYear              @relation(fields: [schoolYearId], references: [id])
   homeroomTeacher    Teacher?                @relation("ClassHomeroomTeacher", fields: [homeroomTeacherId], references: [id])
   enrollments        StudentEnrollment[]
+  promotionTargets   StudentPromotionRecommendation[] @relation("PromotionTargetClass")
   schedules          Schedule[]
   scheduleRevisions  ScheduleRevision[]
   agendas            DailyAgenda[]
@@ -895,6 +896,7 @@ model StudentEnrollment {
   schoolYear       SchoolYear        @relation(fields: [schoolYearId], references: [id])
   attendanceItems  AttendanceItem[]
   assessmentScores AssessmentScore[]
+  promotionRecommendation StudentPromotionRecommendation?
   createdAt        DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime? @db.Timestamptz(3)
@@ -1440,4 +1442,26 @@ model QuizAnswer {
   option      QuizOption?  @relation(fields: [optionId], references: [id], onDelete: SetNull)
   @@unique([attemptId, questionId, optionId])
   @@index([attemptId])
+}
+
+model StudentPromotionRecommendation {
+  id                    String            @id @default(uuid()) @db.Uuid
+  enrollmentId          String            @unique @db.Uuid
+  recommendation        String?
+  note                  String?
+  recommendedByUserId   String?           @db.Uuid
+  recommendedAt         DateTime?         @db.Timestamptz(3)
+  decision              String?
+  decisionNote          String?
+  meetingDate           DateTime?         @db.Date
+  meetingNotes          String?
+  decidedByUserId       String?           @db.Uuid
+  decidedAt             DateTime?         @db.Timestamptz(3)
+  targetClassId         String?           @db.Uuid
+  enrollment            StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  targetClass           Class?            @relation("PromotionTargetClass", fields: [targetClassId], references: [id], onDelete: SetNull)
+  createdAt             DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
+  @@index([recommendation])
+  @@index([decision])
 }

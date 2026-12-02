@@ -573,3 +573,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menampilkan nama dan username dari profil akun serta ringkasan dan tiga kuis terbaru dari endpoint kuis siswa.
 - Mempertahankan halaman `/student/quizzes` dan menambahkan navigasi Beranda/Kuis Saya.
 - Menandai jadwal, agenda, nilai, dan pengumuman sebagai integrasi lanjutan; tidak menampilkan data contoh atau tautan fitur yang belum tersedia.
+
+## 2026-12-02
+- Menambahkan alur rekomendasi kenaikan kelas oleh wali kelas dan pencatatan keputusan rapat dewan guru oleh Opsek.
+- Menambahkan riwayat rekomendasi/keputusan per enrollment, termasuk tanggal dan catatan rapat.
+- Finalisasi membuat enrollment baru untuk siswa naik/tinggal kelas, menutup enrollment lama, dan mempertahankan seluruh identitas serta riwayat siswa.
+- Menambahkan dokumentasi student-promotion.md.
