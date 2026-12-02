@@ -208,7 +208,7 @@ export function TeacherAttendance() {
     );
 
     return (
-      <section className="mt-6 space-y-4">
+      <section className="mt-4 space-y-3">
         <AttendanceHeader
           classPhotoName={attendance.classPhotoName}
           onPickPhoto={() => cameraRef.current?.click()}
@@ -365,7 +365,7 @@ export function TeacherAttendance() {
   }
 
   return (
-    <section className="mt-6 grid gap-3">
+    <section className="mt-4 grid gap-2">
       {groupConsecutiveClassAgendas(agendas).map((group) => (
         <AgendaCard agendas={group} key={group[0].id} onOpen={open} />
       ))}

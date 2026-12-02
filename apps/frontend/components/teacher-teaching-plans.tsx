@@ -254,7 +254,7 @@ export function TeacherTeachingPlans() {
   }, [filteredSemesters]);
 
   return (
-    <section className="mt-7 space-y-5">
+    <section className="mt-4 space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-slate-100">
@@ -291,7 +291,7 @@ export function TeacherTeachingPlans() {
               Tutup
             </Button>
           </div>
-          <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             <Select
               label="Jenis"
               value={form.type}

@@ -4,10 +4,10 @@ import { TeacherScheduleList } from '../../../components/teacher-schedule-list';
 
 export default function TeacherSchedulesPage() {
   return (
-    <main className="py-10">
+    <main className="py-5 sm:py-6">
       <Container>
-        <PageHeader
-          description="Halaman ini disiapkan untuk jadwal mengajar guru yang sedang login. Setup jadwal keseluruhan tetap dikelola operator sekolah."
+        <PageHeader backHref="/teacher/dashboard"
+          description="Lihat jadwal mengajar mingguan yang ditugaskan kepada Anda. Pengaturan jadwal sekolah dikelola operator sekolah."
           eyebrow="Guru"
           title="Jadwal Saya"
         />

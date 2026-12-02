@@ -285,7 +285,7 @@ export function TeacherAssessments() {
   }
 
   return (
-    <section className="mt-6 space-y-5">
+    <section className="mt-4 space-y-3">
       <AssessmentFormCard
         classes={selectedSchoolYearClasses}
         form={form}

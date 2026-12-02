@@ -154,14 +154,14 @@ export function TeacherScheduleList() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {activeDays.map((day) => {
         const isToday = day.dayOfWeek === currentDayOfWeek;
 
         return (
           <details
             className={[
-              'group rounded-[1.5rem] border p-3 shadow-sm transition sm:p-4',
+              'group rounded-2xl border p-3 shadow-sm transition',
               isToday
                 ? 'border-brand-200 bg-blue-50/80 dark:border-blue-400/30 dark:bg-blue-400/10'
                 : 'border-blue-100 bg-white dark:border-[var(--border)] dark:bg-[var(--surface-solid)]',
@@ -191,7 +191,7 @@ export function TeacherScheduleList() {
             </summary>
             <div className="mt-2 divide-y divide-slate-100">
               {day.groups.map((group) => (
-                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5" key={group.id}>
+                <div className="grid grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-2 py-2" key={group.id}>
                   <div className="rounded-xl bg-brand-50 px-2 py-2 text-center">
                     <p className="text-[11px] font-black text-brand-700">{group.startsAt}</p>
                     <p className="mt-0.5 text-[9px] font-bold text-muted">{group.endsAt}</p>
