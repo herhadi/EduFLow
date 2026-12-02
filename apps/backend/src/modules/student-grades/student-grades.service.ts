@@ -49,6 +49,7 @@ export class StudentGradesService {
           schoolYear: true,
           semester: true,
           scores: true,
+          agenda: true,
         },
         orderBy: [{ assessmentDate: 'desc' }, { updatedAt: 'desc' }],
       }),
@@ -96,6 +97,7 @@ export class StudentGradesService {
         semesterId: dto.semesterId,
         classId: dto.classId,
         subjectId: dto.subjectId,
+        agendaId: dto.agendaId ?? null,
         title: dto.title.trim(),
         type: dto.type,
         assessmentDate,
@@ -451,6 +453,13 @@ export class StudentGradesService {
     if (!assignment) {
       throw new BadRequestException('Guru belum ditugaskan mengampu mapel ini pada tahun ajaran tersebut');
     }
+
+    if (dto.agendaId) {
+      const agenda = await this.prisma.dailyAgenda.findFirst({
+        where: { id: dto.agendaId, OR: [{ teacherId }, { substituteTeacherId: teacherId }], classId: dto.classId, subjectId: dto.subjectId, schoolYearId: dto.schoolYearId, semesterId: dto.semesterId, date: this.toDateOnly(dto.assessmentDate) },
+      });
+      if (!agenda) throw new BadRequestException('Agenda mengajar tidak sesuai dengan data penilaian');
+    }
   }
 
   private async getTeacher(userId: string) {
@@ -524,6 +533,7 @@ export class StudentGradesService {
       schoolYear: true,
       semester: true,
       teacher: true,
+      agenda: true,
       scores: {
         include: {
           student: true,

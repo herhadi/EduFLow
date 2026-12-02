@@ -5,6 +5,7 @@ import {
   api,
   type Assessment,
   type AssessmentExcelPreview,
+  type DailyAgenda,
   type SchoolClass,
   type SchoolYear,
   type Semester,
@@ -23,6 +24,7 @@ import { SurfaceCard } from './ui/card';
 import { LoadingState } from './ui/loading';
 import { useToast } from './ui/toast';
 import { getSchoolDateKey, getSchoolMonthRange } from '../lib/school-time';
+import { PrintPreview } from './print/print-preview';
 
 export function TeacherAssessments() {
   const toast = useToast();
@@ -31,6 +33,8 @@ export function TeacherAssessments() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [agendas, setAgendas] = useState<DailyAgenda[]>([]);
+  const [selectedAgendaId, setSelectedAgendaId] = useState<string | null>(null);
   const [selectedAssessment, setSelectedAssessment] = useState<Assessment | null>(null);
   const [scoreDraft, setScoreDraft] = useState<ScoreDraft>({});
   const [loading, setLoading] = useState(true);
@@ -70,13 +74,14 @@ export function TeacherAssessments() {
     setLoading(true);
 
     try {
-      const [schoolYearResponse, semesterResponse, classResponse, subjectResponse, assessmentResponse] =
+      const [schoolYearResponse, semesterResponse, classResponse, subjectResponse, assessmentResponse, agendaResponse] =
         await Promise.all([
           api.getSchoolYears(),
           api.getSemesters(),
           api.getClasses(),
           api.getMySubjects(),
           api.getMyAssessments(),
+          api.getMyAgendas(),
         ]);
       const nextSchoolYears = schoolYearResponse.data;
       const defaultSchoolYear = getPreferredSchoolYear(nextSchoolYears);
@@ -89,6 +94,7 @@ export function TeacherAssessments() {
       setClasses(classResponse.data);
       setSubjects(subjectResponse.data);
       setAssessments(assessmentResponse.data);
+      setAgendas(agendaResponse.data);
       setForm((current) => ({
         ...current,
         schoolYearId: current.schoolYearId || defaultSchoolYear?.id || '',
@@ -118,6 +124,7 @@ export function TeacherAssessments() {
     try {
       const response = await api.createAssessment({
         ...form,
+        agendaId: selectedAgendaId ?? undefined,
         title: form.title.trim(),
         notes: form.notes.trim() || undefined,
       });
@@ -125,6 +132,7 @@ export function TeacherAssessments() {
       setSelectedAssessment(response.data);
       setScoreDraft(toScoreDraft(response.data.scores ?? []));
       setForm((current) => ({ ...current, title: '', notes: '' }));
+      setSelectedAgendaId(null);
       await refreshAssessments();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Komponen nilai gagal dibuat.');
@@ -326,16 +334,27 @@ export function TeacherAssessments() {
           </div>
         </div>
         {exportPreview ? (
-          <AssessmentExcelPreviewPanel
-            onDownload={() => void exportExcel()}
-            preview={exportPreview}
-            saving={Boolean(exporting)}
+          <PrintPreview
+            title={previewPayload?.period === 'monthly' ? 'Rekap Nilai Harian Bulanan' : 'Rekap Nilai Harian Semester'}
+            pages={[<AssessmentExcelPreviewPage key={exportPreview.filename} preview={exportPreview} />]}
+            paperSize="A4_LANDSCAPE"
+            paperId="teacher-assessment-export-preview"
+            footerText="Rekap nilai harian"
+            onClose={() => setExportPreview(null)}
+            onDownloadExcel={() => void exportExcel()}
+            contentFlows
           />
         ) : null}
       </SurfaceCard>
 
       <AssessmentListCard
-        assessments={assessments}
+        agendas={agendas.filter((agenda) => agenda.class.id === form.classId && agenda.subject.id === form.subjectId && agenda.semesterId === form.semesterId)}
+        assessments={assessments.filter((assessment) => assessment.classId === form.classId && assessment.subjectId === form.subjectId && assessment.semesterId === form.semesterId)}
+        onUseAgenda={(agenda) => {
+          setSelectedAgendaId(agenda.id);
+          setForm((current) => ({ ...current, schoolYearId: agenda.class.schoolYearId, classId: agenda.class.id, subjectId: agenda.subject.id, assessmentDate: agenda.date.slice(0, 10) }));
+          toast.success('Agenda dipilih. Buka Atur Komponen untuk mengisi judul dan membuat penilaian.');
+        }}
         draft={scoreDraft}
         onDraftChange={setScoreDraft}
         onOpen={(id) => void openAssessment(id)}
@@ -348,55 +367,24 @@ export function TeacherAssessments() {
   );
 }
 
-function AssessmentExcelPreviewPanel({
-  onDownload,
-  preview,
-  saving,
-}: {
-  onDownload: () => void;
-  preview: AssessmentExcelPreview;
-  saving: boolean;
-}) {
+function AssessmentExcelPreviewPage({ preview }: { preview: AssessmentExcelPreview }) {
   const columns = Object.keys(preview.recap[0] ?? {});
-
   return (
-    <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-black text-slate-900 dark:text-slate-100">Preview Rekap</p>
-          <p className="mt-1 text-xs font-semibold text-muted">
-            {Object.entries(preview.meta).map(([key, value]) => `${key}: ${value}`).join(' · ')}
-          </p>
-        </div>
-        <Button disabled={saving} onClick={onDownload} size="sm">
-          {saving ? 'Mengunduh...' : 'Download Excel'}
-        </Button>
-      </div>
-
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="min-w-full divide-y divide-slate-100 text-left text-xs dark:divide-slate-800">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-            <tr>
-              {columns.map((column) => (
-                <th className="whitespace-nowrap px-3 py-2 font-black" key={column}>{column}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-950">
-            {preview.recap.slice(0, 10).map((row, index) => (
-              <tr key={index}>
-                {columns.map((column) => (
-                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-700 dark:text-slate-200" key={column}>
-                    {row[column] ?? '-'}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-2 text-xs font-semibold text-muted">
-        Menampilkan {Math.min(preview.recap.length, 10)} dari {preview.recap.length} siswa. Sheet Komponen: {preview.components.length} baris, Catatan: {preview.notes.length} baris.
+    <div className="text-slate-900">
+      <header className="mb-4 border-b border-slate-300 pb-3">
+        <h1 className="text-lg font-black">Rekap Nilai Harian</h1>
+        <p className="mt-1 text-xs font-semibold">
+          {Object.entries(preview.meta).map(([key, value]) => `${key}: ${value}`).join(' - ')}
+        </p>
+      </header>
+      <table className="w-full border-collapse text-[9px]">
+        <thead><tr>{columns.map((column) => <th className="border border-slate-400 bg-slate-100 px-2 py-1 text-left font-black" key={column}>{column}</th>)}</tr></thead>
+        <tbody>{preview.recap.map((row, index) => (
+          <tr key={index}>{columns.map((column) => <td className="border border-slate-300 px-2 py-1" key={column}>{row[column] ?? '-'}</td>)}</tr>
+        ))}</tbody>
+      </table>
+      <p className="mt-3 text-[9px] font-semibold">
+        {preview.recap.length} siswa - Komponen: {preview.components.length} baris - Catatan: {preview.notes.length} baris
       </p>
     </div>
   );

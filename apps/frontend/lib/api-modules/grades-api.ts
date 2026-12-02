@@ -56,6 +56,7 @@ export const gradesApi = {
     semesterId: string;
     classId: string;
     subjectId: string;
+    agendaId?: string;
     title: string;
     type: AssessmentType;
     assessmentDate: string;

@@ -140,7 +140,7 @@ export const academicApi = {
     }),
   getMySchedules: () =>
     request<ApiResponse<Schedule[]>>('/academic/me/schedules'),
-  getMyAgendas: (date: string) => request<ApiResponse<DailyAgenda[]>>(`/academic/me/agendas?date=${date}`),
+  getMyAgendas: (date?: string) => request<ApiResponse<DailyAgenda[]>>(`/academic/me/agendas${date ? `?date=${date}` : ''}`),
   getMyDashboard: () => request<ApiResponse<TeacherDashboardSummary>>('/academic/me/dashboard'),
   openClass: (agendaId: string) => request<ApiResponse<Attendance>>('/attendance/open-class', { method: 'POST', body: JSON.stringify({ agendaId }) }),
   getAttendance: (id: string) => request<ApiResponse<Attendance>>(`/attendance/${id}`),

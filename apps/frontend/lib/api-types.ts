@@ -203,6 +203,8 @@ export type ScheduleUpdatePayload = SchedulePayload & { effectiveFrom?: string; 
 
 export interface DailyAgenda {
   id: string;
+  schoolYearId: string;
+  semesterId: string;
   date: string;
   status: string;
   effectivePeriodNumber?: number | null;
@@ -975,6 +977,8 @@ export interface Assessment {
   semesterId: string;
   classId: string;
   subjectId: string;
+  agendaId?: string | null;
+  agenda?: DailyAgenda | null;
   title: string;
   type: AssessmentType;
   assessmentDate: string;

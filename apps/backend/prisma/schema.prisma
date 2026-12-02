@@ -646,6 +646,8 @@ model Assessment {
   lockedAt       DateTime? @db.Timestamptz(3)
   notes          String?
   teacher        Teacher           @relation(fields: [teacherId], references: [id])
+  agendaId       String?           @db.Uuid
+  agenda         DailyAgenda?      @relation(fields: [agendaId], references: [id], onDelete: SetNull)
   schoolYear     SchoolYear        @relation(fields: [schoolYearId], references: [id])
   semester       Semester          @relation(fields: [semesterId], references: [id])
   class          Class             @relation(fields: [classId], references: [id])
@@ -658,6 +660,7 @@ model Assessment {
 
   @@index([teacherId, schoolYearId, semesterId])
   @@index([classId, subjectId, assessmentDate])
+  @@index([agendaId])
   @@index([status])
 }
 
@@ -952,6 +955,7 @@ model DailyAgenda {
   subject             Subject      @relation(fields: [subjectId], references: [id])
   teacher             Teacher      @relation(fields: [teacherId], references: [id])
   substituteTeacher   Teacher?     @relation("DailyAgendaSubstituteTeacher", fields: [substituteTeacherId], references: [id])
+  assessments         Assessment[]
   attendance          Attendance?
   teachingJournal     TeachingJournal?
   createdAt           DateTime     @default(now()) @db.Timestamptz(3)

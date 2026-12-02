@@ -25,6 +25,10 @@ export class CreateAssessmentDto {
   @IsUUID()
   subjectId!: string;
 
+  @IsOptional()
+  @IsUUID()
+  agendaId?: string;
+
   @IsString()
   @MaxLength(160)
   title!: string;
