@@ -7,6 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum StudentAcademicStatus {
+  ACTIVE
+  ALUMNI
+  TRANSFERRED
+  INACTIVE
+}
+
 enum SignatureMode {
   MANUAL
   TTE
@@ -823,6 +830,7 @@ model Student {
   birthDate        DateTime?             @db.Date
   phone            String?
   isActive         Boolean               @default(true)
+  academicStatus   StudentAcademicStatus  @default(ACTIVE)
   enrollments      StudentEnrollment[]
   userId           String?               @unique @db.Uuid
   user             User?                 @relation(fields: [userId], references: [id])
@@ -842,6 +850,7 @@ model Student {
 
   @@index([phone])
   @@index([isActive])
+  @@index([academicStatus])
 }
 
 model Guardian {

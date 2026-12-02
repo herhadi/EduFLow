@@ -246,3 +246,9 @@ Kuis online menggunakan `Assessment` sebagai komponen nilai induk. `Assessment.m
 
 ## StudentPromotionRecommendation
 Menyimpan rekomendasi wali kelas dan keputusan final rapat dewan guru per StudentEnrollment. Rekomendasi (PROMOTE/REVIEW/RETAIN) terpisah dari keputusan (PROMOTED/RETAINED/GRADUATED). Data mencatat penulis rekomendasi, catatan, tanggal rapat, catatan rapat, pencatat keputusan, dan kelas tujuan. Enrollment tahun ajaran lama tetap dipertahankan sebagai riwayat; finalisasi menutup enrollment lama dan membuat enrollment baru untuk siswa yang masih bersekolah.
+
+
+## Status akademik siswa
+- `Student.academicStatus` menggunakan enum `StudentAcademicStatus`: `ACTIVE`, `ALUMNI`, `TRANSFERRED`, `INACTIVE` (default `ACTIVE`).
+- Status ini terpisah dari `Student.isActive` dan status akun `User`. Kelulusan mengubah status akademik menjadi `ALUMNI` tanpa menonaktifkan akun login atau menghapus riwayat enrollment.
+- Data rapor per tahun ajaran harus tetap ditautkan ke `StudentEnrollment` agar histori alumni konsisten.

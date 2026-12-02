@@ -579,3 +579,6 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan riwayat rekomendasi/keputusan per enrollment, termasuk tanggal dan catatan rapat.
 - Finalisasi membuat enrollment baru untuk siswa naik/tinggal kelas, menutup enrollment lama, dan mempertahankan seluruh identitas serta riwayat siswa.
 - Menambahkan dokumentasi student-promotion.md.
+
+- Menambahkan `Student.academicStatus` untuk membedakan siswa aktif, alumni, pindah, dan nonaktif tanpa memindahkan identitas ke tabel lain.
+- Finalisasi keputusan LULUS mengubah status akademik siswa menjadi ALUMNI, sementara akun login dan relasi Student-User tetap dipertahankan; keputusan naik/tinggal kelas menetapkan status ACTIVE.

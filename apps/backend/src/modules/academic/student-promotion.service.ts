@@ -99,6 +99,7 @@ export class StudentPromotionService {
           await tx.studentEnrollment.create({ data: { studentId: enrollment.studentId, classId: targetClass.id, schoolYearId: targetYear.id, isActive: true, startedAt: targetYear.startsAt } });
         }
         await tx.studentEnrollment.update({ where: { id: enrollment.id }, data: { isActive: false, endedAt: targetYear.startsAt } });
+        await tx.student.update({ where: { id: enrollment.studentId }, data: { academicStatus: item.decision === 'GRADUATED' ? 'ALUMNI' : 'ACTIVE' } });
         const data = { decision: item.decision, decisionNote: item.note?.trim() || null, meetingDate: new Date(payload.meetingDate), meetingNotes: payload.meetingNotes?.trim() || null, decidedByUserId: userId, decidedAt: new Date(), targetClassId: item.targetClassId ?? null };
         await tx.studentPromotionRecommendation.upsert({ where: { enrollmentId: enrollment.id }, create: { enrollmentId: enrollment.id, ...data }, update: data });
         results.push({ studentId: enrollment.studentId, decision: item.decision });
