@@ -15,6 +15,23 @@ MIGRATION_STATUS="No"
 SEED_STATUS="No"
 DEPLOY_STATUS="FAILED"
 HEAD_SHA=""
+LOCAL_STASH_REF=""
+
+restore_local_changes() {
+  local stash_selector
+
+  [ -n "$LOCAL_STASH_REF" ] || return 0
+  if git stash apply "$LOCAL_STASH_REF"; then
+    stash_selector="$(git stash list --format='%H %gd' | awk -v ref="$LOCAL_STASH_REF" '$1 == ref { print $2; exit }')"
+    if [ -n "$stash_selector" ]; then
+      git stash drop "$stash_selector" >/dev/null || true
+    fi
+    log_info "Perubahan lokal yang ditunda sebelum deploy telah dipulihkan."
+    LOCAL_STASH_REF=""
+  else
+    log_error "Perubahan lokal tidak dapat diterapkan otomatis setelah deploy. Patch tetap aman di git stash: ${LOCAL_STASH_REF}"
+  fi
+}
 
 mkdir -p "$LOG_DIR"
 exec > >(tee -a "$LOG_FILE") 2>&1
@@ -66,6 +83,7 @@ on_error() {
 }
 
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
+trap restore_local_changes EXIT
 
 require_command git
 require_command docker
@@ -112,10 +130,14 @@ log_info "Log file: ${LOG_FILE}"
 log_section "Update source code"
 
 if [ -n "$(git status --porcelain)" ]; then
-  log_error "Repository production tidak bersih. Bersihkan perubahan lokal sebelum deploy."
+  log_warn "Working tree memiliki perubahan lokal. Menyimpan sementara agar tidak menghalangi deploy."
   git status --short
-  print_summary
-  exit 1
+  git stash push --include-untracked -m "eduflow-deploy-autostash-$(date +%Y%m%d-%H%M%S)"
+  LOCAL_STASH_REF="$(git rev-parse -q --verify refs/stash 2>/dev/null || true)"
+  if [ -z "$LOCAL_STASH_REF" ]; then
+    log_error "Gagal mengamankan perubahan lokal. Deployment dibatalkan."
+    exit 1
+  fi
 fi
 
 git fetch origin "$BRANCH"
