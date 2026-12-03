@@ -15,12 +15,18 @@ export class QuizGradingService {
     const attempt = await this.prisma.quizAttempt.findFirst({ where: { id: attemptId, quiz: { assessmentId } }, include: { quiz: { include: { questions: true } }, answers: true } });
     if (!attempt) throw new NotFoundException('Quiz attempt not found.');
     if (attempt.status !== QuizAttemptStatus.SUBMITTED) throw new BadRequestException('Only submitted attempts can be graded.');
+    const shortQuestions = attempt.quiz.questions.filter(question => question.type === QuizQuestionType.SHORT_ANSWER);
+    const submittedQuestionIds = dto.answers.map(item => item.questionId);
+    const uniqueQuestionIds = new Set(submittedQuestionIds);
+    if (uniqueQuestionIds.size !== shortQuestions.length || shortQuestions.some(question => !uniqueQuestionIds.has(question.id))) {
+      throw new BadRequestException('All short-answer questions must be graded together before the attempt is finalized.');
+    }
     for (const grade of dto.answers) {
-      const question = attempt.quiz.questions.find(q => q.id === grade.questionId);
-      if (!question || question.type !== QuizQuestionType.SHORT_ANSWER) throw new BadRequestException('Only short-answer questions can be graded manually.');
+      const question = shortQuestions.find(q => q.id === grade.questionId);
+      if (!question) throw new BadRequestException('Only short-answer questions can be graded manually.');
       if (grade.awarded > Number(question.points)) throw new BadRequestException('Awarded points exceed the question maximum.');
       const answer = attempt.answers.find(a => a.questionId === question.id);
-      if (!answer) throw new BadRequestException('Student has no answer for this question.');
+      if (!answer) throw new BadRequestException('Student answer record is missing. Reload the results and try again.');
       await this.prisma.quizAnswer.update({ where: { id: answer.id }, data: { awarded: grade.awarded, isCorrect: grade.awarded >= Number(question.points) } });
     }
     const answers = await this.prisma.quizAnswer.findMany({ where: { attemptId } });

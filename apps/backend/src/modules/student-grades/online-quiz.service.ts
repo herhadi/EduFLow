@@ -286,6 +286,18 @@ export class OnlineQuizService {
       throw new BadRequestException('Time expired. This attempt is closed.');
     }
     let total = 0; let hasManual = false;
+    const missingTextAnswers = attempt.quiz.questions
+      .filter(q => q.type === QuizQuestionType.SHORT_ANSWER && !attempt.answers.some(answer => answer.questionId === q.id));
+    if (missingTextAnswers.length) {
+      await this.prisma.quizAnswer.createMany({
+        data: missingTextAnswers.map(question => ({ attemptId, questionId: question.id, answerText: null })),
+        skipDuplicates: true,
+      });
+      const createdAnswers = await this.prisma.quizAnswer.findMany({
+        where: { attemptId, questionId: { in: missingTextAnswers.map(question => question.id) } },
+      });
+      attempt.answers.push(...createdAnswers);
+    }
     for (const q of attempt.quiz.questions) {
       if (q.type === QuizQuestionType.SHORT_ANSWER) { hasManual = true; continue; }
       const selected = attempt.answers.filter(a => a.questionId === q.id && a.optionId).map(a => a.optionId!).sort();

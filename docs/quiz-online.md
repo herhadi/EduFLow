@@ -82,3 +82,9 @@ Identitas siswa diturunkan dari akun login; klien tidak mengirim studentId untuk
 
 - Percobaan yang melewati `expiresAt` ditandai `EXPIRED` saat siswa mencoba menyimpan jawaban atau memulai kembali kuis. Percobaan yang sudah kedaluwarsa tidak dapat dikirim atau diedit.
 - Sistem menyimpan placeholder jawaban meskipun siswa membiarkan soal kosong. Dengan demikian guru tetap dapat melihat soal isian yang tidak dijawab dan memberikan nilai 0 saat koreksi.
+
+## Pemeriksaan dan finalisasi jawaban uraian
+
+- Saat siswa mengirim kuis, sistem memastikan setiap soal uraian memiliki baris jawaban, termasuk jawaban kosong. Jawaban kosong tetap dapat dinilai guru dengan nilai 0.
+- Guru harus mengisi nilai untuk seluruh soal uraian dalam satu proses koreksi sebelum skor percobaan difinalisasi dan disinkronkan ke Penilaian Harian.
+- Skor percobaan yang masih menunggu koreksi tidak diperlakukan sebagai skor final. Setelah seluruh uraian dikoreksi, kebijakan `HIGHEST`, `LATEST`, atau `FIRST` diterapkan pada percobaan yang telah memiliki skor.

@@ -603,3 +603,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menyediakan akses rapor berdasarkan seluruh riwayat enrollment untuk akun siswa dan alumni; data diambil berdasarkan identitas akun yang login.
 - Menambahkan menu Rapor Saya pada navigasi dan dashboard siswa.
 - Mendokumentasikan formula rekap sementara dan batasan tahap awal pada `docs/student-report-cards.md`.
+
+## 2026-12-03 — Pengamanan finalisasi nilai uraian kuis
+
+- Jawaban uraian yang dikosongkan siswa tetap dibuatkan rekam jawaban agar dapat diperiksa guru.
+- Koreksi manual harus mencakup semua soal uraian sebelum skor percobaan dihitung dan disinkronkan ke Penilaian Harian.
+- Tampilan hasil kuis meminta guru mengisi nilai seluruh uraian, dengan nilai 0 untuk jawaban yang tidak memperoleh nilai.

@@ -36,6 +36,10 @@ export function QuizResultsPanel({ assessmentId }: { assessmentId: string }) {
   async function grade(attempt: any) {
     const shortAnswers = (attempt.answers ?? []).filter((answer: any) => answer.question.type === 'SHORT_ANSWER');
     if (!shortAnswers.length) return;
+    if (shortAnswers.some((answer: any) => grades[attempt.id + ':' + answer.questionId] === undefined || grades[attempt.id + ':' + answer.questionId].trim() === '')) {
+      toast.error('Isi nilai semua jawaban uraian terlebih dahulu. Gunakan 0 jika jawaban tidak mendapat nilai.');
+      return;
+    }
     setSavingId(attempt.id);
     try {
       await api.gradeOnlineQuizAttempt(assessmentId, attempt.id, shortAnswers.map((answer: any) => ({
@@ -71,7 +75,8 @@ export function QuizResultsPanel({ assessmentId }: { assessmentId: string }) {
                       <div className="mt-2 flex items-center gap-2"><label className="text-xs text-muted">Nilai</label><input className={fieldClass + ' !w-24 !py-1.5'} type="number" min={0} max={Number(answer.question.points)} step={0.25} value={grades[attempt.id + ':' + answer.questionId] ?? ''} onChange={(e) => setGrades((current) => ({ ...current, [attempt.id + ':' + answer.questionId]: e.target.value }))} /></div>
                     </div>
                   ))}
-                  <div className="flex justify-end"><Button size="sm" disabled={savingId === attempt.id} onClick={() => void grade(attempt)}>{savingId === attempt.id ? 'Menyimpan...' : 'Simpan Koreksi Isian'}</Button></div>
+                  <p className="text-xs text-muted">Nilai semua jawaban uraian sebelum disimpan. Masukkan 0 jika jawaban tidak mendapat nilai.</p>
+                  <div className="flex justify-end"><Button size="sm" disabled={savingId === attempt.id || shortAnswers.some((answer: any) => grades[attempt.id + ':' + answer.questionId] === undefined || grades[attempt.id + ':' + answer.questionId].trim() === '')} onClick={() => void grade(attempt)}>{savingId === attempt.id ? 'Menyimpan...' : 'Simpan Koreksi Isian'}</Button></div>
                 </div>
               ) : <p className="mt-2 text-xs text-muted">Semua soal objektif dinilai otomatis.</p>}
             </details>
