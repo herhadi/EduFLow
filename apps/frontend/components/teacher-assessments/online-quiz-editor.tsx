@@ -45,6 +45,7 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
     questions: [emptyQuestion()],
   });
   const [studentOverrides, setStudentOverrides] = useState<Record<string, StudentOverrideDraft>>({});
+  const [selectedOverrideStudentId, setSelectedOverrideStudentId] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -79,6 +80,7 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
           reason: item.reason ?? '',
         };
         setStudentOverrides(next);
+        setSelectedOverrideStudentId(Object.keys(next)[0] ?? '');
       }
     }).catch((error) => {
       toast.error(error instanceof Error ? error.message : 'Pengaturan kuis gagal dimuat.');
@@ -233,24 +235,46 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
 
       {quizId ? (
         <div className="mt-4 border-t border-dashed border-slate-300 pt-3 dark:border-slate-700">
-          <h5 className="text-xs font-black">Pengecualian Kesempatan per Siswa</h5>
-          <p className="mt-1 text-xs text-muted">Atur kesempatan dan rentang waktu khusus bagi siswa yang izin atau memiliki kondisi tertentu. Pengaturan ini tetap dapat diubah setelah kuis dipublikasikan. Waktu kosong mengikuti jadwal kuis umum.</p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {(assessment.scores ?? []).map((score) => {
-              const item = studentOverrides[score.studentId] ?? { attemptsAllowed: form.defaultAttempts, opensAt: '', closesAt: '', reason: '' };
-              return (
-                <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900" key={score.studentId}>
-                  <p className="mb-2 font-bold">{score.student.name}</p>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    <FormField label="Kesempatan"><input className={fieldClass} type="number" min={1} max={20} value={item.attemptsAllowed} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, attemptsAllowed: Math.max(1, Math.min(20, Number(e.target.value) || 1)) } }))} /></FormField>
-                    <FormField label="Mulai khusus"><input className={fieldClass} type="datetime-local" value={item.opensAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, opensAt: e.target.value } }))} /></FormField>
-                    <FormField label="Batas akhir khusus"><input className={fieldClass} type="datetime-local" value={item.closesAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, closesAt: e.target.value } }))} /></FormField>
-                  </div>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h5 className="text-xs font-black">Pengecualian Kesempatan per Siswa</h5>
+              <p className="mt-1 text-xs text-muted">Pilih hanya siswa yang membutuhkan kesempatan atau jadwal khusus. Siswa lain tetap mengikuti pengaturan kuis umum.</p>
+            </div>
+            <Badge>{Object.values(studentOverrides).filter((item) => item.attemptsAllowed !== form.defaultAttempts || item.opensAt || item.closesAt).length} siswa diatur</Badge>
+          </div>
+          <div className="mt-3 max-w-xl">
+            <FormField label="Pilih siswa untuk diberi pengecualian">
+              <select className={fieldClass} value={selectedOverrideStudentId} onChange={(e) => setSelectedOverrideStudentId(e.target.value)}>
+                <option value="">-- Pilih siswa --</option>
+                {(assessment.scores ?? []).map((score) => (
+                  <option key={score.studentId} value={score.studentId}>{score.student.name}</option>
+                ))}
+              </select>
+            </FormField>
+          </div>
+          {selectedOverrideStudentId ? (() => {
+            const score = (assessment.scores ?? []).find((item) => item.studentId === selectedOverrideStudentId);
+            if (!score) return <p className="mt-2 text-xs text-muted">Data siswa tidak ditemukan.</p>;
+            const item = studentOverrides[score.studentId] ?? { attemptsAllowed: form.defaultAttempts, opensAt: '', closesAt: '', reason: '' };
+            const hasOverride = item.attemptsAllowed !== form.defaultAttempts || Boolean(item.opensAt || item.closesAt);
+            return (
+              <div className="mt-3 max-w-3xl rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold">Pengaturan khusus: {score.student.name}</p>
+                  {hasOverride ? <Badge>Sudah diatur</Badge> : <Badge>Belum ada pengecualian</Badge>}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <FormField label="Kesempatan"><input className={fieldClass} type="number" min={1} max={20} value={item.attemptsAllowed} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, attemptsAllowed: Math.max(1, Math.min(20, Number(e.target.value) || 1)) } }))} /></FormField>
+                  <FormField label="Mulai khusus"><input className={fieldClass} type="datetime-local" value={item.opensAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, opensAt: e.target.value } }))} /></FormField>
+                  <FormField label="Batas akhir khusus"><input className={fieldClass} type="datetime-local" value={item.closesAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, closesAt: e.target.value } }))} /></FormField>
+                </div>
+                <div className="mt-2">
                   <FormField label="Alasan (opsional)"><input className={fieldClass} maxLength={500} value={item.reason} placeholder="Contoh: izin sakit / susulan" onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, reason: e.target.value } }))} /></FormField>
                 </div>
-              );
-            })}
-          </div>
+                <p className="mt-2 text-[11px] text-muted">Kosongkan waktu khusus agar mengikuti jadwal kuis umum. Untuk menghapus pengecualian, kembalikan kesempatan ke nilai default dan kosongkan kedua waktu khusus.</p>
+              </div>
+            );
+          })() : <p className="mt-2 rounded-lg bg-slate-100 p-3 text-xs text-muted dark:bg-slate-800">Belum memilih siswa. Daftar siswa baru ditampilkan setelah memilih nama di atas.</p>}
           <div className="mt-3 flex justify-end"><Button onClick={() => void saveOverrides()} size="sm" variant="outline">Simpan Pengecualian</Button></div>
         </div>
       ) : null}

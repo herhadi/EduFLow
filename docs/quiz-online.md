@@ -11,6 +11,7 @@ Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual
 3. Untuk kuis online, guru mengatur instruksi, waktu buka/tutup, durasi, jumlah percobaan default, kebijakan nilai, serta pengacakan soal/pilihan.
 4. Guru membuat soal pilihan tunggal, pilihan jamak, atau isian singkat; setiap soal memiliki bobot. Kunci jawaban tidak pernah dikirim ke tampilan siswa sebelum penyerahan.
 5. Guru dapat memberi pengecualian per siswa: jumlah percobaan dan rentang waktu khusus, disertai alasan.
+6. Pengaturan pengecualian ditampilkan melalui satu dropdown pemilih siswa; detail hanya muncul untuk siswa yang dipilih agar daftar kelas tidak memenuhi halaman. Guru dapat berpindah siswa tanpa kehilangan perubahan lokal pada form sebelum disimpan.
 6. Guru memantau percobaan, jawaban, hasil, dan analisis. Jawaban uraian memerlukan pemeriksaan guru.
 
 ## Alur siswa

@@ -3,6 +3,7 @@
 - Tampilan guru kini mendukung pengaturan jumlah percobaan, waktu mulai, waktu akhir, dan alasan pengecualian untuk setiap siswa.
 - Pengecualian tetap dapat diperbarui setelah kuis dipublikasikan, sehingga guru dapat mengatur kuis susulan tanpa mengubah jadwal siswa lain.
 - Input tanggal/waktu menggunakan waktu lokal perangkat dan dikirim sebagai timestamp yang konsisten.
+- Form pengecualian tidak lagi menampilkan seluruh siswa sekaligus; guru memilih siswa melalui dropdown dan hanya form siswa terpilih yang ditampilkan.
 - Daftar kuis siswa menampilkan jadwal efektif yang berlaku untuk siswa tersebut.
 
 ## 2026-12-03 — Provisioning akun login siswa untuk Kuis Online
