@@ -13,6 +13,14 @@ export class OnlineQuizController {
   constructor(private readonly quizzes: OnlineQuizService, private readonly grading: QuizGradingService, private readonly studentAccounts: QuizStudentAccountService) {}
 
   @RequirePermissions(PERMISSIONS.ACADEMIC_MANAGE)
+  @Get('students/accounts/provision-preview')
+  previewStudentAccounts() { return this.studentAccounts.getProvisioningPreview(); }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_MANAGE)
+  @Post('students/accounts/provision')
+  provisionStudentAccounts(@Req() req: RequestWithUser) { return this.studentAccounts.provisionStudentAccounts(req.user.id); }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_MANAGE)
   @Patch('students/:studentId/account')
   linkStudentAccount(@Param('studentId') studentId: string, @Body('userId') userId: string) { return this.studentAccounts.link(studentId, userId); }
 
@@ -31,7 +39,6 @@ export class OnlineQuizController {
   @RequirePermissions(PERMISSIONS.STUDENT_GRADE_MANAGE)
   @Patch('assessments/:assessmentId/quiz/overrides')
   saveOverrides(@Req() req: RequestWithUser, @Param('assessmentId') id: string, @Body() dto: SaveQuizOverridesDto) { return this.quizzes.saveOverrides(req.user.id, id, dto); }
-
 
   @RequirePermissions(PERMISSIONS.STUDENT_GRADE_READ)
   @Get('assessments/:assessmentId/quiz/results')

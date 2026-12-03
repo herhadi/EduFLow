@@ -15,6 +15,6 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 ## Ketergantungan data
 
 - Akun login harus memiliki role khusus `siswa`.
-- Akun harus ditautkan ke satu record Student agar daftar kuis dapat menemukan kelas siswa.
+- Akun harus ditautkan ke satu record Student agar daftar kuis dapat menemukan kelas siswa. Opsek dapat menyiapkan akun massal melalui Master Administrasi → Akun Login Siswa; username menggunakan NIS dan password awal wajib diganti saat login pertama.
 - Profil diambil dari `GET /api/auth/me/profile`.
 - Ringkasan kuis diambil dari `GET /api/student-grades/quizzes/mine`.

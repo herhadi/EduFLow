@@ -26,8 +26,9 @@ Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual
 - Guru menetapkan batas percobaan default; siswa tertentu dapat memperoleh batas dan jendela waktu berbeda.
 - Riwayat setiap percobaan dipertahankan.
 - Kebijakan nilai akhir: `HIGHEST` (tertinggi), `LATEST` (terakhir), atau `FIRST` (pertama).
-- Pengecualian tidak mengubah batas siswa lain.
-- Kuis yang sudah ditutup dapat dibuka khusus bagi siswa tertentu melalui override waktu.
+- Pengecualian tidak mengubah batas siswa lain dan dapat diatur atau diperbarui setelah kuis dipublikasikan.
+- Pengecualian per siswa mencakup jumlah percobaan, waktu mulai, waktu akhir, dan alasan; batas yang dikosongkan mengikuti jadwal umum kuis.
+- Kuis yang sudah ditutup dapat dibuka khusus bagi siswa tertentu melalui override waktu; siswa melihat jadwal efektifnya pada daftar kuis.
 - Soal objektif dikoreksi otomatis di server. Isian singkat dapat diperiksa guru; nilai final baru dihitung setelah pemeriksaan.
 
 ## Model data
@@ -49,7 +50,7 @@ Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual
 
 ## Catatan implementasi
 
-Relasi `Student.userId` merupakan fondasi untuk akun siswa. Pengaitan akun harus dilakukan melalui alur pengelolaan akun yang berizin; jangan otomatis membuat kredensial default atau menautkan akun hanya berdasarkan nama. Migrasi menambahkan kolom nullable sehingga tidak mengubah akun atau data siswa yang sudah ada.
+Relasi `Student.userId` menautkan satu akun login khusus siswa ke satu data siswa. Operator Sekolah dapat membuka Master Administrasi → Akun Login Siswa untuk melihat pratinjau, lalu secara eksplisit menjalankan provisioning akun bagi siswa dengan `isActive=true`, `academicStatus=ACTIVE`, dan NIS valid. Username memakai NIS; password awal mengikuti `DEFAULT_USER_PASSWORD` dan dikenali sistem sebagai password yang wajib diganti saat login pertama. Akun mendapat role `siswa` saja dan langsung ditautkan ke data siswa. Akun yang sudah tertaut, NIS kosong/tidak valid, NIS duplikat, atau username yang sudah digunakan dilewati dan dilaporkan. Alumni, siswa nonaktif, dan akun yang sudah ada tidak diubah.
 
 
 ## Endpoint yang tersedia
@@ -68,11 +69,13 @@ Siswa (memerlukan access token dan relasi Student.userId):
 - PATCH /student-grades/quiz-attempts/:attemptId/answers — menyimpan jawaban sementara.
 - POST /student-grades/quiz-attempts/:attemptId/submit — mengirim dan mengoreksi soal objektif di server.
 
-Identitas siswa diturunkan dari akun login; klien tidak mengirim studentId untuk mengakses kuis. Akun siswa belum otomatis dibuat atau ditautkan oleh fitur ini. Pengaitan akun harus dilakukan melalui proses administrasi yang terotorisasi sebelum siswa dapat membuka menu Kuis Saya.
+Identitas siswa diturunkan dari akun login; klien tidak mengirim studentId untuk mengakses kuis. Akun dapat disiapkan secara massal melalui Master Administrasi → Akun Login Siswa setelah Opsek meninjau pratinjau dan menekan tombol konfirmasi. Proses hanya membuat akun bagi siswa aktif dengan NIS yang valid, tidak menimpa akun lama, dan mencatat setiap akun baru pada AuditLog.
 
 - PATCH /student-grades/assessments/:assessmentId/quiz/attempts/:attemptId/grade — guru memberi nilai manual pada jawaban isian; nilai akhir mengikuti kebijakan percobaan kuis.
 
-- PATCH /student-grades/students/:studentId/account — operator sekolah dengan permission academic.manage menautkan akun login dan memberi role siswa.
+- GET /student-grades/students/accounts/provision-preview — Opsek (`academic.manage`) melihat ringkasan siswa yang siap dibuatkan akun dan daftar data yang dilewati.
+- POST /student-grades/students/accounts/provision — Opsek (`academic.manage`) membuat akun login siswa setelah tindakan konfirmasi pada UI; username memakai NIS, password awal memakai `DEFAULT_USER_PASSWORD`, role `siswa`, dan relasi `Student.userId` diisi dalam transaksi.
+- PATCH /student-grades/students/:studentId/account — Opsek (`academic.manage`) menautkan akun siswa yang sudah ada dan menetapkan role siswa.
 
 
 ## Aturan batas waktu dan jawaban kosong

@@ -1062,6 +1062,8 @@ Perubahan tersimpan pada tabel `RolePermission`. Token akses yang sudah diterbit
 | POST | /student-grades/assessments/:assessmentId/quiz/publish | Guru: nilai kelola | Publikasikan kuis |
 | PATCH | /student-grades/assessments/:assessmentId/quiz/overrides | Guru: nilai kelola | Atur kesempatan khusus per siswa |
 | GET | /student-grades/assessments/:assessmentId/quiz/results | Guru: nilai baca | Riwayat percobaan dan jawaban |
+| GET | /student-grades/students/accounts/provision-preview | Opsek: academic.manage | Pratinjau akun siswa aktif yang memenuhi syarat dan data yang dilewati |
+| POST | /student-grades/students/accounts/provision | Opsek: academic.manage | Buat akun siswa dengan username NIS, role siswa, dan tautkan ke Student |
 | GET | /student-grades/quizzes/mine | Akun siswa tertaut | Daftar kuis sesuai enrollment aktif |
 | POST | /student-grades/quizzes/:quizId/attempts | Akun siswa tertaut | Mulai atau lanjutkan percobaan |
 | GET | /student-grades/quiz-attempts/:attemptId | Pemilik percobaan | Ambil soal tanpa kunci jawaban |
@@ -1072,7 +1074,9 @@ Endpoint siswa mengikat identitas melalui Student.userId; tidak menerima student
 
 - PATCH /student-grades/assessments/:assessmentId/quiz/attempts/:attemptId/grade — Guru: koreksi jawaban isian siswa
 
-- PATCH /student-grades/students/:studentId/account — Operator (academic.manage): tautkan akun siswa dan tetapkan role siswa
+- PATCH /student-grades/students/:studentId/account — Operator (academic.manage): tautkan akun siswa yang sudah ada dan tetapkan role siswa.
+
+Provisioning massal akun siswa hanya memproses siswa aktif berstatus akademik `ACTIVE` dengan NIS valid; akun tertaut, NIS kosong/tidak valid/duplikat, serta username yang sudah digunakan dilewati. Tidak ada akun yang dibuat hanya dengan membuka halaman pratinjau.
 
 ## Rekomendasi Kenaikan Kelas
 - GET /academic/promotion/recommendations?schoolYearId={id} — wali kelas melihat siswa dari kelas binaannya; Opsek/kepala sekolah dapat melihat daftar tahun ajaran.

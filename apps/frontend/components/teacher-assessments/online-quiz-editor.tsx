@@ -10,6 +10,16 @@ import { Card } from '../ui/card';
 import { fieldClass, FormField } from '../ui/form';
 import { useToast } from '../ui/toast';
 
+const formatDateTimeLocal = (value?: string | Date | null) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (part: number) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+type StudentOverrideDraft = { attemptsAllowed: number; opensAt: string; closesAt: string; reason: string };
+
 const emptyQuestion = (): QuizQuestionDraft => ({
   type: 'SINGLE_CHOICE',
   prompt: '',
@@ -34,7 +44,7 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
     shuffleOptions: false,
     questions: [emptyQuestion()],
   });
-  const [overrideAttempts, setOverrideAttempts] = useState<Record<string, number>>({});
+  const [studentOverrides, setStudentOverrides] = useState<Record<string, StudentOverrideDraft>>({});
 
   useEffect(() => {
     let active = true;
@@ -47,8 +57,8 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
         setForm({
           instructions: quiz.instructions ?? '',
           durationMinutes: quiz.durationMinutes ?? null,
-          opensAt: quiz.opensAt ? new Date(quiz.opensAt).toISOString().slice(0, 16) : null,
-          closesAt: quiz.closesAt ? new Date(quiz.closesAt).toISOString().slice(0, 16) : null,
+          opensAt: formatDateTimeLocal(quiz.opensAt) || null,
+          closesAt: formatDateTimeLocal(quiz.closesAt) || null,
           defaultAttempts: quiz.defaultAttempts,
           gradingPolicy: quiz.gradingPolicy,
           shuffleQuestions: quiz.shuffleQuestions,
@@ -61,9 +71,14 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
             options: (q.options ?? []).map((o: any) => ({ label: o.label, isCorrect: o.isCorrect })),
           })),
         });
-        const next: Record<string, number> = {};
-        for (const item of quiz.studentOverrides ?? []) next[item.studentId] = item.attemptsAllowed;
-        setOverrideAttempts(next);
+        const next: Record<string, StudentOverrideDraft> = {};
+        for (const item of quiz.studentOverrides ?? []) next[item.studentId] = {
+          attemptsAllowed: item.attemptsAllowed,
+          opensAt: formatDateTimeLocal(item.opensAt),
+          closesAt: formatDateTimeLocal(item.closesAt),
+          reason: item.reason ?? '',
+        };
+        setStudentOverrides(next);
       }
     }).catch((error) => {
       toast.error(error instanceof Error ? error.message : 'Pengaturan kuis gagal dimuat.');
@@ -129,8 +144,20 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
   }
 
   async function saveOverrides() {
-    const overrides = (assessment.scores ?? []).filter((score) => overrideAttempts[score.studentId] && overrideAttempts[score.studentId] !== form.defaultAttempts)
-      .map((score) => ({ studentId: score.studentId, attemptsAllowed: overrideAttempts[score.studentId], reason: 'Pengecualian guru' }));
+    const overrides = (assessment.scores ?? []).flatMap((score) => {
+      const item = studentOverrides[score.studentId];
+      if (!item) return [];
+      const attemptsAllowed = item.attemptsAllowed || form.defaultAttempts;
+      const hasOverride = attemptsAllowed !== form.defaultAttempts || Boolean(item.opensAt || item.closesAt);
+      if (!hasOverride) return [];
+      return [{
+        studentId: score.studentId,
+        attemptsAllowed,
+        opensAt: item.opensAt ? new Date(item.opensAt).toISOString() : null,
+        closesAt: item.closesAt ? new Date(item.closesAt).toISOString() : null,
+        reason: item.reason.trim() || 'Pengecualian guru',
+      }];
+    });
     try {
       await api.saveQuizOverrides(assessment.id, overrides);
       toast.success('Pengaturan kesempatan khusus siswa disimpan.');
@@ -204,17 +231,25 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
         </div>
       ) : null}
 
-      {quizId && !published ? (
+      {quizId ? (
         <div className="mt-4 border-t border-dashed border-slate-300 pt-3 dark:border-slate-700">
           <h5 className="text-xs font-black">Pengecualian Kesempatan per Siswa</h5>
-          <p className="mt-1 text-xs text-muted">Atur jumlah percobaan khusus. Kosongkan atau samakan dengan default untuk mengikuti aturan umum.</p>
+          <p className="mt-1 text-xs text-muted">Atur kesempatan dan rentang waktu khusus bagi siswa yang izin atau memiliki kondisi tertentu. Pengaturan ini tetap dapat diubah setelah kuis dipublikasikan. Waktu kosong mengikuti jadwal kuis umum.</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {(assessment.scores ?? []).map((score) => (
-              <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900" key={score.studentId}>
-                <span className="min-w-0 truncate font-semibold">{score.student.name}</span>
-                <input className={fieldClass + ' !w-20 !py-1.5'} type="number" min={1} max={20} value={overrideAttempts[score.studentId] ?? form.defaultAttempts} onChange={(e) => setOverrideAttempts((s) => ({ ...s, [score.studentId]: Number(e.target.value) }))} />
-              </label>
-            ))}
+            {(assessment.scores ?? []).map((score) => {
+              const item = studentOverrides[score.studentId] ?? { attemptsAllowed: form.defaultAttempts, opensAt: '', closesAt: '', reason: '' };
+              return (
+                <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900" key={score.studentId}>
+                  <p className="mb-2 font-bold">{score.student.name}</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <FormField label="Kesempatan"><input className={fieldClass} type="number" min={1} max={20} value={item.attemptsAllowed} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, attemptsAllowed: Math.max(1, Math.min(20, Number(e.target.value) || 1)) } }))} /></FormField>
+                    <FormField label="Mulai khusus"><input className={fieldClass} type="datetime-local" value={item.opensAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, opensAt: e.target.value } }))} /></FormField>
+                    <FormField label="Batas akhir khusus"><input className={fieldClass} type="datetime-local" value={item.closesAt} onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, closesAt: e.target.value } }))} /></FormField>
+                  </div>
+                  <FormField label="Alasan (opsional)"><input className={fieldClass} maxLength={500} value={item.reason} placeholder="Contoh: izin sakit / susulan" onChange={(e) => setStudentOverrides((current) => ({ ...current, [score.studentId]: { ...item, reason: e.target.value } }))} /></FormField>
+                </div>
+              );
+            })}
           </div>
           <div className="mt-3 flex justify-end"><Button onClick={() => void saveOverrides()} size="sm" variant="outline">Simpan Pengecualian</Button></div>
         </div>

@@ -9,6 +9,12 @@ import { getCurrentSessionUser } from '../../lib/session';
 
 const operatorMenus = [
   {
+    href: '/opsek/akun-siswa',
+    title: 'Akun Login Siswa',
+    description: 'Siapkan username dari NIS untuk akses Kuis Saya, dengan pratinjau dan laporan konflik.',
+    icon: 'S',
+  },
+  {
     href: '/opsek/akademik',
     title: 'Kelas & Mata Pelajaran',
     description: 'Tambah/hapus rombel dan mapel secara fleksibel.',
@@ -69,7 +75,7 @@ export default function AdminPage() {
     <main>
       <Container>
         <PageHeader
-          description="Pilih master data akademik, jadwal, import, dan audit dari area Operator Sekolah."
+          description="Pilih master data akademik, pengaturan akun siswa, jadwal, import, dan audit dari area Operator Sekolah."
           eyebrow="Admin Data"
           title="Master Administrasi"
         />

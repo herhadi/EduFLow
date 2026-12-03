@@ -1,3 +1,17 @@
+## 2026-12-03 — Penyempurnaan pengecualian kuis per siswa
+
+- Tampilan guru kini mendukung pengaturan jumlah percobaan, waktu mulai, waktu akhir, dan alasan pengecualian untuk setiap siswa.
+- Pengecualian tetap dapat diperbarui setelah kuis dipublikasikan, sehingga guru dapat mengatur kuis susulan tanpa mengubah jadwal siswa lain.
+- Input tanggal/waktu menggunakan waktu lokal perangkat dan dikirim sebagai timestamp yang konsisten.
+- Daftar kuis siswa menampilkan jadwal efektif yang berlaku untuk siswa tersebut.
+
+## 2026-12-03 — Provisioning akun login siswa untuk Kuis Online
+
+- Menambahkan pratinjau dan aksi eksplisit di Master Administrasi → Akun Login Siswa untuk menyiapkan akun bagi siswa aktif berstatus akademik ACTIVE dengan NIS valid.
+- Username menggunakan NIS, role hanya `siswa`, password awal mengikuti `DEFAULT_USER_PASSWORD`, dan relasi akun ke data siswa dibuat dalam satu transaksi.
+- Akun tertaut, NIS kosong/tidak valid/duplikat, serta konflik username dilewati dan dilaporkan; akun yang sudah ada tidak ditimpa.
+- Menambahkan audit log per akun baru serta dokumentasi endpoint, aturan provisioning, dan alur portal siswa.
+
 ## 2026-12-02 — Fondasi data Kuis Online
 
 - Menetapkan mode penilaian `MANUAL` dan `ONLINE` pada komponen `Assessment`; mode manual tetap menjadi default agar alur lama tidak berubah.

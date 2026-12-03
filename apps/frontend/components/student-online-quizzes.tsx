@@ -16,6 +16,8 @@ type QuizCard = {
 };
 type Attempt = any;
 
+const formatQuizDate = (value?: string | null) => value ? new Date(value).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+
 export function StudentOnlineQuizzes() {
   const toast = useToast();
   const [quizzes, setQuizzes] = useState<QuizCard[]>([]);
@@ -132,7 +134,7 @@ export function StudentOnlineQuizzes() {
             <div className="min-w-0"><p className="text-xs font-bold text-brand-700 dark:text-blue-300">{quiz.assessment.class.name} · {quiz.assessment.subject.name}</p><h2 className="mt-1 text-lg font-black">{quiz.title}</h2><p className="mt-1 text-xs text-muted">Guru: {quiz.assessment.teacher.name} · {quiz.questionCount} soal · {quiz.durationMinutes ? quiz.durationMinutes + ' menit' : 'Tanpa batas durasi'}</p>{quiz.instructions ? <p className="mt-2 text-sm text-muted">{quiz.instructions}</p> : null}</div>
             <Badge>{active ? 'Sedang dikerjakan' : latest?.status === 'SUBMITTED' ? 'Sudah dikerjakan' : 'Belum dikerjakan'}</Badge>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs font-semibold text-muted">Kesempatan: {latest?.attemptNo ?? 0} / {quiz.attemptsAllowed}{latest?.score !== null && latest?.score !== undefined ? ' · Skor: ' + latest.score : ''}</p><Button disabled={!active && (!quiz.available || remaining <= 0)} onClick={() => void startQuiz(quiz.id)}>{active ? 'Lanjutkan' : 'Mulai Kuis'}</Button></div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800"><div className="text-xs font-semibold text-muted"><p>Kesempatan: {latest?.attemptNo ?? 0} / {quiz.attemptsAllowed}{latest?.score !== null && latest?.score !== undefined ? ' · Skor: ' + latest.score : ''}</p>{quiz.opensAt || quiz.closesAt ? <p className="mt-1 font-normal">Jadwal: {formatQuizDate(quiz.opensAt) ?? 'Sesuai pengaturan guru'} – {formatQuizDate(quiz.closesAt) ?? 'Tidak dibatasi'}</p> : null}</div><Button disabled={!active && (!quiz.available || remaining <= 0)} onClick={() => void startQuiz(quiz.id)}>{active ? 'Lanjutkan' : 'Mulai Kuis'}</Button></div>
         </Card>;
       })}
       {!quizzes.length ? <Card><p className="py-6 text-center text-sm text-muted">Belum ada kuis online yang tersedia untuk kelas Anda.</p></Card> : null}
