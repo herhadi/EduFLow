@@ -609,3 +609,4 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Jawaban uraian yang dikosongkan siswa tetap dibuatkan rekam jawaban agar dapat diperiksa guru.
 - Koreksi manual harus mencakup semua soal uraian sebelum skor percobaan dihitung dan disinkronkan ke Penilaian Harian.
 - Tampilan hasil kuis meminta guru mengisi nilai seluruh uraian, dengan nilai 0 untuk jawaban yang tidak memperoleh nilai.
+- Panel hasil juga menampilkan placeholder untuk percobaan lama yang belum memiliki rekam jawaban uraian, sehingga data historis tetap dapat dikoreksi.

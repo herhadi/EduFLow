@@ -60,9 +60,29 @@ export class OnlineQuizService {
 
   async getTeacherResults(userId: string, assessmentId: string) {
     await this.getTeacherAssessment(userId, assessmentId);
-    const quiz = await this.prisma.onlineQuiz.findUnique({ where: { assessmentId }, include: { attempts: { include: { student: true, answers: { include: { question: true, option: true } } }, orderBy: [{ student: { name: 'asc' } }, { attemptNo: 'asc' }] } } });
+    const quiz = await this.prisma.onlineQuiz.findUnique({ where: { assessmentId }, include: {
+      questions: true,
+      attempts: { include: { student: true, answers: { include: { question: true, option: true } } }, orderBy: [{ student: { name: 'asc' } }, { attemptNo: 'asc' }] },
+    } });
     if (!quiz) throw new NotFoundException('Quiz not found.');
-    return { data: quiz.attempts };
+    const attempts = quiz.attempts.map(attempt => {
+      const answeredQuestionIds = new Set(attempt.answers.map(answer => answer.questionId));
+      const missingAnswers = quiz.questions
+        .filter(question => question.type === QuizQuestionType.SHORT_ANSWER && !answeredQuestionIds.has(question.id))
+        .map(question => ({
+          id: `missing:${attempt.id}:${question.id}`,
+          attemptId: attempt.id,
+          questionId: question.id,
+          optionId: null,
+          answerText: null,
+          isCorrect: null,
+          awarded: null,
+          question,
+          option: null,
+        }));
+      return { ...attempt, answers: [...attempt.answers, ...missingAnswers] };
+    });
+    return { data: attempts };
   }
 
 
