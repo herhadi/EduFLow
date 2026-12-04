@@ -13,12 +13,17 @@ export function QuizResultsPanel({ assessmentId }: { assessmentId: string }) {
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [grades, setGrades] = useState<Record<string, string>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  const visibleResults = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   async function load() {
     setLoading(true);
     try {
       const response = await api.getAssessmentQuizResults(assessmentId);
       setResults(response.data ?? []);
+      setCurrentPage(1);
       const next: Record<string, string> = {};
       for (const attempt of response.data ?? []) {
         for (const answer of attempt.answers ?? []) {
@@ -58,7 +63,7 @@ export function QuizResultsPanel({ assessmentId }: { assessmentId: string }) {
       {loading ? <p className="mt-2 text-xs text-muted">Memuat hasil kuis...</p> : null}
       {!loading && !results.length ? <p className="mt-2 text-xs text-muted">Belum ada percobaan siswa.</p> : null}
       <div className="mt-2 space-y-2">
-        {results.map((attempt) => {
+        {visibleResults.map((attempt) => {
           const shortAnswers = (attempt.answers ?? []).filter((answer: any) => answer.question.type === 'SHORT_ANSWER');
           return (
             <details className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900" key={attempt.id}>
@@ -83,6 +88,18 @@ export function QuizResultsPanel({ assessmentId }: { assessmentId: string }) {
           );
         })}
       </div>
+      {!loading && results.length > pageSize ? (
+        <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted">
+            Menampilkan {((currentPage - 1) * pageSize) + 1}–{Math.min(currentPage * pageSize, results.length)} dari {results.length} percobaan
+          </p>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}>Sebelumnya</Button>
+            <span className="min-w-16 text-center text-xs font-semibold text-muted">Halaman {currentPage} / {pageCount}</span>
+            <Button size="sm" variant="outline" disabled={currentPage >= pageCount} onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}>Berikutnya</Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

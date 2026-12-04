@@ -13,6 +13,7 @@ Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual
 5. Guru dapat memberi pengecualian per siswa: jumlah percobaan dan rentang waktu khusus, disertai alasan.
 6. Pengaturan pengecualian ditampilkan melalui satu dropdown pemilih siswa; detail hanya muncul untuk siswa yang dipilih agar daftar kelas tidak memenuhi halaman. Guru dapat berpindah siswa tanpa kehilangan perubahan lokal pada form sebelum disimpan.
 6. Guru memantau percobaan, jawaban, hasil, dan analisis. Jawaban uraian memerlukan pemeriksaan guru.
+6. Panel hasil penilaian kuis menampilkan riwayat percobaan 10 data per halaman dengan navigasi sebelumnya/berikutnya dan informasi rentang data.
 
 ## Alur siswa
 

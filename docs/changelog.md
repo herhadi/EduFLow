@@ -1,3 +1,8 @@
+## 2026-12-04 — Pagination hasil penilaian kuis
+
+- Daftar hasil dan riwayat percobaan siswa pada panel penilaian kuis dibatasi 10 percobaan per halaman.
+- Navigasi halaman menampilkan rentang data dan jumlah percobaan, sehingga guru lebih mudah menelusuri hasil tanpa daftar yang terlalu panjang.
+
 ## 2026-12-04 — Perbaikan lapisan notifikasi Toast
 
 - Menaikkan lapisan Toast global di atas top header sticky agar notifikasi tidak tertutup header pada halaman seperti Penilaian Guru.
