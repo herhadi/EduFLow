@@ -1,3 +1,7 @@
+## 2026-12-04 — Perbaikan lapisan notifikasi Toast
+
+- Menaikkan lapisan Toast global di atas top header sticky agar notifikasi tidak tertutup header pada halaman seperti Penilaian Guru.
+
 ## 2026-12-03 — Penyempurnaan pengecualian kuis per siswa
 
 - Tampilan guru kini mendukung pengaturan jumlah percobaan, waktu mulai, waktu akhir, dan alasan pengecualian untuk setiap siswa.
