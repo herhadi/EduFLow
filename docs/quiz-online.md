@@ -15,6 +15,8 @@ Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual
 6. Guru memantau percobaan, jawaban, hasil, dan analisis. Jawaban uraian memerlukan pemeriksaan guru.
 6. Panel hasil penilaian kuis menampilkan riwayat percobaan 10 data per halaman dengan navigasi sebelumnya/berikutnya dan informasi rentang data.
 
+- Daftar siswa pada bagian Input Penilaian ditampilkan maksimal 10 siswa per halaman. Perpindahan halaman tidak menghapus nilai atau catatan yang telah dimasukkan pada draft.
+
 ## Alur siswa
 
 1. Siswa masuk menggunakan akun yang ditautkan ke data siswa.

@@ -620,3 +620,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Koreksi manual harus mencakup semua soal uraian sebelum skor percobaan dihitung dan disinkronkan ke Penilaian Harian.
 - Tampilan hasil kuis meminta guru mengisi nilai seluruh uraian, dengan nilai 0 untuk jawaban yang tidak memperoleh nilai.
 - Panel hasil juga menampilkan placeholder untuk percobaan lama yang belum memiliki rekam jawaban uraian, sehingga data historis tetap dapat dikoreksi.
+
+
+## 2026-12-04 — Pagination Input Penilaian dan F4 Landscape global
+
+- Daftar siswa pada Input Penilaian guru dibatasi 10 siswa per halaman, dilengkapi navigasi dan informasi rentang data. Nilai serta catatan yang sudah diinput tetap tersimpan pada draft saat berpindah halaman.
+- Menyediakan opsi F4 (Folio) Landscape pada komponen Print Preview bersama sehingga tersedia konsisten di seluruh fitur yang menggunakan preview/cetak terpusat. Ukuran cetak ditetapkan 330 × 215 mm.
