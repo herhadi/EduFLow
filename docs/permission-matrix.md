@@ -27,7 +27,7 @@ EduFlow memakai permission-based RBAC. Role hanya kumpulan permission, bukan log
 
 - Endpoint daftar akun aktif (`GET /auth/active-accounts`) hanya dapat diakses role `super admin` dan `operator_sekolah`; data yang ditampilkan mengecualikan akun yang sudah dinonaktifkan (`deletedAt` terisi). Endpoint ini bersifat baca-saja.
 
-Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.manage`, `notification.read`, `notification.manage`, `reporting.read`, `reporting.manage`, `audit.read`, `user.manage`, dan `system.recovery.manage`. Role ini tidak menerima permission KBM seperti `schedule.manage`, `agenda.generate`, `attendance.manage`, atau permission nilai/perangkat ajar. Role `root` memperoleh seluruh permission yang terdaftar untuk kebutuhan owner/developer. Pada deployment EduFlow satu sekolah, cakupan admin dibatasi pada instalasi/database sekolah tersebut; database saat ini belum menerapkan multi-tenant lintas sekolah.
+Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.manage`, `notification.read`, `notification.manage`, `reporting.read`, `reporting.manage`, `audit.read`, `user.manage`, dan `system.recovery.manage`. Role ini tidak menerima permission KBM seperti `schedule.manage`, `agenda.generate`, `attendance.manage`, atau permission nilai/perangkat ajar. Role `root` merupakan role teknis sistem dan secara eksplisit tidak memperoleh permission Kalender Pendidikan. Pada deployment EduFlow satu sekolah, cakupan admin dibatasi pada instalasi/database sekolah tersebut; database saat ini belum menerapkan multi-tenant lintas sekolah.
 
 ## Permission Awal
 
@@ -64,13 +64,13 @@ Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.man
 
 ## Matrix Role Ke Permission
 
-| Permission | root | super admin | operator_sekolah | guru | wali_kelas | kepala_sekolah | tu | bk | orang_tua |
+| Permission | root | super admin | operator_sekolah | guru | wali_kelas | kepala_sekolah | tu | bk | orang_tua | siswa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth.session.manage` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `academic.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `academic.manage` | ✓ |  | ✓ |  |  |  | ✓ |  |  |
-| `academic-calendar.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
-| `academic-calendar.manage` | ✓ |  | ✓ |  |  |  |  |  |  |
+| `academic-calendar.read` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `academic-calendar.manage` |  |  | ✓ |  |  |  |  |  |  |  |
 | `schedule.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  |  |
 | `schedule.manage` | ✓ |  | ✓ |  |  |  |  |  |  |
 | `teaching-plan.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  |  |
@@ -101,10 +101,13 @@ Permission menentukan capability. Scope data tetap harus dibatasi:
 - Guru hanya mengelola perangkat ajar dan nilai untuk kelas/mapel yang diampu.
 - Guru mapel belum tentu wali kelas; wali kelas pasti guru mapel dan merupakan penugasan tambahan pada kelas.
 - Akun wali kelas tetap memiliki role `guru`, sehingga pekerjaan harian seperti jadwal dan presensi memakai permission guru. Scope wali kelas hanya menambah akses baca kelas binaan.
-- Operator sekolah mengelola kalender pendidikan, jam pelajaran, jadwal sekolah, dan agenda KBM.
+- Hanya Operator Sekolah yang memiliki `academic-calendar.manage` untuk input, ubah, dan hapus Kaldik.
+- Seluruh role selain Root memperoleh `academic-calendar.read` dan melihat Kaldik melalui halaman baca `/kalender-pendidikan`; halaman tersebut tidak menampilkan kontrol pengelolaan.
+- Root tidak memperoleh akses Kaldik, termasuk bila permission dari role lain pernah tertaut; backend menolak akses kalender bagi akun yang memegang role Root.
+- Operator sekolah mengelola jam pelajaran, jadwal sekolah, dan agenda KBM.
 - TU mengelola administrasi master data sekolah dan import data guru/siswa, tanpa kewenangan mengubah kalender, jam pelajaran, jadwal, atau agenda KBM.
 - Super Administrator hanya mengelola dukungan teknis EduFlow di tingkat sekolah; namespace `/admin/*` terpisah dari namespace Root `/system/*` dan `/operations`.
-- Root adalah akses teknis semua fitur, bukan role pekerjaan harian sekolah.
+- Root adalah role teknis sistem, bukan role pekerjaan harian sekolah; akses Kaldik dikecualikan secara eksplisit.
 - Wali kelas hanya melihat kelas binaannya.
 - Orang tua hanya melihat data anaknya.
 - Kepala sekolah dapat melihat laporan seluruh sekolah.

@@ -1,3 +1,10 @@
+## 2026-12-07 — Pembatasan hak akses Kalender Pendidikan (Kaldik)
+
+- Pengelolaan input, perubahan, dan penghapusan kegiatan Kaldik dibatasi khusus Operator Sekolah.
+- Kalender Pendidikan tersedia dalam mode baca untuk role sekolah non-Root melalui menu Kalender Pendidikan.
+- Root dikecualikan dari akses Kaldik; pembatasan diterapkan pada permission backend dan role permission seed/migrasi.
+- Halaman baca tidak menampilkan kontrol tambah, ubah, hapus, maupun pengaturan apel pagi.
+
 ## 2026-12-04 — Pagination hasil penilaian kuis
 
 - Daftar hasil dan riwayat percobaan siswa pada panel penilaian kuis dibatasi 10 percobaan per halaman.

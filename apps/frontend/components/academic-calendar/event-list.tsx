@@ -5,6 +5,7 @@ import { eventTypes, formatDate } from './shared';
 
 type Props = {
   events: AcademicCalendarEvent[];
+  readOnly?: boolean;
   schoolYearName?: string;
   onEdit: (event: AcademicCalendarEvent) => void;
   onDelete: (event: AcademicCalendarEvent) => void;
@@ -12,6 +13,7 @@ type Props = {
 
 export function AcademicCalendarEventList({
   events,
+  readOnly = false,
   schoolYearName,
   onEdit,
   onDelete,
@@ -44,7 +46,7 @@ export function AcademicCalendarEventList({
               <span className={'h-2 w-2 shrink-0 rounded-full ' + type.dot} />
               <button
                 className="min-w-0 flex-1 text-left"
-                onClick={() => onEdit(item)}
+                onClick={() => !readOnly && onEdit(item)}
                 type="button"
               >
                 <span className="block break-words text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -60,14 +62,14 @@ export function AcademicCalendarEventList({
                   {type.label}
                 </span>
               </button>
-              <button
+              {!readOnly && <button
                 aria-label={'Hapus kegiatan ' + item.title}
                 className="rounded-md border border-red-700 bg-red-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-red-700 dark:border-red-500 dark:bg-red-600 dark:text-white dark:hover:bg-red-500"
                 onClick={() => onDelete(item)}
                 type="button"
               >
                 Hapus
-              </button>
+              </button>}
             </article>
           );
         })}

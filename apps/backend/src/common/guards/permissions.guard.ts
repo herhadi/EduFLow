@@ -26,6 +26,11 @@ export class PermissionsGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
     const grantedPermissions = new Set(request.user?.permissions ?? []);
 
+    // Root is a system-only role and must never enter the school calendar domain.
+    if (requiredPermissions.includes('academic-calendar.read') && (request.user?.roles ?? []).includes('root')) {
+      throw new ForbiddenException('Root tidak memiliki akses Kalender Pendidikan.');
+    }
+
     if (
       requiredPermissions.every((permission) =>
         grantedPermissions.has(permission),

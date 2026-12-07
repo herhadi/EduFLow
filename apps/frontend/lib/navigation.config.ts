@@ -369,7 +369,7 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
   if (assignedRoles.some((role) => role !== 'root')) {
-    groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] });
+    groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] });
   }
   return groups;
 }
@@ -390,7 +390,7 @@ export function getPrimaryNavigation(roles: string[] = []) {
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const schoolProfileItem: NavigationItem[] = canViewSchoolProfile ? [{
     href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
-  }] : [];
+  }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] : [];
   // Keep the main navigation at four destinations plus one Lainnya menu.
   // The school organization chart is the final item in the Lainnya list.
   const combinedItems = [...baseNavigation, ...additionalItems];

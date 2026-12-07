@@ -3,13 +3,13 @@ export const roleCards = [
     role: 'kepala_sekolah',
     label: 'Kepala Sekolah',
     description: 'Monitoring sekolah, review perangkat ajar, approval nilai semester, dan audit terbatas.',
-    permissions: ['teaching-plan.review', 'student-grade.approve', 'reporting.read', 'audit.read'],
+    permissions: ['academic-calendar.read', 'teaching-plan.review', 'student-grade.approve', 'reporting.read', 'audit.read'],
   },
   {
     role: 'super_admin',
     label: 'Super Administrator',
     description: 'Admin teknis tingkat sekolah untuk akun, monitoring sistem, helpdesk, audit, dan tindak lanjut operasional. Tidak memiliki kewenangan KBM.',
-    permissions: ['user.manage', 'notification.manage', 'reporting.manage', 'audit.read', 'system.recovery.manage', 'correspondence.config.manage', 'correspondence.letterhead.manage'],
+    permissions: ['academic-calendar.read', 'user.manage', 'notification.manage', 'reporting.manage', 'audit.read', 'system.recovery.manage', 'correspondence.config.manage', 'correspondence.letterhead.manage'],
   },
   {
     role: 'operator_sekolah',
@@ -27,19 +27,19 @@ export const roleCards = [
     role: 'guru',
     label: 'Guru',
     description: 'Mengajar, submit presensi, upload perangkat ajar, dan input nilai siswa sesuai mapel/kelas.',
-    permissions: ['attendance.manage', 'teaching-plan.manage', 'student-grade.manage'],
+    permissions: ['academic-calendar.read', 'attendance.manage', 'teaching-plan.manage', 'student-grade.manage'],
   },
   {
     role: 'bk',
     label: 'Guru BK',
     description: 'Monitoring kehadiran, kedisiplinan, dan tindak lanjut siswa.',
-    permissions: ['attendance.read', 'student-grade.read', 'class-status.read'],
+    permissions: ['academic-calendar.read', 'attendance.read', 'student-grade.read', 'class-status.read'],
   },
   {
     role: 'wali_kelas',
     label: 'Wali Kelas',
     description: 'Memantau kelas binaan, presensi, ringkasan siswa, dan laporan kelas.',
-    permissions: ['attendance.read', 'student-grade.read', 'reporting.read'],
+    permissions: ['academic-calendar.read', 'attendance.read', 'student-grade.read', 'reporting.read'],
   },
   {
     role: 'root',

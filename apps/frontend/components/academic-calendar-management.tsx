@@ -27,7 +27,7 @@ import { AcademicCalendarAnnualOverview } from './academic-calendar/annual-overv
 import { AcademicCalendarEventList } from './academic-calendar/event-list';
 import { AcademicCalendarActivityDialog } from './academic-calendar/activity-dialog';
 
-export function AcademicCalendarManagement() {
+export function AcademicCalendarManagement({ readOnly = false }: { readOnly?: boolean }) {
   const toast = useToast();
   const [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]);
   const [events, setEvents] = useState<AcademicCalendarEvent[]>([]);
@@ -337,24 +337,25 @@ export function AcademicCalendarManagement() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-sky-200">
-                Master Kaldik
+                {readOnly ? 'Kalender Sekolah' : 'Master Kaldik'}
               </p>
               <h2 className="mt-2 text-2xl font-black sm:text-3xl">
                 Kalender Pendidikan
               </h2>
               <p className="mt-2 text-sm leading-6 text-blue-100">
-                Klik tanggal untuk menambah kegiatan. Rentang tanggal memudahkan
-                input libur beberapa hari.
+                {readOnly
+                  ? 'Lihat kalender pendidikan, hari efektif, libur, dan kegiatan sekolah.'
+                  : 'Klik tanggal untuk menambah kegiatan. Rentang tanggal memudahkan input libur beberapa hari.'}
               </p>
             </div>
-            <button
+            {!readOnly && <button
               className="rounded-xl !bg-white px-4 py-2.5 text-sm font-black !text-slate-950 shadow-sm transition hover:!bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-950 dark:!bg-white dark:!text-slate-950 dark:hover:!bg-sky-100"
               disabled={!selectedDate}
               onClick={() => openCreate(selectedDate)}
               type="button"
             >
               + Tambah Kegiatan
-            </button>
+            </button>}
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="grid max-w-sm gap-1 text-sm font-semibold text-blue-100">
@@ -488,7 +489,7 @@ export function AcademicCalendarManagement() {
                         : '')
                     }
                     key={date}
-                    onClick={() => openCreate(date)}
+                    onClick={() => (readOnly ? setSelectedDate(date) : openCreate(date))}
                     title={
                       matches.map((item) => item.title).join(' • ') ||
                       'Tambah kegiatan ' + formatDate(date)
@@ -558,7 +559,7 @@ export function AcademicCalendarManagement() {
                         type.color
                       }
                       key={item.id}
-                      onClick={() => openEdit(item)}
+                      onClick={() => !readOnly && openEdit(item)}
                       type="button"
                     >
                       <span className="block break-words text-sm font-black">
@@ -573,9 +574,7 @@ export function AcademicCalendarManagement() {
                             item.endsAt.slice(0, 10)
                           : ''}
                       </span>
-                      <span className="mt-2 block text-[11px] font-bold underline">
-                        Klik untuk mengedit
-                      </span>
+                      {!readOnly && <span className="mt-2 block text-[11px] font-bold underline">Klik untuk mengedit</span>}
                     </button>
                   );
                 })}
@@ -583,20 +582,20 @@ export function AcademicCalendarManagement() {
                   <p className="rounded-xl border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400">
                     {selectedDate
                       ? 'Belum ada kegiatan pada tanggal ini.'
-                      : 'Pilih tanggal pada kalender untuk melihat atau menambahkan kegiatan.'}
+                      : readOnly ? 'Pilih tanggal pada kalender untuk melihat kegiatan.' : 'Pilih tanggal pada kalender untuk melihat atau menambahkan kegiatan.'}
                   </p>
                 )}
               </div>
-              <button
+              {!readOnly && <button
                 className="mt-3 w-full rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-black text-white hover:bg-brand-700"
                 disabled={!selectedDate}
                 onClick={() => openCreate(selectedDate)}
                 type="button"
               >
                 + Tambah di tanggal ini
-              </button>
+              </button>}
             </section>
-            <form
+            {!readOnly && <form
               className="grid gap-3 rounded-2xl border border-sky-100 bg-sky-50 p-4 dark:border-slate-700 dark:bg-slate-800"
               onSubmit={saveAssembly}
             >
@@ -663,7 +662,7 @@ export function AcademicCalendarManagement() {
               >
                 {savingAssembly ? 'Menyimpan...' : 'Simpan Pengaturan Apel'}
               </button>
-            </form>
+            </form>}
           </aside>
         </div>
       </section>
@@ -681,11 +680,12 @@ export function AcademicCalendarManagement() {
       <AcademicCalendarEventList
         events={events}
         schoolYearName={selectedSchoolYear?.name}
+        readOnly={readOnly}
         onEdit={openEdit}
         onDelete={(item) => void deleteActivity(item)}
       />
 
-      <AcademicCalendarActivityDialog
+      {!readOnly && <AcademicCalendarActivityDialog
         dialogOpen={dialogOpen}
         setDialogOpen={setDialogOpen}
         schoolYearName={selectedSchoolYear?.name}
@@ -700,7 +700,7 @@ export function AcademicCalendarManagement() {
         saving={saving}
         submitActivity={submitActivity}
         deleteActivity={deleteActivity}
-      />
+      />}
     </div>
   );
 }

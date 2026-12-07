@@ -130,8 +130,9 @@ async function main() {
       'notification.read',
       'reporting.read',
     ],
-    siswa: [],
+    siswa: ['academic-calendar.read'],
     orang_tua: [
+      'academic-calendar.read',
       'auth.session.manage',
       'student-grade.read',
       'attendance.read',
@@ -140,13 +141,13 @@ async function main() {
     ],
   };
 
-  // Root adalah role teknis dengan akses penuh. Super Administrator tetap dibatasi
-  // pada capability operasional teknis sekolah yang ditetapkan manual role.
+  // Root adalah role teknis sistem. Akses Kaldik sengaja dikecualikan;
+  // pengelolaan Kaldik hanya untuk Operator Sekolah.
   rolePermissions.root = [...new Set(
     Object.entries(rolePermissions)
       .filter(([roleName]) => roleName !== 'root')
       .flatMap(([, permissionKeys]) => permissionKeys),
-  )];
+  )].filter((key) => key !== 'academic-calendar.read' && key !== 'academic-calendar.manage');
 
   const permissions = await Promise.all(
     [...new Set(Object.values(rolePermissions).flat())].map((key) =>
