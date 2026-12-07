@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { getScheduleSnapshotAtDate } from '../schedules/schedule-utils';
+import { getDayOfWeek, getScheduleSnapshotAtDate } from '../schedules/schedule-utils';
 
 @Injectable()
 export class TeacherPortalService {
@@ -193,36 +193,66 @@ export class TeacherPortalService {
     const dateRange = !date && (from || to)
       ? { ...(from ? { gte: this.toDateOnly(from) } : {}), ...(to ? { lte: this.toDateOnly(to) } : {}) }
       : undefined;
-
     const agendas = await this.prisma.dailyAgenda.findMany({
-      where: {
-        date: agendaDate ?? dateRange,
-        OR: [
-          { teacherId: teacher.id },
-          { substituteTeacherId: teacher.id },
-        ],
-      },
-      include: {
-        class: true,
-        subject: true,
-        teacher: true,
-        substituteTeacher: true,
-        schedule: true,
-        attendance: {
-          include: { items: true },
-        },
-      },
+      where: { date: agendaDate ?? dateRange, OR: [{ teacherId: teacher.id }, { substituteTeacherId: teacher.id }] },
+      include: { class: true, subject: true, teacher: true, substituteTeacher: true, schedule: true,
+        attendance: { include: { items: true } } },
       orderBy: [{ date: 'asc' }, { schedule: { startsAt: 'asc' } }],
     });
-
-    return {
-      data: agendas.map((agenda) => ({
-        ...agenda,
-        canManageAttendance: agenda.substituteTeacherId
-          ? agenda.substituteTeacherId === teacher.id
-          : agenda.teacherId === teacher.id,
-      })),
-    };
+    // Include recurring schedule rows in monthly review even before DailyAgenda generation.
+    // Planned rows are read-only and cannot be used to open attendance.
+    if (!date && dateRange?.gte && dateRange?.lte) {
+      const startsAt = dateRange.gte;
+      const endsAt = dateRange.lte;
+      const [semesters, schedules, calendarEvents] = await Promise.all([
+        this.prisma.semester.findMany({
+          where: { startsAt: { lte: endsAt }, endsAt: { gte: startsAt }, deletedAt: null, schoolYear: { deletedAt: null } },
+          include: { schoolYear: true }, orderBy: { startsAt: 'asc' },
+        }),
+        this.prisma.schedule.findMany({
+          where: { deletedAt: null, isActive: true, schoolYear: { deletedAt: null, startsAt: { lte: endsAt }, endsAt: { gte: startsAt } } },
+          include: { class: true, subject: true, teacher: true, timeSlot: true,
+            revisions: { include: { class: true, subject: true, teacher: true, timeSlot: true }, orderBy: { effectiveFrom: 'asc' } } },
+        }),
+        this.prisma.academicCalendarEvent.findMany({
+          where: { deletedAt: null, blocksAgenda: true, startsAt: { lte: endsAt }, endsAt: { gte: startsAt } },
+          select: { schoolYearId: true, startsAt: true, endsAt: true },
+        }),
+      ]);
+      const existingKeys = new Set(agendas.map((agenda) => `${agenda.scheduleId ?? ''}:${agenda.date.toISOString().slice(0, 10)}`));
+      const planned: any[] = [];
+      for (let current = new Date(startsAt); current <= endsAt; current.setUTCDate(current.getUTCDate() + 1)) {
+        const day = new Date(current);
+        const semester = semesters.find((item) => item.startsAt <= day && item.endsAt >= day);
+        if (!semester) continue;
+        const blocked = calendarEvents.some((event) => event.schoolYearId === semester.schoolYearId && event.startsAt <= day && event.endsAt >= day);
+        if (blocked) continue;
+        for (const rawSchedule of schedules) {
+          if (rawSchedule.schoolYearId !== semester.schoolYearId) continue;
+          const schedule = getScheduleSnapshotAtDate(rawSchedule, day);
+          if (schedule.semesterId !== semester.id || schedule.dayOfWeek !== getDayOfWeek(day) || schedule.teacherId !== teacher.id) continue;
+          const key = `${schedule.id}:${day.toISOString().slice(0, 10)}`;
+          if (existingKeys.has(key)) continue;
+          planned.push({
+            id: `planned-${schedule.id}-${day.toISOString().slice(0, 10)}`, scheduleId: schedule.id,
+            schoolYearId: schedule.schoolYearId, semesterId: schedule.semesterId, classId: schedule.classId,
+            subjectId: schedule.subjectId, teacherId: schedule.teacherId, substituteTeacherId: null,
+            date: day, effectivePeriodNumber: schedule.timeSlot?.periodNumber ?? null,
+            effectiveStartsAt: schedule.startsAt, effectiveEndsAt: schedule.endsAt, status: 'SCHEDULED',
+            class: schedule.class, subject: schedule.subject, teacher: schedule.teacher,
+            substituteTeacher: null, schedule, attendance: null, canManageAttendance: false, isPlannedOnly: true,
+          });
+        }
+      }
+      agendas.push(...planned);
+      agendas.sort((first, second) => first.date.getTime() - second.date.getTime() ||
+        (first.effectiveStartsAt ?? first.schedule?.startsAt ?? '').localeCompare(second.effectiveStartsAt ?? second.schedule?.startsAt ?? ''));
+    }
+    return { data: agendas.map((agenda) => ({
+      ...agenda,
+      canManageAttendance: agenda.isPlannedOnly ? false : agenda.substituteTeacherId
+        ? agenda.substituteTeacherId === teacher.id : agenda.teacherId === teacher.id,
+    })) };
   }
 
   async getMyDashboard(userId: string) {

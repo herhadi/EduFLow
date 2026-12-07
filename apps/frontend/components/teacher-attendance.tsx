@@ -387,8 +387,7 @@ export function TeacherAttendance() {
 
   const weeks = monthlyAgendas.reduce<Record<number, DailyAgenda[]>>((groups, agenda) => {
     const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
-    const firstDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)).getUTCDay();
-    const week = Math.ceil((date.getUTCDate() + firstDay) / 7);
+    const week = Math.ceil(date.getUTCDate() / 7);
     (groups[week] ??= []).push(agenda);
     return groups;
   }, {});
@@ -406,9 +405,9 @@ export function TeacherAttendance() {
       <SurfaceCard>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-bold">Bulan agenda<input className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" type="month" value={selectedMonth} onChange={(e) => { setSelectedMonth(e.target.value); setSelectedWeek('all'); setExpandedWeek(1); }} /></label>
-          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{[1,2,3,4,5,6].map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
+          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{[1,2,3,4,5].map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
         </div>
-        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan dihitung mulai Ahad.</p>
+        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan dihitung berdasarkan tanggal: 1–7, 8–14, 15–21, 22–28, dan 29–akhir bulan.</p>
       </SurfaceCard>
       {monthlyLoading ? <p className="p-3 text-sm text-muted">Memuat agenda bulanan...</p> : null}
       {!monthlyLoading && !monthlyAgendas.length ? <EmptyState title="Agenda bulanan belum tersedia." description="Belum ada agenda mengajar untuk bulan yang dipilih." /> : null}
@@ -423,8 +422,9 @@ export function TeacherAttendance() {
           return <article className="rounded-xl border p-3" key={agenda.id}>
             <p className="text-xs font-bold text-brand-700">{label} · {start}{end ? `–${end}` : ''}</p>
             <p className="mt-1 text-sm font-black">{agenda.subject.name} · {agenda.class.name}</p>
+            {(agenda as DailyAgenda & { isPlannedOnly?: boolean }).isPlannedOnly ? <p className="mt-1 text-xs font-semibold text-muted">Jadwal reguler · agenda belum digenerate operator</p> : null}
             {agenda.substituteTeacher ? <p className="text-xs text-muted">Guru pengganti: {agenda.substituteTeacher.name}</p> : null}
-            <p className={`mt-1 text-xs font-bold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>{done ? 'Presensi selesai' : 'Presensi belum selesai'}</p>
+            <p className={`mt-1 text-xs font-bold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>{(agenda as DailyAgenda & { isPlannedOnly?: boolean }).isPlannedOnly ? 'Agenda belum digenerate' : done ? 'Presensi selesai' : 'Presensi belum selesai'}</p>
           </article>;
         })}</div> : null}
       </SurfaceCard>)}
