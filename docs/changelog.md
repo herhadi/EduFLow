@@ -643,3 +643,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 
 - Indikator Revisi Ajar, Disetujui, Menunggu KS, dan Draft Nilai pada dashboard guru dapat dibuka sebagai tautan menuju daftar terkait.
 - Halaman Perangkat Ajar dan Penilaian mendukung filter status dari tautan dashboard, serta menyediakan aksi untuk kembali menampilkan seluruh data.
+
+## 2026-12-07 — Penyederhanaan Dashboard Guru
+
+- Menghapus tautan teks “Dashboard guru” di bagian bawah halaman Presensi Ekskul karena sudah tersedia tombol “Kembali ke dashboard” pada header. Menghilangkan tautan lama yang mengarah ke rute tidak valid; tautan tindakan cepat Dashboard Guru tetap dipertahankan.
