@@ -187,13 +187,16 @@ export class TeacherPortalService {
     };
   }
 
-  async getMyAgendas(userId: string, date?: string) {
+  async getMyAgendas(userId: string, date?: string, from?: string, to?: string) {
     const teacher = await this.getTeacherAccount(userId);
     const agendaDate = date ? this.toDateOnly(date) : undefined;
+    const dateRange = !date && (from || to)
+      ? { ...(from ? { gte: this.toDateOnly(from) } : {}), ...(to ? { lte: this.toDateOnly(to) } : {}) }
+      : undefined;
 
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: {
-        date: agendaDate,
+        date: agendaDate ?? dateRange,
         OR: [
           { teacherId: teacher.id },
           { substituteTeacherId: teacher.id },

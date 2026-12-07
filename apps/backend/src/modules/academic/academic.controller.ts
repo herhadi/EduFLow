@@ -332,8 +332,10 @@ export class AcademicController {
   getMyAgendas(
     @Req() request: RequestWithUser,
     @Query('date') date?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
   ) {
-    return this.academicService.getMyAgendas(request.user.id, date);
+    return this.academicService.getMyAgendas(request.user.id, date, from, to);
   }
 
   @Get('me/dashboard')

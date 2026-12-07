@@ -212,8 +212,8 @@ export class AcademicService {
     return this.teacherPortalService.getMySubjects(userId);
   }
 
-  async getMyAgendas(userId: string, date?: string) {
-    return this.teacherPortalService.getMyAgendas(userId, date);
+  async getMyAgendas(userId: string, date?: string, from?: string, to?: string) {
+    return this.teacherPortalService.getMyAgendas(userId, date, from, to);
   }
 
   async getMyDashboard(userId: string) {

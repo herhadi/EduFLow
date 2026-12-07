@@ -187,3 +187,8 @@ DailyAgenda SCHEDULED -> guru mulai KBM -> IN_PROGRESS
 ```
 
 Jurnal dan presensi memiliki status independen. Submit jurnal tidak menyetujui presensi; approval presensi tidak mengunci jurnal. Status agenda tidak disimpulkan hanya dari salah satu status tersebut. Jurnal Kelas adalah rekap agenda, status jurnal, ringkasan presensi sesuai akses, dan catatan wali kelas. Detail ada di `docs/journal-workflow.md`.
+
+
+## Agenda Bulanan Guru
+
+Menu Agenda menyediakan dua tampilan: Agenda Harian untuk membuka kelas dan menyelesaikan presensi seperti alur yang sudah ada, serta Agenda Bulanan untuk meninjau agenda mengajar per bulan. Agenda bulanan dapat difilter berdasarkan pekan (awal pekan Ahad) dan setiap pekan dapat diperluas atau diringkas. Data bulanan diambil sekaligus melalui rentang tanggal dan hanya mencakup agenda guru yang sedang login, termasuk penugasan sebagai guru pengganti.

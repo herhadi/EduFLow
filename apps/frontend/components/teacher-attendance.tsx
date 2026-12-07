@@ -29,6 +29,12 @@ export function TeacherAttendance() {
   const toast = useToast();
   const cameraRef = useRef<HTMLInputElement>(null);
   const [agendas, setAgendas] = useState<DailyAgenda[]>([]);
+  const [view, setView] = useState<'daily' | 'monthly'>('daily');
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [selectedWeek, setSelectedWeek] = useState('all');
+  const [expandedWeek, setExpandedWeek] = useState(1);
+  const [monthlyLoading, setMonthlyLoading] = useState(false);
+  const [monthlyAgendas, setMonthlyAgendas] = useState<DailyAgenda[]>([]);
   const [attendance, setAttendance] = useState<Attendance | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoInfo, setPhotoInfo] = useState('');
@@ -59,6 +65,21 @@ export function TeacherAttendance() {
   useEffect(() => {
     void load();
   }, []);
+
+  async function loadMonthly() {
+    const [year, month] = selectedMonth.split('-').map(Number);
+    if (!year || !month) return;
+    const from = `${selectedMonth}-01`;
+    const to = `${selectedMonth}-${String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, '0')}`;
+    setMonthlyLoading(true);
+    try {
+      setMonthlyAgendas((await api.getMyAgendas(undefined, { from, to })).data);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Agenda bulanan gagal dimuat.');
+    } finally { setMonthlyLoading(false); }
+  }
+
+  useEffect(() => { if (view === 'monthly') void loadMonthly(); }, [view, selectedMonth]);
 
   async function open(agenda: DailyAgenda) {
     try {
@@ -364,17 +385,50 @@ export function TeacherAttendance() {
     );
   }
 
-  return (
-    <section className="mt-4 grid gap-2">
-      {groupConsecutiveClassAgendas(agendas).map((group) => (
-        <AgendaCard agendas={group} key={group[0].id} onOpen={open} />
-      ))}
-      {!agendas.length ? (
-        <EmptyState
-          description="Jika seharusnya ada jadwal, minta operator mengecek generate agenda untuk hari ini."
-          title="Tidak ada agenda mengajar hari ini."
-        />
-      ) : null}
-    </section>
-  );
+  const weeks = monthlyAgendas.reduce<Record<number, DailyAgenda[]>>((groups, agenda) => {
+    const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
+    const firstDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)).getUTCDay();
+    const week = Math.ceil((date.getUTCDate() + firstDay) / 7);
+    (groups[week] ??= []).push(agenda);
+    return groups;
+  }, {});
+  const weekNumbers = Object.keys(weeks).map(Number).sort((a, b) => a - b);
+  const visibleWeeks = selectedWeek === 'all' ? weekNumbers : weekNumbers.filter((week) => week === Number(selectedWeek));
+
+  return <section className="mt-4 space-y-3">
+    <div className="grid grid-cols-2 gap-2 rounded-2xl border p-1">
+      {(['daily', 'monthly'] as const).map((item) => <button className={`rounded-xl px-3 py-2 text-sm font-black ${view === item ? 'bg-brand-600 text-white' : 'text-muted'}`} key={item} onClick={() => setView(item)} type="button">{item === 'daily' ? 'Agenda Harian' : 'Agenda Bulanan'}</button>)}
+    </div>
+    {view === 'daily' ? <div className="grid gap-2">
+      {groupConsecutiveClassAgendas(agendas).map((group) => <AgendaCard agendas={group} key={group[0].id} onOpen={open} />)}
+      {!agendas.length ? <EmptyState description="Jika seharusnya ada jadwal, minta operator mengecek generate agenda untuk hari ini." title="Tidak ada agenda mengajar hari ini." /> : null}
+    </div> : <>
+      <SurfaceCard>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm font-bold">Bulan agenda<input className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" type="month" value={selectedMonth} onChange={(e) => { setSelectedMonth(e.target.value); setSelectedWeek('all'); setExpandedWeek(1); }} /></label>
+          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{[1,2,3,4,5,6].map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
+        </div>
+        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan dihitung mulai Ahad.</p>
+      </SurfaceCard>
+      {monthlyLoading ? <p className="p-3 text-sm text-muted">Memuat agenda bulanan...</p> : null}
+      {!monthlyLoading && !monthlyAgendas.length ? <EmptyState title="Agenda bulanan belum tersedia." description="Belum ada agenda mengajar untuk bulan yang dipilih." /> : null}
+      {!monthlyLoading && visibleWeeks.map((week) => <SurfaceCard key={week}>
+        <button className="flex w-full items-center justify-between text-left font-black" onClick={() => setExpandedWeek(expandedWeek === week ? 0 : week)} type="button"><span>Pekan ke-{week} · {weeks[week].length} agenda</span><span>{expandedWeek === week ? 'Tutup −' : 'Lihat +'}</span></button>
+        {expandedWeek === week ? <div className="mt-3 space-y-2 border-t pt-3">{weeks[week].map((agenda) => {
+          const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
+          const label = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+          const start = agenda.effectiveStartsAt ?? agenda.schedule?.startsAt ?? 'Jam belum diatur';
+          const end = agenda.effectiveEndsAt ?? agenda.schedule?.endsAt;
+          const done = Boolean(agenda.attendance?.submittedAt) || ['COMPLETED','SUBMITTED','APPROVED','CORRECTED','LOCKED'].includes(agenda.status);
+          return <article className="rounded-xl border p-3" key={agenda.id}>
+            <p className="text-xs font-bold text-brand-700">{label} · {start}{end ? `–${end}` : ''}</p>
+            <p className="mt-1 text-sm font-black">{agenda.subject.name} · {agenda.class.name}</p>
+            {agenda.substituteTeacher ? <p className="text-xs text-muted">Guru pengganti: {agenda.substituteTeacher.name}</p> : null}
+            <p className={`mt-1 text-xs font-bold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>{done ? 'Presensi selesai' : 'Presensi belum selesai'}</p>
+          </article>;
+        })}</div> : null}
+      </SurfaceCard>)}
+      {!monthlyLoading && monthlyAgendas.length > 0 && !visibleWeeks.length ? <EmptyState title="Pekan ini kosong." description="Tidak ada agenda pada pekan yang dipilih." /> : null}
+    </>}
+  </section>;
 }

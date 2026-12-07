@@ -654,3 +654,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-07 — Penyederhanaan Dashboard Guru
 
 - Menghapus tautan teks “Dashboard guru” di bagian bawah halaman Presensi Ekskul karena sudah tersedia tombol “Kembali ke dashboard” pada header. Menghilangkan tautan lama yang mengarah ke rute tidak valid; tautan tindakan cepat Dashboard Guru tetap dipertahankan.
+
+
+## 2026-12-07 — Agenda Bulanan Guru
+
+- Menambahkan tampilan Agenda Bulanan pada menu Agenda guru tanpa mengubah alur Agenda Harian dan presensi.
+- Menyediakan pemilih bulan, filter Pekan ke-1 sampai 6, serta panel agenda mingguan yang dapat dibuka dan ditutup.
+- Pengelompokan pekan mengikuti kalender Ahad–Sabtu; daftar menampilkan tanggal, jam, mata pelajaran, kelas, guru pengganti, dan status presensi.
+- Menambahkan dukungan rentang tanggal pada endpoint agenda pribadi agar data satu bulan dimuat dalam satu permintaan dan tetap dibatasi pada guru yang login.
