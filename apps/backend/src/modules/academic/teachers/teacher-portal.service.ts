@@ -250,7 +250,7 @@ export class TeacherPortalService {
     }
     return { data: agendas.map((agenda) => ({
       ...agenda,
-      canManageAttendance: agenda.isPlannedOnly ? false : agenda.substituteTeacherId
+      canManageAttendance: (agenda as typeof agenda & { isPlannedOnly?: boolean }).isPlannedOnly ? false : agenda.substituteTeacherId
         ? agenda.substituteTeacherId === teacher.id : agenda.teacherId === teacher.id,
     })) };
   }
