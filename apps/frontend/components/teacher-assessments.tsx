@@ -33,6 +33,7 @@ export function TeacherAssessments() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [statusFilters, setStatusFilters] = useState<string[]>([]);
   const [agendas, setAgendas] = useState<DailyAgenda[]>([]);
   const [selectedAgendaId, setSelectedAgendaId] = useState<string | null>(null);
   const [selectedAssessment, setSelectedAssessment] = useState<Assessment | null>(null);
@@ -44,6 +45,16 @@ export function TeacherAssessments() {
   const [exportPreview, setExportPreview] = useState<AssessmentExcelPreview | null>(null);
   const [previewPayload, setPreviewPayload] = useState<ReturnType<typeof getExportPayload> | null>(null);
   const [form, setForm] = useState(getEmptyAssessmentForm);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const statuses = (params.get('status') ?? '').split(',').filter((status) => ['DRAFT', 'REVISION_REQUESTED', 'SUBMITTED', 'LOCKED'].includes(status));
+    setStatusFilters(statuses);
+  }, []);
+
+  const visibleAssessments = statusFilters.length
+    ? assessments.filter((assessment) => statusFilters.includes(assessment.status))
+    : assessments;
 
   const selectedSchoolYearClasses = useMemo(
     () => classes.filter((schoolClass) => schoolClass.schoolYearId === form.schoolYearId),
@@ -348,9 +359,15 @@ export function TeacherAssessments() {
         />
       ) : null}
 
+      {statusFilters.length ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm dark:border-amber-400/20 dark:bg-amber-400/10">
+          <span className="font-bold text-amber-900 dark:text-amber-100">Menampilkan penilaian: {statusFilters.map((status) => status === 'REVISION_REQUESTED' ? 'Perlu revisi' : status === 'DRAFT' ? 'Draft' : status).join(', ')}</span>
+          <a className="font-bold text-brand-700 underline dark:text-blue-200" href="/teacher/assessments">Tampilkan semua</a>
+        </div>
+      ) : null}
       <AssessmentListCard
-        agendas={agendas.filter((agenda) => agenda.class.id === form.classId && agenda.subject.id === form.subjectId && agenda.semesterId === form.semesterId)}
-        assessments={assessments.filter((assessment) => assessment.classId === form.classId && assessment.subjectId === form.subjectId && assessment.semesterId === form.semesterId)}
+        agendas={statusFilters.length ? agendas : agendas.filter((agenda) => agenda.class.id === form.classId && agenda.subject.id === form.subjectId && agenda.semesterId === form.semesterId)}
+        assessments={statusFilters.length ? visibleAssessments : visibleAssessments.filter((assessment) => assessment.classId === form.classId && assessment.subjectId === form.subjectId && assessment.semesterId === form.semesterId)}
         onUseAgenda={(agenda) => {
           setSelectedAgendaId(agenda.id);
           setForm((current) => ({ ...current, schoolYearId: agenda.class.schoolYearId, classId: agenda.class.id, subjectId: agenda.subject.id, assessmentDate: agenda.date.slice(0, 10) }));

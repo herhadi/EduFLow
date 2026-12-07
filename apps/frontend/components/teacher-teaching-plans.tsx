@@ -44,6 +44,7 @@ import { useToast } from './ui/toast';
 export function TeacherTeachingPlans() {
   const toast = useToast();
   const [plans, setPlans] = useState<TeachingPlan[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]);
   const [semesters, setSemesters] = useState<Semester[]>([]);
@@ -107,8 +108,15 @@ export function TeacherTeachingPlans() {
   }
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    setStatusFilter(status && ['DRAFT', 'SUBMITTED', 'REVISION_REQUESTED', 'APPROVED', 'ARCHIVED'].includes(status) ? status : null);
     void loadData();
   }, []);
+
+  const visiblePlans = statusFilter
+    ? plans.filter((plan) => plan.status === statusFilter)
+    : plans;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -403,6 +411,12 @@ export function TeacherTeachingPlans() {
       ) : null}
 
       <div className="space-y-6">
+        {statusFilter ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm dark:border-blue-400/20 dark:bg-blue-400/10">
+            <span className="font-bold text-blue-800 dark:text-blue-100">Filter: {statusFilter === 'REVISION_REQUESTED' ? 'Perlu revisi' : statusFilter === 'SUBMITTED' ? 'Menunggu Kepala Sekolah' : statusFilter === 'APPROVED' ? 'Disetujui' : statusFilter === 'DRAFT' ? 'Draft' : 'Arsip'}</span>
+            <a className="font-bold text-brand-700 underline dark:text-blue-200" href="/teacher/teaching-plans">Tampilkan semua</a>
+          </div>
+        ) : null}
         {loading ? <LoadingState label="Memuat perangkat ajar..." /> : null}
         {!loading ? (
           <>
@@ -416,7 +430,7 @@ export function TeacherTeachingPlans() {
                   kembali di sini.
                 </p>
               </div>
-              {plans
+              {visiblePlans
                 .filter((plan) => plan.status === 'APPROVED')
                 .map((plan) => (
                   <SurfaceCard className="rounded-[1.5rem]" key={plan.id}>
@@ -472,7 +486,7 @@ export function TeacherTeachingPlans() {
                     ) : null}
                   </SurfaceCard>
                 ))}
-              {!plans.some((plan) => plan.status === 'APPROVED') ? (
+              {!visiblePlans.some((plan) => plan.status === 'APPROVED') ? (
                 <EmptyState
                   className="py-4"
                   title="Belum ada perangkat ajar yang disetujui."
@@ -489,7 +503,7 @@ export function TeacherTeachingPlans() {
                   yang perlu diperbaiki.
                 </p>
               </div>
-              {plans
+              {visiblePlans
                 .filter((plan) => plan.status !== 'APPROVED')
                 .map((plan) => (
                   <SurfaceCard className="rounded-[1.75rem]" key={plan.id}>
@@ -636,7 +650,7 @@ export function TeacherTeachingPlans() {
                     </div>
                   </SurfaceCard>
                 ))}
-              {!plans.some((plan) => plan.status !== 'APPROVED') ? (
+              {!visiblePlans.some((plan) => plan.status !== 'APPROVED') ? (
                 <EmptyState
                   className="py-4"
                   title="Tidak ada riwayat pengajuan."

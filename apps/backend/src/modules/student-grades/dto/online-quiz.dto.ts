@@ -10,6 +10,7 @@ export class QuizQuestionInputDto {
   @IsString() @MaxLength(5000) prompt!: string;
   @Type(() => Number) @Min(0.01) @Max(1000) points!: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) position?: number;
+  @IsOptional() @IsBoolean() isShuffleable?: boolean;
   @IsOptional() @IsString() @MaxLength(2000) explanation?: string;
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => QuizOptionInputDto) options?: QuizOptionInputDto[];
 }

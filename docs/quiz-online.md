@@ -4,6 +4,12 @@
 
 Kuis online merupakan mode tambahan pada Penilaian Harian. Alur penilaian manual tetap menjadi perilaku bawaan (`Assessment.mode = MANUAL`) dan tidak berubah. Kuis online terhubung ke satu komponen `Assessment` (`mode = ONLINE`) sehingga hasil akhirnya dapat masuk ke rekap nilai yang sama.
 
+## Editor soal dan navigasi pengerjaan
+
+- Guru mengelola soal melalui modal editor satu soal per tampilan; daftar soal tidak lagi menumpuk sebagai formulir panjang pada halaman pengaturan.
+- Editor menyediakan panel daftar pertanyaan di sisi kiri, area kerja untuk satu soal, navigasi Sebelumnya/Berikutnya, serta aksi tambah, hapus, dan ubah urutan soal. Pengaturan tipe soal, bobot, opsi, dan kunci jawaban tetap tersedia. Draft setiap soal tetap berada pada state formulir sampai guru menyimpan konfigurasi kuis.
+- Siswa mengerjakan satu soal per tampilan dengan navigasi Sebelumnya/Berikutnya dan indikator progres. Jawaban setiap soal tetap tersimpan pada draft jawaban ketika siswa berpindah soal; tombol simpan jawaban dan kirim kuis tetap tersedia.
+
 ## Alur guru
 
 1. Guru memilih agenda mengajar dan membuat komponen penilaian seperti alur Penilaian Harian.
@@ -93,3 +99,17 @@ Identitas siswa diturunkan dari akun login; klien tidak mengirim studentId untuk
 - Guru harus mengisi nilai untuk seluruh soal uraian dalam satu proses koreksi sebelum skor percobaan difinalisasi dan disinkronkan ke Penilaian Harian.
 - Skor percobaan yang masih menunggu koreksi tidak diperlakukan sebagai skor final. Setelah seluruh uraian dikoreksi, kebijakan `HIGHEST`, `LATEST`, atau `FIRST` diterapkan pada percobaan yang telah memiliki skor.
 - Untuk percobaan lama yang belum memiliki rekam jawaban uraian kosong, panel hasil tetap menampilkan placeholder sehingga guru dapat mengoreksi dan menyelesaikannya tanpa mengulang kuis.
+
+
+## Pengacakan soal per siswa
+
+- Guru dapat memilih urutan **Normal** (urutan sama untuk semua siswa) atau **Acak per siswa**.
+- Pada mode acak, soal diacak di dalam kelompok jenis soal yang sama: pilihan tunggal, pilihan jamak, dan esai/isian singkat. Posisi kelompok jenis tetap mengikuti susunan yang dibuat guru.
+- Setiap soal memiliki opsi **Boleh diacak dalam kategori ini**. Nonaktifkan untuk soal yang harus tetap pada urutan tertentu atau bergantung pada soal sebelumnya. Soal tersebut menjadi penanda posisi tetap.
+- Urutan hasil pengacakan disimpan pada percobaan siswa, sehingga saat siswa melanjutkan atau membuka ulang percobaan, urutan soalnya tidak berubah.
+- Mode pengacakan tidak mengubah isi, bobot, kunci jawaban, maupun perhitungan nilai.
+
+
+## Navigasi Draft Nilai dari Dashboard Guru
+
+Indikator Draft Nilai pada ringkasan Tugas Akademik membuka halaman Penilaian dengan filter status Draft dan Perlu Revisi. Guru dapat menghapus filter untuk kembali melihat seluruh penilaian.

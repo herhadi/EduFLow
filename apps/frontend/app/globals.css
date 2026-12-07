@@ -1382,3 +1382,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  button, nav, aside, select, [data-sidebar], .print\:hidden { display: none !important; }
+  main { overflow: visible !important; }
+  article, section, [class*="rounded"] { break-inside: avoid; }
+  .mt-5 { margin-top: 0 !important; }
+  .shadow, [class*="shadow-"] { box-shadow: none !important; }
+  * { color: #111 !important; border-color: #bbb !important; }
+}

@@ -25,6 +25,7 @@ export function StudentOnlineQuizzes() {
   const [answers, setAnswers] = useState<Record<string, { optionIds: string[]; answerText: string }>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   async function loadQuizzes() {
     try { const response = await api.getMyOnlineQuizzes(); setQuizzes(response.data ?? []); }
@@ -37,6 +38,7 @@ export function StudentOnlineQuizzes() {
     try {
       const response = await api.getOnlineQuizAttempt(attemptId);
       setAttempt(response.data);
+      setCurrentQuestionIndex(0);
       const next: Record<string, { optionIds: string[]; answerText: string }> = {};
       for (const answer of response.data.answers ?? []) {
         const current = next[answer.questionId] ?? { optionIds: [], answerText: '' };
@@ -78,6 +80,7 @@ export function StudentOnlineQuizzes() {
       toast.success(response.message ?? 'Jawaban dikirim.');
       setAttempt(null);
       setAnswers({});
+      setCurrentQuestionIndex(0);
       await loadQuizzes();
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Kuis gagal dikirim.'); }
     finally { setSaving(false); }
@@ -97,15 +100,22 @@ export function StudentOnlineQuizzes() {
           {attempt.quiz.instructions ? <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">{attempt.quiz.instructions}</p> : null}
           {attempt.expiresAt && !submitted ? <p className="mt-3 text-xs font-bold text-amber-700 dark:text-amber-300">Batas pengerjaan: {new Date(attempt.expiresAt).toLocaleString('id-ID')}</p> : null}
         </Card>
-        {attempt.quiz.questions.map((question: any, index: number) => {
+        {(() => {
+          const questions = attempt.quiz.questions ?? [];
+          const question = questions[currentQuestionIndex];
+          if (!question) return <Card><p className="text-sm text-muted">Soal belum tersedia.</p></Card>;
           const value = answers[question.id] ?? { optionIds: [], answerText: '' };
           return (
             <Card key={question.id}>
-              <div className="flex items-start justify-between gap-3"><h3 className="text-sm font-black">Soal {index + 1}. {question.prompt}</h3><Badge>{question.points} poin</Badge></div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div><p className="text-xs font-bold text-muted">SOAL {currentQuestionIndex + 1} DARI {questions.length}</p><div className="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-brand-600" style={{ width: `${((currentQuestionIndex + 1) / Math.max(questions.length, 1)) * 100}%` }} /></div></div>
+                <Badge>{question.points} poin</Badge>
+              </div>
+              <h3 className="text-base font-black leading-relaxed">{question.prompt}</h3>
               {question.type === 'SHORT_ANSWER' ? (
-                <textarea className="mt-3 w-full rounded-xl border border-slate-300 bg-transparent p-3 text-sm dark:border-slate-700" rows={3} disabled={submitted} value={value.answerText} onChange={(e) => updateAnswer(question.id, { answerText: e.target.value })} placeholder="Tulis jawaban..." />
+                <textarea className="mt-4 w-full rounded-xl border border-slate-300 bg-transparent p-3 text-sm dark:border-slate-700" rows={4} disabled={submitted} value={value.answerText} onChange={(e) => updateAnswer(question.id, { answerText: e.target.value })} placeholder="Tulis jawaban..." />
               ) : (
-                <div className="mt-3 space-y-2">
+                <div className="mt-4 space-y-2">
                   {question.options.map((option: any) => <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700" key={option.id}>
                     <input type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'} disabled={submitted} checked={value.optionIds.includes(option.id)} onChange={(e) => {
                       const ids = question.type === 'SINGLE_CHOICE' ? (e.target.checked ? [option.id] : []) : e.target.checked ? [...value.optionIds, option.id] : value.optionIds.filter((id) => id !== option.id);
@@ -115,9 +125,13 @@ export function StudentOnlineQuizzes() {
                   </label>)}
                 </div>
               )}
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <Button variant="outline" disabled={currentQuestionIndex === 0} onClick={() => setCurrentQuestionIndex((index) => Math.max(0, index - 1))}>Sebelumnya</Button>
+                {currentQuestionIndex < questions.length - 1 ? <Button onClick={() => setCurrentQuestionIndex((index) => Math.min(questions.length - 1, index + 1))}>Berikutnya</Button> : <Badge>Soal terakhir</Badge>}
+              </div>
             </Card>
           );
-        })}
+        })()}
         {!submitted ? <div className="flex flex-wrap justify-end gap-2"><Button disabled={saving} onClick={() => void saveAnswers()} variant="outline">{saving ? 'Menyimpan...' : 'Simpan Jawaban'}</Button><Button disabled={saving} onClick={() => void submitAttempt()}>{saving ? 'Mengirim...' : 'Kirim Jawaban'}</Button></div> : <Button onClick={() => { setAttempt(null); void loadQuizzes(); }} variant="outline">Kembali ke Daftar Kuis</Button>}
       </section>
     );

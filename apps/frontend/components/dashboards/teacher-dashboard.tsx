@@ -386,21 +386,25 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
 
         <div className="mt-3 grid grid-cols-2 gap-1.5">
           <TeacherMiniStat
+            href="/teacher/teaching-plans?status=REVISION_REQUESTED"
             label="Revisi ajar"
             value={teachingPlanSummary.revision}
             tone={teachingPlanSummary.revision ? 'warning' : 'neutral'}
           />
           <TeacherMiniStat
+            href="/teacher/teaching-plans?status=APPROVED"
             label="Disetujui"
             value={teachingPlanSummary.approved}
             tone="success"
           />
           <TeacherMiniStat
+            href="/teacher/teaching-plans?status=SUBMITTED"
             label="Menunggu KS"
             value={teachingPlanSummary.waiting}
             tone={teachingPlanSummary.waiting ? 'primary' : 'neutral'}
           />
           <TeacherMiniStat
+            href="/teacher/assessments?status=DRAFT,REVISION_REQUESTED"
             label="Draft nilai"
             value={assessmentSummary.draft}
             tone={assessmentSummary.draft ? 'warning' : 'neutral'}
@@ -412,10 +416,12 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
 }
 
 function TeacherMiniStat({
+  href,
   label,
   tone,
   value,
 }: {
+  href?: string;
   label: string;
   tone: 'neutral' | 'primary' | 'success' | 'warning';
   value: number;
@@ -431,10 +437,24 @@ function TeacherMiniStat({
       'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100',
   }[tone];
 
-  return (
-    <div className={`rounded-xl border px-2.5 py-1.5 ${toneClass}`}>
+  const content = (
+    <>
       <p className="text-lg font-black leading-none">{value}</p>
       <p className="mt-0.5 text-[10px] font-black leading-tight">{label}</p>
+    </>
+  );
+
+  return href ? (
+    <Link
+      aria-label={`${label}: ${value}. Buka daftar terkait`}
+      className={`group rounded-xl border px-2.5 py-1.5 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${toneClass}`}
+      href={href}
+    >
+      {content}
+    </Link>
+  ) : (
+    <div className={`rounded-xl border px-2.5 py-1.5 ${toneClass}`}>
+      {content}
     </div>
   );
 }

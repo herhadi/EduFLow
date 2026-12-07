@@ -626,3 +626,20 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 
 - Daftar siswa pada Input Penilaian guru dibatasi 10 siswa per halaman, dilengkapi navigasi dan informasi rentang data. Nilai serta catatan yang sudah diinput tetap tersimpan pada draft saat berpindah halaman.
 - Menyediakan opsi F4 (Folio) Landscape pada komponen Print Preview bersama sehingga tersedia konsisten di seluruh fitur yang menggunakan preview/cetak terpusat. Ukuran cetak ditetapkan 330 × 215 mm.
+
+## 2026-12-04 — Editor soal kuis dan navigasi pengerjaan
+
+- Editor soal kuis online menggunakan pola ruang kerja seperti Wayground: panel daftar pertanyaan di sisi kiri, area edit satu soal, navigasi Sebelumnya/Berikutnya, serta aksi tambah, hapus, dan ubah urutan soal.
+- Tampilan pengerjaan siswa diubah menjadi satu soal per tampilan dengan navigasi Sebelumnya/Berikutnya dan indikator progres. Jawaban tetap dipertahankan saat berpindah soal.
+
+
+## 2026-12-04 — Pengacakan soal kuis per siswa
+
+- Menambahkan pilihan urutan Normal atau Acak per siswa pada pengaturan kuis.
+- Mode acak mengacak soal dalam kategori jenis soal yang sama dan menyediakan pengaturan per soal untuk mempertahankan posisi soal yang saling berkaitan.
+- Menyimpan urutan soal pada setiap percobaan agar konsisten saat siswa melanjutkan pengerjaan.
+
+## 2026-12-07 — Tautan ringkasan tugas akademik guru
+
+- Indikator Revisi Ajar, Disetujui, Menunggu KS, dan Draft Nilai pada dashboard guru dapat dibuka sebagai tautan menuju daftar terkait.
+- Halaman Perangkat Ajar dan Penilaian mendukung filter status dari tautan dashboard, serta menyediakan aksi untuk kembali menampilkan seluruh data.

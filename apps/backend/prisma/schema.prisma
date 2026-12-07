@@ -1383,6 +1383,7 @@ model QuizQuestion {
   prompt      String
   points      Decimal           @default(1) @db.Decimal(7, 2)
   position    Int               @default(0)
+  isShuffleable Boolean         @default(true)
   explanation String?
   quiz        OnlineQuiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
   options     QuizOption[]
@@ -1429,6 +1430,7 @@ model QuizAttempt {
   expiresAt   DateTime?         @db.Timestamptz(3)
   score       Decimal?          @db.Decimal(7, 2)
   maxScore    Decimal           @default(0) @db.Decimal(7, 2)
+  questionOrder String[]        @default([])
   quiz        OnlineQuiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
   student     Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
   answers     QuizAnswer[]

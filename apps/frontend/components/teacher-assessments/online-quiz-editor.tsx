@@ -25,6 +25,7 @@ const emptyQuestion = (): QuizQuestionDraft => ({
   prompt: '',
   points: 1,
   position: 0,
+  isShuffleable: true,
   options: [{ label: '', isCorrect: true }, { label: '', isCorrect: false }],
 });
 
@@ -46,6 +47,8 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
   });
   const [studentOverrides, setStudentOverrides] = useState<Record<string, StudentOverrideDraft>>({});
   const [selectedOverrideStudentId, setSelectedOverrideStudentId] = useState('');
+  const [questionEditorOpen, setQuestionEditorOpen] = useState(false);
+  const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -69,6 +72,7 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
             prompt: q.prompt,
             points: Number(q.points),
             position: q.position,
+            isShuffleable: q.isShuffleable ?? true,
             options: (q.options ?? []).map((o: any) => ({ label: o.label, isCorrect: o.isCorrect })),
           })),
         });
@@ -190,41 +194,97 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
-        <label className="flex items-center gap-2"><input type="checkbox" disabled={published} checked={form.shuffleQuestions} onChange={(e) => setForm((s) => ({ ...s, shuffleQuestions: e.target.checked }))} />Acak urutan soal</label>
+        <div className="min-w-48"><FormField label="Urutan soal"><select className={fieldClass} disabled={published} value={form.shuffleQuestions ? "RANDOM" : "NORMAL"} onChange={(e) => setForm((s) => ({ ...s, shuffleQuestions: e.target.value === "RANDOM" }))}><option value="NORMAL">Normal (sama untuk semua siswa)</option><option value="RANDOM">Acak per siswa</option></select></FormField></div><p className="max-w-xl self-end text-xs text-muted">Mode acak mengacak soal di dalam kategori jenis yang sama (pilihan tunggal, pilihan jamak, atau esai/isian). Soal yang saling berkaitan dapat ditandai agar tetap pada posisi aslinya.</p>
         <label className="flex items-center gap-2"><input type="checkbox" disabled={published} checked={form.shuffleOptions} onChange={(e) => setForm((s) => ({ ...s, shuffleOptions: e.target.checked }))} />Acak opsi</label>
       </div>
 
-      <div className="mt-4 space-y-3">
-        {form.questions.map((question, index) => (
-          <section className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900" key={index}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-black">Soal {index + 1}</p>
-              <div className="flex gap-2">
-                <select className={fieldClass + ' !w-auto !py-1.5 text-xs'} disabled={published} value={question.type} onChange={(e) => updateQuestion(index, { type: e.target.value as QuizQuestionDraft['type'], options: e.target.value === 'SHORT_ANSWER' ? [] : question.options.length ? question.options : [{ label: '', isCorrect: true }, { label: '', isCorrect: false }] })}>
-                  <option value="SINGLE_CHOICE">Pilihan tunggal</option><option value="MULTIPLE_CHOICE">Pilihan jamak</option><option value="SHORT_ANSWER">Isian singkat</option>
-                </select>
-                <button className="text-xs font-bold text-red-600 disabled:opacity-40" disabled={published || form.questions.length === 1} onClick={() => setForm((s) => ({ ...s, questions: s.questions.filter((_, i) => i !== index) }))} type="button">Hapus</button>
-              </div>
-            </div>
-            <textarea className={fieldClass + ' mt-2'} rows={2} disabled={published} placeholder="Tulis pertanyaan..." value={question.prompt} onChange={(e) => updateQuestion(index, { prompt: e.target.value })} />
-            <div className="mt-2 flex max-w-40 items-center gap-2"><span className="text-xs text-muted">Bobot</span><input className={fieldClass} type="number" min={0.01} step={0.25} disabled={published} value={question.points} onChange={(e) => updateQuestion(index, { points: Number(e.target.value) })} /></div>
-            {question.type !== 'SHORT_ANSWER' ? (
-              <div className="mt-3 space-y-2">
-                {question.options.map((option, optionIndex) => (
-                  <div className="flex items-center gap-2" key={optionIndex}>
-                    <input aria-label="Kunci jawaban" type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'} checked={option.isCorrect} disabled={published} onChange={(e) => updateOption(index, optionIndex, { isCorrect: e.target.checked })} />
-                    <input className={fieldClass} disabled={published} placeholder={'Opsi ' + (optionIndex + 1)} value={option.label} onChange={(e) => updateOption(index, optionIndex, { label: e.target.value })} />
-                    <button className="text-xs text-red-600 disabled:opacity-40" disabled={published || question.options.length <= 2} onClick={() => updateQuestion(index, { options: question.options.filter((_, i) => i !== optionIndex) })} type="button">×</button>
-                  </div>
-                ))}
-                <button className="text-xs font-bold text-brand-700 dark:text-blue-300" disabled={published} onClick={() => updateQuestion(index, { options: [...question.options, { label: '', isCorrect: false }] })} type="button">+ Tambah opsi</button>
-                <p className="text-[11px] text-muted">Centang jawaban yang benar. Pilihan jamak dapat memiliki lebih dari satu kunci.</p>
-              </div>
-            ) : <p className="mt-2 text-xs text-muted">Jawaban isian diperiksa oleh guru.</p>}
-          </section>
-        ))}
-        <Button disabled={published} onClick={() => setForm((s) => ({ ...s, questions: [...s.questions, { ...emptyQuestion(), position: s.questions.length }] }))} variant="outline">+ Tambah Soal</Button>
+      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-black">Daftar Soal</p>
+            <p className="mt-1 text-xs text-muted">{form.questions.length} soal. Buka editor untuk menambah atau mengubah soal satu per satu.</p>
+          </div>
+          <Button disabled={published} onClick={() => { setActiveQuestionIndex(0); setQuestionEditorOpen(true); }} variant="outline">Kelola Soal ({form.questions.length})</Button>
+        </div>
+
       </div>
+
+      {questionEditorOpen && form.questions[activeQuestionIndex] ? (() => {
+        const question = form.questions[activeQuestionIndex];
+        const goTo = (index: number) => setActiveQuestionIndex(Math.max(0, Math.min(form.questions.length - 1, index)));
+        return (
+          <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="quiz-question-editor-title">
+            <section className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+              <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-700">
+                <div>
+                  <p className="text-xs font-bold text-muted">EDITOR SOAL · {activeQuestionIndex + 1} DARI {form.questions.length}</p>
+                  <h3 id="quiz-question-editor-title" className="mt-1 text-lg font-black">Soal {activeQuestionIndex + 1}</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge>{question.type === 'SHORT_ANSWER' ? 'Isian singkat' : question.type === 'MULTIPLE_CHOICE' ? 'Pilihan jamak' : 'Pilihan tunggal'}</Badge>
+                  <Button size="sm" variant="outline" onClick={() => setQuestionEditorOpen(false)}>Tutup</Button>
+                </div>
+              </header>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+                <aside className="max-h-36 shrink-0 overflow-y-auto border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950/40 md:max-h-none md:w-64 md:border-b-0 md:border-r">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-muted">Daftar Pertanyaan</p>
+                    <span className="text-[11px] font-bold text-muted">{form.questions.length}</span>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-x-visible">
+                    {form.questions.map((item, index) => (
+                      <div key={index} className={`flex min-w-44 items-center gap-1 rounded-lg border p-1.5 md:min-w-0 ${activeQuestionIndex === index ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'}`}>
+                        <button type="button" onClick={() => goTo(index)} className="min-w-0 flex-1 text-left" aria-current={activeQuestionIndex === index ? 'step' : undefined}>
+                          <span className="flex items-center gap-2"><span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-black dark:bg-slate-800">{index + 1}</span><span className="truncate text-xs font-bold">{item.prompt.trim() || 'Soal belum diisi'}</span></span>
+                          <span className="mt-1 block pl-8 text-[10px] text-muted">{item.type === 'SHORT_ANSWER' ? 'Isian singkat' : item.type === 'MULTIPLE_CHOICE' ? 'Pilihan jamak' : 'Pilihan tunggal'}</span>
+                        </button>
+                        {!published ? <div className="flex shrink-0 flex-col">
+                          <button type="button" aria-label={`Naikkan soal ${index + 1}`} disabled={index === 0} onClick={() => { setForm((current) => { const questions = [...current.questions]; [questions[index - 1], questions[index]] = [questions[index], questions[index - 1]]; return { ...current, questions }; }); if (activeQuestionIndex === index) setActiveQuestionIndex(index - 1); else if (activeQuestionIndex === index - 1) setActiveQuestionIndex(index); }} className="px-1 text-[10px] text-muted disabled:opacity-25">▲</button>
+                          <button type="button" aria-label={`Turunkan soal ${index + 1}`} disabled={index === form.questions.length - 1} onClick={() => { setForm((current) => { const questions = [...current.questions]; [questions[index], questions[index + 1]] = [questions[index + 1], questions[index]]; return { ...current, questions }; }); if (activeQuestionIndex === index) setActiveQuestionIndex(index + 1); else if (activeQuestionIndex === index + 1) setActiveQuestionIndex(index); }} className="px-1 text-[10px] text-muted disabled:opacity-25">▼</button>
+                        </div> : null}
+                      </div>
+                    ))}
+                  </div>
+                  {!published ? <Button className="mt-3 w-full" size="sm" variant="outline" onClick={() => { setForm((current) => ({ ...current, questions: [...current.questions, { ...emptyQuestion(), position: current.questions.length }] })); setActiveQuestionIndex(form.questions.length); }}>+ Tambah Pertanyaan</Button> : null}
+                </aside>
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+                <FormField label="Jenis soal">
+                  <select className={fieldClass} disabled={published} value={question.type} onChange={(e) => updateQuestion(activeQuestionIndex, { type: e.target.value as QuizQuestionDraft['type'], options: e.target.value === 'SHORT_ANSWER' ? [] : question.options.length ? question.options : [{ label: '', isCorrect: true }, { label: '', isCorrect: false }] })}>
+                    <option value="SINGLE_CHOICE">Pilihan tunggal</option><option value="MULTIPLE_CHOICE">Pilihan jamak</option><option value="SHORT_ANSWER">Isian singkat</option>
+                  </select>
+                </FormField>
+                <FormField label="Pertanyaan"><textarea className={fieldClass} rows={4} disabled={published} placeholder="Tulis pertanyaan..." value={question.prompt} onChange={(e) => updateQuestion(activeQuestionIndex, { prompt: e.target.value })} /></FormField>
+                <div className="max-w-40"><FormField label="Bobot nilai"><input className={fieldClass} type="number" min={0.01} step={0.25} disabled={published} value={question.points} onChange={(e) => updateQuestion(activeQuestionIndex, { points: Number(e.target.value) })} /></FormField></div>
+                <label className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700"><input className="mt-0.5" type="checkbox" disabled={published || !form.shuffleQuestions} checked={question.isShuffleable !== false} onChange={(e) => updateQuestion(activeQuestionIndex, { isShuffleable: e.target.checked })} /><span><strong>Boleh diacak dalam kategori ini</strong><span className="mt-1 block text-muted">Matikan untuk soal yang harus tetap pada urutan tertentu atau berkaitan dengan soal sebelumnya.</span></span></label>
+                {question.type !== 'SHORT_ANSWER' ? (
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold">Pilihan jawaban</p>
+                    {question.options.map((option, optionIndex) => (
+                      <div className="flex items-center gap-2" key={optionIndex}>
+                        <input aria-label="Kunci jawaban" type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'} checked={option.isCorrect} disabled={published} onChange={(e) => updateOption(activeQuestionIndex, optionIndex, { isCorrect: e.target.checked })} />
+                        <input className={fieldClass} disabled={published} placeholder={'Opsi ' + (optionIndex + 1)} value={option.label} onChange={(e) => updateOption(activeQuestionIndex, optionIndex, { label: e.target.value })} />
+                        <button className="text-xs text-red-600 disabled:opacity-40" disabled={published || question.options.length <= 2} onClick={() => updateQuestion(activeQuestionIndex, { options: question.options.filter((_, i) => i !== optionIndex) })} type="button" aria-label={`Hapus opsi ${optionIndex + 1}`}>×</button>
+                      </div>
+                    ))}
+                    <Button size="sm" variant="outline" disabled={published} onClick={() => updateQuestion(activeQuestionIndex, { options: [...question.options, { label: '', isCorrect: false }] })}>+ Tambah Opsi</Button>
+                    <p className="text-[11px] text-muted">Centang jawaban yang benar. Pilihan jamak dapat memiliki lebih dari satu kunci.</p>
+                  </div>
+                ) : <p className="rounded-lg bg-slate-50 p-3 text-xs text-muted dark:bg-slate-800">Jawaban isian singkat diperiksa oleh guru.</p>}
+                </div>
+              </div>
+              <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-4 dark:border-slate-700">
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" disabled={published || form.questions.length <= 1} onClick={() => { setForm((current) => ({ ...current, questions: current.questions.filter((_, i) => i !== activeQuestionIndex) })); setActiveQuestionIndex(Math.max(0, activeQuestionIndex - 1)); }}>Hapus Soal</Button>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" disabled={activeQuestionIndex === 0} onClick={() => goTo(activeQuestionIndex - 1)}>Sebelumnya</Button>
+                  {activeQuestionIndex < form.questions.length - 1 ? <Button size="sm" onClick={() => goTo(activeQuestionIndex + 1)}>Berikutnya</Button> : <Button size="sm" onClick={() => setQuestionEditorOpen(false)}>Selesai</Button>}
+                </div>
+              </footer>
+            </section>
+          </div>
+        );
+      })() : null}
 
       {!published ? (
         <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">

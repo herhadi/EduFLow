@@ -25,7 +25,7 @@ export class OnlineQuizService {
       const quiz = existing ? await tx.onlineQuiz.update({ where: { assessmentId }, data }) : await tx.onlineQuiz.create({ data: { ...data, assessmentId } });
       if (existing) await tx.quizQuestion.deleteMany({ where: { quizId: quiz.id } });
       for (const [index, q] of dto.questions.entries()) {
-        await tx.quizQuestion.create({ data: { quizId: quiz.id, type: q.type, prompt: q.prompt.trim(), points: q.points, position: q.position ?? index, explanation: q.explanation?.trim() || null, options: q.type === QuizQuestionType.SHORT_ANSWER ? undefined : { create: (q.options ?? []).map((o, i) => ({ label: o.label.trim(), isCorrect: o.isCorrect ?? false, position: i })) } } });
+        await tx.quizQuestion.create({ data: { quizId: quiz.id, type: q.type, prompt: q.prompt.trim(), points: q.points, position: q.position ?? index, isShuffleable: q.isShuffleable ?? true, explanation: q.explanation?.trim() || null, options: q.type === QuizQuestionType.SHORT_ANSWER ? undefined : { create: (q.options ?? []).map((o, i) => ({ label: o.label.trim(), isCorrect: o.isCorrect ?? false, position: i })) } } });
       }
       await tx.assessment.update({ where: { id: assessmentId }, data: { mode: AssessmentMode.ONLINE } });
       return tx.onlineQuiz.findUniqueOrThrow({ where: { id: quiz.id }, include: { questions: { include: { options: { orderBy: { position: 'asc' } } }, orderBy: { position: 'asc' } } } });
@@ -258,7 +258,9 @@ export class OnlineQuizService {
       const count = await tx.quizAttempt.count({ where: { quizId, studentId: student.id } });
       if (count >= (override?.attemptsAllowed ?? quiz.defaultAttempts)) throw new BadRequestException('No attempts remaining.');
       const expiresAt = quiz.durationMinutes ? new Date(Math.min(now.getTime() + quiz.durationMinutes * 60000, closesAt?.getTime() ?? Number.MAX_SAFE_INTEGER)) : closesAt;
-      const attempt = await tx.quizAttempt.create({ data: { quizId, studentId: student.id, attemptNo: count + 1, expiresAt, maxScore: quiz.questions.reduce((s, q) => s + Number(q.points), 0) } });
+      const orderedQuestions = [...quiz.questions].sort((a, b) => a.position - b.position);
+      const questionOrder = quiz.shuffleQuestions ? this.shuffleByCategory(orderedQuestions) : orderedQuestions.map(q => q.id);
+      const attempt = await tx.quizAttempt.create({ data: { quizId, studentId: student.id, attemptNo: count + 1, expiresAt, questionOrder, maxScore: quiz.questions.reduce((s, q) => s + Number(q.points), 0) } });
       return { data: attempt, message: 'Attempt started.' };
     });
   }
@@ -267,7 +269,11 @@ export class OnlineQuizService {
     const student = await this.getStudent(userId);
     const attempt = await this.prisma.quizAttempt.findFirst({ where: { id: attemptId, studentId: student.id }, include: { quiz: { include: { assessment: { include: { subject: true, class: true } }, questions: { include: { options: { select: { id: true, label: true, position: true } } }, orderBy: { position: 'asc' } } } }, answers: { include: { option: { select: { id: true } } } } } });
     if (!attempt) throw new NotFoundException('Attempt not found.');
-    return { data: { ...attempt, quiz: { ...attempt.quiz, questions: (attempt.quiz.shuffleQuestions ? this.shuffle(attempt.quiz.questions) : attempt.quiz.questions).map(q => ({ ...q, options: attempt.quiz.shuffleOptions ? this.shuffle(q.options) : q.options }))  } } };
+    const questionMap = new Map(attempt.quiz.questions.map(question => [question.id, question]));
+    const orderedQuestions = attempt.questionOrder.length
+      ? attempt.questionOrder.map(id => questionMap.get(id)).filter((question): question is NonNullable<typeof question> => Boolean(question))
+      : [...attempt.quiz.questions].sort((a, b) => a.position - b.position);
+    return { data: { ...attempt, quiz: { ...attempt.quiz, questions: orderedQuestions.map(q => ({ ...q, options: attempt.quiz.shuffleOptions ? this.shuffle(q.options) : q.options })) } } };
   }
 
   async saveStudentAnswers(userId: string, attemptId: string, dto: SaveQuizAnswersDto) {
@@ -341,6 +347,22 @@ export class OnlineQuizService {
     await this.prisma.assessmentScore.updateMany({ where: { assessmentId, studentId }, data: { score: Math.round(normalized * 100) / 100 } });
   }
 
+  private shuffleByCategory<T extends { id: string; type: QuizQuestionType; isShuffleable: boolean }>(questions: T[]): string[] {
+    const result = [...questions];
+    const positionsByType = new Map<QuizQuestionType, number[]>();
+    result.forEach((question, index) => {
+      if (!question.isShuffleable) return;
+      const positions = positionsByType.get(question.type) ?? [];
+      positions.push(index);
+      positionsByType.set(question.type, positions);
+    });
+    for (const positions of positionsByType.values()) {
+      const shuffled = this.shuffle(positions.map(index => result[index]));
+      positions.forEach((position, index) => { result[position] = shuffled[index]; });
+    }
+    return result.map(question => question.id);
+  }
+
   private validateQuestions(questions: Array<{ type: QuizQuestionType; prompt: string; points: number; options?: Array<{ label: string; isCorrect?: boolean }> }>) {
     for (const q of questions) {
       if (!q.prompt?.trim()) throw new BadRequestException('Question cannot be empty.');
@@ -369,5 +391,12 @@ export class OnlineQuizService {
     if (attempt.status !== QuizAttemptStatus.IN_PROGRESS) throw new BadRequestException('Attempt is already submitted or closed.');
     if (attempt.expiresAt && new Date() > attempt.expiresAt) throw new BadRequestException('Time expired. Submit your answers to finish.');
   }
-  private shuffle<T>(items: T[]) { return [...items].sort(() => Math.random() - 0.5); }
+  private shuffle<T>(items: T[]) {
+    const result = [...items];
+    for (let index = result.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+    }
+    return result;
+  }
 }

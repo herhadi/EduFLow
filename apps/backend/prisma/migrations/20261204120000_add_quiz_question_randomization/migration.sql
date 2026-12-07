@@ -1,0 +1,5 @@
+ALTER TABLE "QuizQuestion"
+ADD COLUMN "isShuffleable" BOOLEAN NOT NULL DEFAULT true;
+
+ALTER TABLE "QuizAttempt"
+ADD COLUMN "questionOrder" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

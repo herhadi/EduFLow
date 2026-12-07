@@ -1,7 +1,7 @@
 import { request } from '../api-client';
 import type { ApiResponse } from '../api-types';
 export type QuizOptionDraft = { label: string; isCorrect: boolean };
-export type QuizQuestionDraft = { type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'SHORT_ANSWER'; prompt: string; points: number; position: number; options: QuizOptionDraft[] };
+export type QuizQuestionDraft = { type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'SHORT_ANSWER'; prompt: string; points: number; position: number; isShuffleable?: boolean; options: QuizOptionDraft[] };
 export type OnlineQuizDraft = { instructions?: string; durationMinutes?: number | null; opensAt?: string | null; closesAt?: string | null; defaultAttempts: number; gradingPolicy: 'HIGHEST' | 'LATEST' | 'FIRST'; shuffleQuestions: boolean; shuffleOptions: boolean; questions: QuizQuestionDraft[] };
 export type StudentAccountProvisionPreview = {
   counts: { activeStudents: number; alreadyLinked: number; missingNis: number; invalidNis: number; usernameConflicts: number; duplicateNis: number; eligible: number };
