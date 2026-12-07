@@ -772,6 +772,7 @@ function NavigationIcon({ icon }: { icon?: string }) {
 
 const navigationIcons: Record<string, typeof Home> = {
   access: UserCog,
+  calendar: CalendarDays,
   school: School,
   activity: Activity,
   attendance: CheckSquare,
