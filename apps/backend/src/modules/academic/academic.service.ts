@@ -69,6 +69,10 @@ export class AcademicService {
     return this.academicCalendarService.getAcademicCalendarEvents(schoolYearId);
   }
 
+  async getAcademicCalendarWeeks(schoolYearId?: string, from?: string, to?: string) { return this.academicCalendarService.getAcademicCalendarWeeks(schoolYearId, from, to); }
+  async upsertAcademicCalendarWeek(dto: import('./dto/upsert-academic-calendar-week.dto').UpsertAcademicCalendarWeekDto) { return this.academicCalendarService.upsertAcademicCalendarWeek(dto); }
+  async deleteAcademicCalendarWeek(id: string) { return this.academicCalendarService.deleteAcademicCalendarWeek(id); }
+
   async createAcademicCalendarEvent(dto: CreateAcademicCalendarEventDto) {
     return this.academicCalendarService.createAcademicCalendarEvent(dto);
   }

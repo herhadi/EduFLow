@@ -40,7 +40,7 @@ export function AcademicCalendarEventList({
             eventTypes[eventTypes.length - 1];
           return (
             <article
-              className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-800"
+              className="flex min-w-0 items-start gap-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-800"
               key={item.id}
             >
               <span className={'h-2 w-2 shrink-0 rounded-full ' + type.dot} />
@@ -61,6 +61,7 @@ export function AcademicCalendarEventList({
                 <span className="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
                   {type.label}
                 </span>
+                {item.description ? <span className="mt-1 block whitespace-pre-wrap text-xs leading-relaxed text-slate-600 dark:text-slate-300">{item.description}</span> : <span className="mt-1 block text-[10px] italic text-slate-400">Keterangan belum diisi</span>}
               </button>
               {!readOnly && <button
                 aria-label={'Hapus kegiatan ' + item.title}

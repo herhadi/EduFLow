@@ -111,6 +111,13 @@ export interface Semester {
 
 export type AcademicCalendarEventType = 'HOLIDAY' | 'EXAM' | 'SCHOOL_ACTIVITY' | 'NATIONAL_CEREMONY' | 'NON_TEACHING_DAY' | 'OTHER';
 
+
+export interface AcademicCalendarWeek {
+  id: string; schoolYearId: string; semesterId?: string | null; monthKey: string;
+  weekNumber: number; semesterWeekNumber?: number | null; startsAt: string; endsAt: string;
+  isEffective: boolean; description?: string | null;
+}
+
 export interface AcademicCalendarEvent {
   id: string;
   schoolYearId: string;

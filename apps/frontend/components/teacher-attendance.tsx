@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { api, type Attendance, type AttendanceStatus, type DailyAgenda } from '../lib/api';
+import { api, type Attendance, type AttendanceStatus, type DailyAgenda, type AcademicCalendarWeek } from '../lib/api';
 import { AgendaCard } from './teacher-attendance/agenda-card';
 import {
   AttendanceHeader,
@@ -35,6 +35,7 @@ export function TeacherAttendance() {
   const [expandedWeek, setExpandedWeek] = useState(1);
   const [monthlyLoading, setMonthlyLoading] = useState(false);
   const [monthlyAgendas, setMonthlyAgendas] = useState<DailyAgenda[]>([]);
+  const [calendarWeeks, setCalendarWeeks] = useState<AcademicCalendarWeek[]>([]);
   const [attendance, setAttendance] = useState<Attendance | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoInfo, setPhotoInfo] = useState('');
@@ -76,7 +77,9 @@ export function TeacherAttendance() {
     const to = `${selectedMonth}-${String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, '0')}`;
     setMonthlyLoading(true);
     try {
-      setMonthlyAgendas((await api.getMyAgendas(undefined, { from, to })).data);
+      const [agendaResponse, weekResponse] = await Promise.all([api.getMyAgendas(undefined, { from, to }), api.getAcademicCalendarWeeks({ from, to })]);
+      setMonthlyAgendas(agendaResponse.data);
+      setCalendarWeeks(weekResponse.data.filter((week) => week.monthKey === selectedMonth));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Agenda bulanan gagal dimuat.');
     } finally { setMonthlyLoading(false); }
@@ -388,30 +391,22 @@ export function TeacherAttendance() {
     );
   }
 
-  const [monthYear, monthNumber] = selectedMonth.split('-').map(Number);
-  const firstOfMonth = new Date(Date.UTC(monthYear, monthNumber - 1, 1));
-  const daysSinceMonday = (firstOfMonth.getUTCDay() + 6) % 7;
-  const daysInMonth = new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate();
-  const totalWeeks = Math.ceil((daysSinceMonday + daysInMonth) / 7);
-  const firstMonday = new Date(Date.UTC(monthYear, monthNumber - 1, 1 - daysSinceMonday));
-  const getWeekRangeLabel = (week: number) => {
-    const start = new Date(Date.UTC(firstMonday.getUTCFullYear(), firstMonday.getUTCMonth(), firstMonday.getUTCDate() + (week - 1) * 7));
-    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + 5));
-    const lastDayOfMonth = new Date(Date.UTC(monthYear, monthNumber, 0));
-    const visibleEnd = end > lastDayOfMonth ? lastDayOfMonth : end;
-    const format = (date: Date) => date.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
-    return `${format(start)}–${format(visibleEnd)}`;
-  };
-  const weeks = monthlyAgendas.reduce<Record<number, DailyAgenda[]>>((groups, agenda) => {
-    const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
-    // Pekan sekolah berjalan Senin-Sabtu; hari Minggu menjadi jeda antarpekan.
-    const daysFromFirstMonday = Math.floor((date.getTime() - firstMonday.getTime()) / 86400000);
-    const week = Math.floor(daysFromFirstMonday / 7) + 1;
-    if (week >= 1 && week <= totalWeeks) (groups[week] ??= []).push(agenda);
+  const weeks = calendarWeeks.reduce<Record<number, { definition: AcademicCalendarWeek; agendas: DailyAgenda[] }>>((groups, definition) => {
+    groups[definition.weekNumber] = { definition, agendas: [] };
     return groups;
   }, {});
+  for (const agenda of monthlyAgendas) {
+    const dateKey = agenda.date.slice(0, 10);
+    const definition = calendarWeeks.find((week) => week.startsAt.slice(0, 10) <= dateKey && week.endsAt.slice(0, 10) >= dateKey);
+    if (definition) (weeks[definition.weekNumber] ??= { definition, agendas: [] }).agendas.push(agenda);
+  }
+  const unassignedAgendas = monthlyAgendas.filter((agenda) => !calendarWeeks.some((week) => week.startsAt.slice(0, 10) <= agenda.date.slice(0, 10) && week.endsAt.slice(0, 10) >= agenda.date.slice(0, 10)));
   const weekNumbers = Object.keys(weeks).map(Number).sort((a, b) => a - b);
   const visibleWeeks = selectedWeek === 'all' ? weekNumbers : weekNumbers.filter((week) => week === Number(selectedWeek));
+  const formatWeekRange = (definition: AcademicCalendarWeek) => {
+    const fmt = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return `${fmt(definition.startsAt)}–${fmt(definition.endsAt)}`;
+  };
 
   return <section className="mt-4 space-y-3">
     <div className="grid grid-cols-2 gap-2 rounded-2xl border p-1">
@@ -424,15 +419,15 @@ export function TeacherAttendance() {
       <SurfaceCard>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-bold">Bulan agenda<input className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" type="month" value={selectedMonth} onChange={(e) => { setSelectedMonth(e.target.value); setSelectedWeek('all'); setExpandedWeek(1); }} /></label>
-          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{Array.from({ length: totalWeeks }, (_, index) => index + 1).map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
+          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{weekNumbers.map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
         </div>
-        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan sekolah Senin–Sabtu; hari Minggu menjadi jeda antarpekan.</p>
+        <p className="mt-2 text-xs text-muted">{calendarWeeks.length} pekan dari Kaldik · {monthlyAgendas.length} agenda mengajar yang sudah digenerate.</p>
       </SurfaceCard>
       {monthlyLoading ? <p className="p-3 text-sm text-muted">Memuat agenda bulanan...</p> : null}
-      {!monthlyLoading && !monthlyAgendas.length ? <EmptyState title="Agenda bulanan belum tersedia." description="Belum ada agenda mengajar untuk bulan yang dipilih." /> : null}
+      {!monthlyLoading && !calendarWeeks.length ? <EmptyState title="Pekan Kaldik belum diatur." description="Minta Operator Sekolah melengkapi pekan dan keterangan pada Kalender Pendidikan." /> : null}
       {!monthlyLoading && visibleWeeks.map((week) => <SurfaceCard key={week}>
-        <button className="flex w-full items-center justify-between text-left font-black" onClick={() => setExpandedWeek(expandedWeek === week ? 0 : week)} type="button"><span>Pekan ke-{week} ({getWeekRangeLabel(week)}) · {weeks[week].length} agenda</span><span>{expandedWeek === week ? 'Tutup −' : 'Lihat +'}</span></button>
-        {expandedWeek === week ? <div className="mt-3 space-y-2 border-t pt-3">{weeks[week].map((agenda) => {
+        <button className="flex w-full items-center justify-between text-left font-black" onClick={() => setExpandedWeek(expandedWeek === week ? 0 : week)} type="button"><span>Pekan ke-{week} ({formatWeekRange(weeks[week].definition)}) · {weeks[week].definition.isEffective ? 'Efektif' : 'Tidak efektif'} · {weeks[week].agendas.length} agenda</span><span>{expandedWeek === week ? 'Tutup −' : 'Lihat +'}</span></button>
+        {expandedWeek === week ? <div className="mt-3 space-y-2 border-t pt-3">{weeks[week].definition.description ? <p className="rounded-lg bg-muted/40 p-2 text-xs text-muted">{weeks[week].definition.description}</p> : null}{weeks[week].agendas.map((agenda) => {
           const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
           const label = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
           const start = agenda.effectiveStartsAt ?? agenda.schedule?.startsAt ?? 'Jam belum diatur';
@@ -441,13 +436,13 @@ export function TeacherAttendance() {
           return <article className="rounded-xl border p-3" key={agenda.id}>
             <p className="text-xs font-bold text-brand-700">{label} · {start}{end ? `–${end}` : ''}</p>
             <p className="mt-1 text-sm font-black">{agenda.subject.name} · {agenda.class.name}</p>
-            {(agenda as DailyAgenda & { isPlannedOnly?: boolean }).isPlannedOnly ? <p className="mt-1 text-xs font-semibold text-muted">Jadwal reguler · agenda belum digenerate operator</p> : null}
             {agenda.substituteTeacher ? <p className="text-xs text-muted">Guru pengganti: {agenda.substituteTeacher.name}</p> : null}
-            <p className={`mt-1 text-xs font-bold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>{(agenda as DailyAgenda & { isPlannedOnly?: boolean }).isPlannedOnly ? 'Agenda belum digenerate' : done ? 'Presensi selesai' : 'Presensi belum selesai'}</p>
+            <p className={`mt-1 text-xs font-bold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>{done ? 'Presensi selesai' : 'Presensi belum selesai'}</p>
           </article>;
-        })}</div> : null}
+        })}{!weeks[week].agendas.length ? <p className="text-xs text-muted">Belum ada agenda mengajar yang digenerate pada pekan ini.</p> : null}</div> : null}
       </SurfaceCard>)}
-      {!monthlyLoading && monthlyAgendas.length > 0 && !visibleWeeks.length ? <EmptyState title="Pekan ini kosong." description="Tidak ada agenda pada pekan yang dipilih." /> : null}
+      {!monthlyLoading && calendarWeeks.length > 0 && !visibleWeeks.length ? <EmptyState title="Pekan ini tidak tersedia." description="Pekan yang dipilih tidak tercatat pada Kaldik bulan ini." /> : null}
+      {!monthlyLoading && unassignedAgendas.length ? <SurfaceCard><p className="font-black">Agenda di luar definisi pekan Kaldik ({unassignedAgendas.length})</p><p className="mt-1 text-xs text-muted">Agenda berikut tetap ditampilkan karena sudah digenerate, tetapi tanggalnya belum tercakup dalam pekan yang diatur Opsek.</p><div className="mt-3 space-y-2">{unassignedAgendas.map((agenda) => <article className="rounded-xl border p-3" key={agenda.id}><p className="text-xs font-bold text-brand-700">{new Date(`${agenda.date.slice(0,10)}T00:00:00Z`).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</p><p className="text-sm font-black">{agenda.subject.name} · {agenda.class.name}</p></article>)}</div></SurfaceCard> : null}
     </>}
   </section>;
 }

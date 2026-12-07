@@ -665,3 +665,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan dukungan rentang tanggal pada endpoint agenda pribadi agar data satu bulan dimuat dalam satu permintaan dan tetap dibatasi pada guru yang login.
 
 - Perbaikan Agenda Bulanan: pengelompokan pekan mengikuti kalender sekolah Senin–Sabtu dengan Minggu sebagai jeda; rentang pekan pertama ikut dimuat meskipun dimulai pada bulan sebelumnya.
+
+
+## 2026-12-07
+- Menambahkan definisi Pekan Sekolah pada Kaldik: rentang tanggal fleksibel, nomor pekan bulanan dan semester, status efektif/tidak efektif, serta keterangan kegiatan.
+- Agenda Bulanan guru menggunakan definisi pekan dari Kaldik dan tetap hanya menampilkan agenda harian yang sudah digenerate.
+- Mempertahankan kegiatan Kaldik yang sudah ada; definisi pekan disimpan terpisah dari event agar data libur/ujian/kegiatan tidak tercampur dengan pembagian pekan.

@@ -1,7 +1,15 @@
 import { request, upload } from '../api-client';
-import type { ApiResponse, AppUser, Attendance, AttendanceStatus, DailyAgenda, HomeroomOverview, Schedule, SchoolClass, SchoolYear, CloneSchoolYearMasterResult, Semester, Student, Subject, Teacher, TeacherAssignmentStatus, TeacherDashboardSummary, TeacherSchoolYearAssignment, AcademicCalendarEvent, AcademicCalendarEventType } from '../api-types';
+import type { ApiResponse, AppUser, Attendance, AttendanceStatus, DailyAgenda, HomeroomOverview, Schedule, SchoolClass, SchoolYear, CloneSchoolYearMasterResult, Semester, Student, Subject, Teacher, TeacherAssignmentStatus, TeacherDashboardSummary, TeacherSchoolYearAssignment, AcademicCalendarEvent, AcademicCalendarEventType, AcademicCalendarWeek } from '../api-types';
 
 export const academicApi = {
+  getAcademicCalendarWeeks: (params: { schoolYearId?: string; from?: string; to?: string }) => {
+    const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])));
+    return request<ApiResponse<AcademicCalendarWeek[]>>(`/academic/calendar/weeks?${query.toString()}`);
+  },
+  saveAcademicCalendarWeek: (payload: Omit<AcademicCalendarWeek, "id"> & { id?: string }) =>
+    request<ApiResponse<AcademicCalendarWeek>>("/academic/calendar/weeks", { method: "POST", body: JSON.stringify(payload) }),
+  deleteAcademicCalendarWeek: (id: string) =>
+    request<ApiResponse<AcademicCalendarWeek>>(`/academic/calendar/weeks/${id}`, { method: "DELETE" }),
   getAcademicCalendarEvents: (schoolYearId: string) =>
     request<ApiResponse<AcademicCalendarEvent[]>>('/academic/calendar/events?schoolYearId=' + encodeURIComponent(schoolYearId)),
   createAcademicCalendarEvent: (payload: { schoolYearId: string; title: string; type: AcademicCalendarEventType; startsAt: string; endsAt: string; description?: string; blocksAgenda?: boolean }) =>

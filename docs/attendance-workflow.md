@@ -192,3 +192,13 @@ Jurnal dan presensi memiliki status independen. Submit jurnal tidak menyetujui p
 ## Agenda Bulanan Guru
 
 Menu Agenda menyediakan dua tampilan: Agenda Harian untuk membuka kelas dan menyelesaikan presensi seperti alur yang sudah ada, serta Agenda Bulanan untuk meninjau agenda mengajar per bulan. Agenda bulanan dapat difilter menjadi pekan kalender sekolah Senin–Sabtu; hari Minggu menjadi jeda antarpekan, dan rentang pekan pertama dapat dimulai pada bulan sebelumnya. Setiap pekan dapat diperluas atau diringkas. Tampilan hanya menampilkan DailyAgenda yang sudah digenerate. Jadwal rutin yang belum memiliki DailyAgenda tidak ditampilkan.
+
+
+## Kalender Pendidikan dan pekan sekolah
+
+- Kalender Pendidikan tetap menggunakan data kegiatan (`AcademicCalendarEvent`) untuk libur, ujian, kegiatan sekolah, upacara, dan hari non-KBM.
+- Definisi pekan sekolah disimpan terpisah (`AcademicCalendarWeek`) agar rentang tanggal, bulan penempatan, nomor pekan bulanan, nomor pekan semester, status efektif, dan keterangan kegiatan mengikuti Kaldik yang diinput Operator Sekolah.
+- Pekan dapat melintasi batas bulan; `monthKey` menentukan bulan pada tampilan, sedangkan `startsAt` dan `endsAt` menentukan rentang tanggal sebenarnya.
+- Agenda Bulanan guru membaca definisi pekan Kaldik dan hanya menampilkan `DailyAgenda` yang sudah digenerate. Jadwal rutin tidak diproyeksikan menjadi agenda.
+- Pekan kosong tetap ditampilkan dengan keterangan Kaldik agar guru dapat melihat pekan efektif maupun tidak efektif.
+- Hak baca Kaldik tetap untuk seluruh role selain Root; pengelolaan kegiatan dan pekan hanya untuk Operator Sekolah.

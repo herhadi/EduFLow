@@ -24,6 +24,43 @@ export class AcademicCalendarService {
     };
   }
 
+  async getAcademicCalendarWeeks(schoolYearId?: string, from?: string, to?: string) {
+    return { data: await this.prisma.academicCalendarWeek.findMany({
+      where: { deletedAt: null, ...(schoolYearId ? { schoolYearId } : {}),
+        ...(from || to ? { startsAt: { ...(to ? { lte: this.toDateOnly(to) } : {}) }, endsAt: { ...(from ? { gte: this.toDateOnly(from) } : {}) } } : {}) },
+      include: { semester: true }, orderBy: [{ startsAt: 'asc' }, { weekNumber: 'asc' }],
+    }) };
+  }
+  async upsertAcademicCalendarWeek(dto: import('../dto/upsert-academic-calendar-week.dto').UpsertAcademicCalendarWeekDto) {
+    const year = await this.prisma.schoolYear.findFirst({ where: { id: dto.schoolYearId, deletedAt: null } });
+    if (!year) throw new NotFoundException('Tahun ajaran tidak ditemukan');
+    const startsAt = this.toDateOnly(dto.startsAt); const endsAt = this.toDateOnly(dto.endsAt);
+    if (endsAt < startsAt) throw new BadRequestException('Tanggal akhir pekan tidak boleh sebelum tanggal mulai');
+    const yearStart = this.toDateOnly(year.startsAt.toISOString()); const yearEnd = this.toDateOnly(year.endsAt.toISOString());
+    const allowedStart = new Date(yearStart); allowedStart.setUTCDate(allowedStart.getUTCDate() - 6);
+    const allowedEnd = new Date(yearEnd); allowedEnd.setUTCDate(allowedEnd.getUTCDate() + 6);
+    if (startsAt < allowedStart || endsAt > allowedEnd) throw new BadRequestException('Rentang pekan harus berada di sekitar periode tahun ajaran yang dipilih.');
+    if (dto.semesterId && !await this.prisma.semester.findFirst({ where: { id: dto.semesterId, schoolYearId: dto.schoolYearId, deletedAt: null } })) throw new BadRequestException('Semester tidak sesuai dengan tahun ajaran');
+    const data = { schoolYearId: dto.schoolYearId, semesterId: dto.semesterId ?? null, monthKey: dto.monthKey, weekNumber: dto.weekNumber, semesterWeekNumber: dto.semesterWeekNumber ?? null, startsAt, endsAt, isEffective: dto.isEffective, description: dto.description?.trim() || null, deletedAt: null };
+    if (dto.id) {
+      const existing = await this.prisma.academicCalendarWeek.findFirst({ where: { id: dto.id, deletedAt: null } });
+      if (!existing) throw new NotFoundException('Pekan Kaldik tidak ditemukan');
+      if (existing.schoolYearId !== dto.schoolYearId) throw new BadRequestException('Pekan tidak berada pada tahun ajaran yang dipilih');
+    }
+    const saved = dto.id
+      ? await this.prisma.academicCalendarWeek.update({ where: { id: dto.id }, data, include: { semester: true } })
+      : await this.prisma.academicCalendarWeek.upsert({ where: { schoolYearId_monthKey_weekNumber: { schoolYearId: dto.schoolYearId, monthKey: dto.monthKey, weekNumber: dto.weekNumber } }, create: data, update: data, include: { semester: true } });
+    await this.auditService.record({ action: 'academic-calendar.week.saved', entityType: 'AcademicCalendarWeek', entityId: saved.id, after: saved });
+    return { data: saved, message: 'Pekan Kaldik berhasil disimpan.' };
+  }
+  async deleteAcademicCalendarWeek(id: string) {
+    const existing = await this.prisma.academicCalendarWeek.findFirst({ where: { id, deletedAt: null } });
+    if (!existing) throw new NotFoundException('Pekan Kaldik tidak ditemukan');
+    const deleted = await this.prisma.academicCalendarWeek.update({ where: { id }, data: { deletedAt: new Date() } });
+    await this.auditService.record({ action: 'academic-calendar.week.deleted', entityType: 'AcademicCalendarWeek', entityId: id, before: existing, after: deleted });
+    return { data: deleted, message: 'Pekan Kaldik dihapus.' };
+  }
+
   async createAcademicCalendarEvent(dto: CreateAcademicCalendarEventDto) {
     const event = await this.validateAcademicCalendarEvent(dto);
     const created = await this.prisma.academicCalendarEvent.create({

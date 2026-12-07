@@ -28,6 +28,7 @@ import { SetTeacherSubjectsDto } from './dto/set-teacher-subjects.dto';
 import { SetTeacherSchoolYearAssignmentDto } from './dto/set-teacher-school-year-assignment.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
 import { UpdateSemesterDatesDto } from './dto/update-semester-dates.dto';
+import { UpsertAcademicCalendarWeekDto } from './dto/upsert-academic-calendar-week.dto';
 
 @Controller('academic')
 export class AcademicController {
@@ -81,6 +82,24 @@ export class AcademicController {
   @Get('calendar/events')
   getAcademicCalendarEvents(@Query('schoolYearId') schoolYearId?: string) {
     return this.academicService.getAcademicCalendarEvents(schoolYearId);
+  }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_CALENDAR_READ)
+  @Get('calendar/weeks')
+  getAcademicCalendarWeeks(@Query('schoolYearId') schoolYearId?: string, @Query('from') from?: string, @Query('to') to?: string) { return this.academicService.getAcademicCalendarWeeks(schoolYearId, from, to); }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_CALENDAR_MANAGE)
+  @Post('calendar/weeks')
+  upsertAcademicCalendarWeek(@Body() dto: UpsertAcademicCalendarWeekDto, @Req() request: RequestWithUser) {
+    if (!(request.user.roles ?? []).includes('operator_sekolah')) throw new ForbiddenException('Hanya Operator Sekolah yang dapat mengelola pekan Kaldik.');
+    return this.academicService.upsertAcademicCalendarWeek(dto);
+  }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_CALENDAR_MANAGE)
+  @Delete('calendar/weeks/:id')
+  deleteAcademicCalendarWeek(@Param('id') id: string, @Req() request: RequestWithUser) {
+    if (!(request.user.roles ?? []).includes('operator_sekolah')) throw new ForbiddenException('Hanya Operator Sekolah yang dapat mengelola pekan Kaldik.');
+    return this.academicService.deleteAcademicCalendarWeek(id);
   }
 
   @RequirePermissions(PERMISSIONS.ACADEMIC_CALENDAR_MANAGE)

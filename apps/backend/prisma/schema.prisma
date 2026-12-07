@@ -414,6 +414,7 @@ model SchoolYear {
   teachingPlans      TeachingPlan[]
   assessments        Assessment[]
   calendarEvents     AcademicCalendarEvent[]
+  calendarWeeks      AcademicCalendarWeek[]
   teacherAssignments TeacherSchoolYearAssignment[]
   extracurriculars Extracurricular[]
   createdAt          DateTime                      @default(now()) @db.Timestamptz(3)
@@ -472,6 +473,7 @@ model Semester {
   teachingPlans     TeachingPlan[]
   assessments       Assessment[]
   calendarEvents    AcademicCalendarEvent[]
+  calendarWeeks     AcademicCalendarWeek[]
   createdAt         DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
   deletedAt         DateTime? @db.Timestamptz(3)
@@ -529,6 +531,28 @@ model AcademicCalendarEvent {
   @@index([schoolYearId, startsAt, endsAt])
   @@index([semesterId])
   @@index([blocksAgenda])
+}
+
+
+model AcademicCalendarWeek {
+  id                 String      @id @default(uuid()) @db.Uuid
+  schoolYearId       String      @db.Uuid
+  semesterId         String?     @db.Uuid
+  monthKey           String      @db.VarChar(7)
+  weekNumber         Int
+  semesterWeekNumber Int?
+  startsAt           DateTime    @db.Date
+  endsAt             DateTime    @db.Date
+  isEffective        Boolean     @default(true)
+  description        String?
+  schoolYear         SchoolYear  @relation(fields: [schoolYearId], references: [id])
+  semester           Semester?   @relation(fields: [semesterId], references: [id])
+  createdAt          DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime    @updatedAt @db.Timestamptz(3)
+  deletedAt          DateTime?   @db.Timestamptz(3)
+  @@unique([schoolYearId, monthKey, weekNumber])
+  @@index([schoolYearId, startsAt, endsAt])
+  @@index([semesterId])
 }
 
 model Subject {

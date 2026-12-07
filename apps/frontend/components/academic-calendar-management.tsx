@@ -26,6 +26,7 @@ import {
 import { AcademicCalendarAnnualOverview } from './academic-calendar/annual-overview';
 import { AcademicCalendarEventList } from './academic-calendar/event-list';
 import { AcademicCalendarActivityDialog } from './academic-calendar/activity-dialog';
+import { AcademicCalendarWeekManager } from './academic-calendar/week-manager';
 
 export function AcademicCalendarManagement({ readOnly = false }: { readOnly?: boolean }) {
   const toast = useToast();
@@ -676,6 +677,8 @@ export function AcademicCalendarManagement({ readOnly = false }: { readOnly?: bo
         onSelectMonth={setMonthIndex}
         onSelectDate={setSelectedDate}
       />
+
+      <AcademicCalendarWeekManager schoolYearId={schoolYearId} readOnly={readOnly} />
 
       <AcademicCalendarEventList
         events={events}

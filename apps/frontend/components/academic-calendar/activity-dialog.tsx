@@ -274,7 +274,8 @@ export function AcademicCalendarActivityDialog({
                 </div>
               )}
               <label className={labelClass + ' sm:col-span-2'}>
-                Keterangan
+                Keterangan / rincian kegiatan
+                <span className="text-xs font-normal text-slate-500">Tuliskan tujuan, sasaran/peserta, dan rincian pelaksanaan agar informasi Kaldik mudah dipahami guru dan warga sekolah.</span>
                 <textarea
                   className={inputClass + ' min-h-20 resize-y'}
                   onChange={(event) =>
@@ -283,6 +284,7 @@ export function AcademicCalendarActivityDialog({
                       description: event.target.value,
                     }))
                   }
+                  placeholder="Contoh: ASAS Gasal untuk seluruh siswa kelas VII–IX. Pelaksanaan mengikuti jadwal asesmen yang ditetapkan sekolah."
                   value={form.description}
                 />
               </label>
