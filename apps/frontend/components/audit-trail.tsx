@@ -46,7 +46,7 @@ const actionTone: Record<string, string> = {
     'bg-sky-50 text-sky-700 border-sky-100 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/20',
 };
 
-const weekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const weekdays = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const monthLabel = (value: Date) =>
   new Intl.DateTimeFormat('id-ID', {
     month: 'long',
