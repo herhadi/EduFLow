@@ -659,7 +659,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-07 — Agenda Bulanan Guru
 
 - Menambahkan tampilan Agenda Bulanan pada menu Agenda guru tanpa mengubah alur Agenda Harian dan presensi.
-- Menyediakan pemilih bulan, filter lima pekan berdasarkan tanggal, serta panel agenda mingguan yang dapat dibuka dan ditutup.
+- Menyediakan pemilih bulan, filter pekan berdasarkan baris kalender Ahad–Sabtu, serta panel agenda mingguan yang dapat dibuka dan ditutup.
 - Menampilkan jadwal reguler yang belum digenerate sebagai rencana mengajar (read-only), tanpa membuka presensi sebelum agenda resmi tersedia.
-- Pembagian pekan menggunakan rentang tanggal tetap agar konsisten maksimal lima pekan; daftar menampilkan tanggal, jam, mata pelajaran, kelas, guru pengganti, dan status agenda/presensi.
+- Pembagian pekan mengikuti baris kalender Ahad–Sabtu sehingga jumlah pekan dinamis sesuai bulan (Desember 2026 memiliki lima pekan); daftar menampilkan tanggal, jam, mata pelajaran, kelas, guru pengganti, dan status agenda/presensi.
 - Menambahkan dukungan rentang tanggal pada endpoint agenda pribadi agar data satu bulan dimuat dalam satu permintaan dan tetap dibatasi pada guru yang login.

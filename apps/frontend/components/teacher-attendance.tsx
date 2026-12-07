@@ -385,9 +385,14 @@ export function TeacherAttendance() {
     );
   }
 
+  const [monthYear, monthNumber] = selectedMonth.split('-').map(Number);
+  const monthFirstDay = new Date(Date.UTC(monthYear, monthNumber - 1, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate();
+  const totalWeeks = Math.ceil((monthFirstDay + daysInMonth) / 7);
   const weeks = monthlyAgendas.reduce<Record<number, DailyAgenda[]>>((groups, agenda) => {
     const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
-    const week = Math.ceil(date.getUTCDate() / 7);
+    // Pekan mengikuti baris kalender Ahad-Sabtu, bukan rentang tanggal 1-7.
+    const week = Math.floor((date.getUTCDate() + monthFirstDay - 1) / 7) + 1;
     (groups[week] ??= []).push(agenda);
     return groups;
   }, {});
@@ -405,9 +410,9 @@ export function TeacherAttendance() {
       <SurfaceCard>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-bold">Bulan agenda<input className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" type="month" value={selectedMonth} onChange={(e) => { setSelectedMonth(e.target.value); setSelectedWeek('all'); setExpandedWeek(1); }} /></label>
-          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{[1,2,3,4,5].map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
+          <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{Array.from({ length: totalWeeks }, (_, index) => index + 1).map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
         </div>
-        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan dihitung berdasarkan tanggal: 1–7, 8–14, 15–21, 22–28, dan 29–akhir bulan.</p>
+        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan mengikuti baris kalender Ahad–Sabtu; jumlah pekan menyesuaikan kalender bulan yang dipilih.</p>
       </SurfaceCard>
       {monthlyLoading ? <p className="p-3 text-sm text-muted">Memuat agenda bulanan...</p> : null}
       {!monthlyLoading && !monthlyAgendas.length ? <EmptyState title="Agenda bulanan belum tersedia." description="Belum ada agenda mengajar untuk bulan yang dipilih." /> : null}
