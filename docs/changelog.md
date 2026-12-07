@@ -663,3 +663,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menampilkan jadwal reguler yang belum digenerate sebagai rencana mengajar (read-only), tanpa membuka presensi sebelum agenda resmi tersedia.
 - Pembagian pekan mengikuti baris kalender Ahad–Sabtu sehingga jumlah pekan dinamis sesuai bulan (Desember 2026 memiliki lima pekan); daftar menampilkan tanggal, jam, mata pelajaran, kelas, guru pengganti, dan status agenda/presensi.
 - Menambahkan dukungan rentang tanggal pada endpoint agenda pribadi agar data satu bulan dimuat dalam satu permintaan dan tetap dibatasi pada guru yang login.
+
+
+## 2026-12-07 — Pengecualian Agenda Bulanan untuk Akun Developer
+
+- Akun guru Developer dapat melihat proyeksi jadwal rutin pada Agenda Bulanan saat tanggal mengajar bertepatan dengan event Kalender Pendidikan yang memblokir agenda, khusus untuk pengujian.
+- Pengecualian dibatasi pada tampilan agenda bulanan akun Developer; tidak mengubah Kaldik, proses generate agenda resmi, maupun aturan akun guru lainnya.

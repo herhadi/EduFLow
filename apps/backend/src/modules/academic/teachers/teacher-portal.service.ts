@@ -226,7 +226,9 @@ export class TeacherPortalService {
         const semester = semesters.find((item) => item.startsAt <= day && item.endsAt >= day);
         if (!semester) continue;
         const blocked = calendarEvents.some((event) => event.schoolYearId === semester.schoolYearId && event.startsAt <= day && event.endsAt >= day);
-        if (blocked) continue;
+        // Pengecualian hanya untuk akun guru Developer saat pengujian agenda bulanan.
+        const isDeveloperTestAccount = teacher.name.trim().toLowerCase() === "developer";
+        if (blocked && !isDeveloperTestAccount) continue;
         for (const rawSchedule of schedules) {
           if (rawSchedule.schoolYearId !== semester.schoolYearId) continue;
           const schedule = getScheduleSnapshotAtDate(rawSchedule, day);
@@ -367,7 +369,7 @@ export class TeacherPortalService {
   private async getTeacherAccount(userId: string) {
     const teacher = await this.prisma.teacher.findFirst({
       where: { userId, deletedAt: null, isActive: true },
-      select: { id: true },
+      select: { id: true, name: true },
     });
 
     if (!teacher) {

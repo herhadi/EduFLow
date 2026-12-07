@@ -192,3 +192,8 @@ Jurnal dan presensi memiliki status independen. Submit jurnal tidak menyetujui p
 ## Agenda Bulanan Guru
 
 Menu Agenda menyediakan dua tampilan: Agenda Harian untuk membuka kelas dan menyelesaikan presensi seperti alur yang sudah ada, serta Agenda Bulanan untuk meninjau agenda mengajar per bulan. Agenda bulanan dapat difilter menjadi pekan berdasarkan baris kalender Ahad–Sabtu; jumlah pekan mengikuti posisi hari pertama dan jumlah hari pada bulan yang dipilih, dan setiap pekan dapat diperluas atau diringkas. Tampilan menggabungkan agenda yang sudah digenerate dengan jadwal reguler yang berlaku pada tanggal tersebut. Jadwal yang belum digenerate ditandai sebagai jadwal reguler dan tidak dapat digunakan untuk membuka presensi sampai agenda dibuat oleh operator.
+
+## Pengecualian Agenda untuk Akun Pengujian
+
+- Pada tampilan Agenda Bulanan, akun guru bernama Developer dapat melihat proyeksi jadwal rutin meskipun tanggalnya ditandai memblokir agenda pada Kalender Pendidikan. Pengecualian ini hanya untuk akun pengujian tersebut; tidak mengubah data Kalender Pendidikan maupun proses generate DailyAgenda.
+- Semua akun guru lainnya tetap mengikuti aturan blokir Kalender Pendidikan. Proyeksi jadwal tetap read-only dan tidak membuka presensi.
