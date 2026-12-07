@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { api, type Schedule } from '../lib/api';
 import { formatSchoolDate, getSchoolDayOfWeek } from '../lib/school-time';
+import { PrintPreview } from './print/print-preview';
 
 const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -75,6 +76,7 @@ function getCurrentDayOfWeek() {
 export function TeacherScheduleList() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [state, setState] = useState<'loading' | 'success' | 'error'>('loading');
+  const [previewOpen, setPreviewOpen] = useState(false);
   const currentDayOfWeek = useMemo(() => getCurrentDayOfWeek(), []);
 
   useEffect(() => {
@@ -149,8 +151,7 @@ export function TeacherScheduleList() {
         <p className="text-sm font-bold text-muted">Jadwal mengajar mingguan</p>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{schedules.length} sesi</span>
-          <button className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-brand-300 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text)]" onClick={exportExcel} type="button">Export Excel</button>
-          <button className="rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-700" onClick={exportPdf} type="button">Export PDF</button>
+          <button className="rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white" disabled={!schedules.length} onClick={() => setPreviewOpen(true)} type="button">Preview &amp; Cetak</button>
         </div>
       </div>
 
@@ -221,6 +222,7 @@ export function TeacherScheduleList() {
         <p className="rounded-[1.5rem] border border-blue-100 bg-white p-5 text-sm font-semibold text-muted sm:col-span-2 xl:col-span-3">Belum ada jadwal mengajar.</p>
       ) : null}
       </div>
+      {previewOpen ? <PrintPreview title="Jadwal Mengajar Saya" pages={[<div key="teacher-schedule-preview"><h1 className="mb-4 text-xl font-black">Jadwal Mengajar Mingguan</h1><p className="mb-4 text-xs">EduFlow - Dicetak {formatSchoolDate(new Date())}</p>{activeDays.map((day) => <section className="mb-5" key={day.dayOfWeek}><h2 className="mb-2 border-b pb-1 text-sm font-black">{day.label}</h2><table className="w-full border-collapse text-xs"><thead><tr><th className="border p-2 text-left">Waktu</th><th className="border p-2 text-left">Jam Pelajaran</th><th className="border p-2 text-left">Mata Pelajaran</th><th className="border p-2 text-left">Kelas</th><th className="border p-2 text-left">Ruang</th></tr></thead><tbody>{day.groups.map((group) => <tr key={group.id}><td className="border p-2">{group.startsAt}-{group.endsAt}</td><td className="border p-2">{getPeriodLabel(group)}</td><td className="border p-2">{group.subjectName}</td><td className="border p-2">{group.className}</td><td className="border p-2">{group.schedules[0]?.room ?? '-'}</td></tr>)}</tbody></table></section>)}</div>]} paperSize="F4_LANDSCAPE" paperId="teacher-weekly-schedule-preview" onClose={() => setPreviewOpen(false)} onDownloadExcel={exportExcel} /> : null}
     </section>
   );
 }
