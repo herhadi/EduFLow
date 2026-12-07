@@ -69,7 +69,10 @@ export function TeacherAttendance() {
   async function loadMonthly() {
     const [year, month] = selectedMonth.split('-').map(Number);
     if (!year || !month) return;
-    const from = `${selectedMonth}-01`;
+    const firstOfMonth = new Date(Date.UTC(year, month - 1, 1));
+    const daysSinceMonday = (firstOfMonth.getUTCDay() + 6) % 7;
+    const firstMonday = new Date(Date.UTC(year, month - 1, 1 - daysSinceMonday));
+    const from = firstMonday.toISOString().slice(0, 10);
     const to = `${selectedMonth}-${String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, '0')}`;
     setMonthlyLoading(true);
     try {
@@ -386,14 +389,25 @@ export function TeacherAttendance() {
   }
 
   const [monthYear, monthNumber] = selectedMonth.split('-').map(Number);
-  const monthFirstDay = new Date(Date.UTC(monthYear, monthNumber - 1, 1)).getUTCDay();
+  const firstOfMonth = new Date(Date.UTC(monthYear, monthNumber - 1, 1));
+  const daysSinceMonday = (firstOfMonth.getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate();
-  const totalWeeks = Math.ceil((monthFirstDay + daysInMonth) / 7);
+  const totalWeeks = Math.ceil((daysSinceMonday + daysInMonth) / 7);
+  const firstMonday = new Date(Date.UTC(monthYear, monthNumber - 1, 1 - daysSinceMonday));
+  const getWeekRangeLabel = (week: number) => {
+    const start = new Date(Date.UTC(firstMonday.getUTCFullYear(), firstMonday.getUTCMonth(), firstMonday.getUTCDate() + (week - 1) * 7));
+    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + 5));
+    const lastDayOfMonth = new Date(Date.UTC(monthYear, monthNumber, 0));
+    const visibleEnd = end > lastDayOfMonth ? lastDayOfMonth : end;
+    const format = (date: Date) => date.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+    return `${format(start)}–${format(visibleEnd)}`;
+  };
   const weeks = monthlyAgendas.reduce<Record<number, DailyAgenda[]>>((groups, agenda) => {
     const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
-    // Pekan mengikuti baris kalender Ahad-Sabtu, bukan rentang tanggal 1-7.
-    const week = Math.floor((date.getUTCDate() + monthFirstDay - 1) / 7) + 1;
-    (groups[week] ??= []).push(agenda);
+    // Pekan sekolah berjalan Senin-Sabtu; hari Minggu menjadi jeda antarpekan.
+    const daysFromFirstMonday = Math.floor((date.getTime() - firstMonday.getTime()) / 86400000);
+    const week = Math.floor(daysFromFirstMonday / 7) + 1;
+    if (week >= 1 && week <= totalWeeks) (groups[week] ??= []).push(agenda);
     return groups;
   }, {});
   const weekNumbers = Object.keys(weeks).map(Number).sort((a, b) => a - b);
@@ -412,12 +426,12 @@ export function TeacherAttendance() {
           <label className="grid gap-1 text-sm font-bold">Bulan agenda<input className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" type="month" value={selectedMonth} onChange={(e) => { setSelectedMonth(e.target.value); setSelectedWeek('all'); setExpandedWeek(1); }} /></label>
           <label className="grid gap-1 text-sm font-bold">Pekan ke-<select className="rounded-xl border bg-white px-3 py-2 dark:border-[var(--border)] dark:bg-[var(--surface-solid)]" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}><option value="all">Semua pekan</option>{Array.from({ length: totalWeeks }, (_, index) => index + 1).map((n) => <option key={n} value={n}>Pekan ke-{n}</option>)}</select></label>
         </div>
-        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan mengikuti baris kalender Ahad–Sabtu; jumlah pekan menyesuaikan kalender bulan yang dipilih.</p>
+        <p className="mt-2 text-xs text-muted">{monthlyAgendas.length} agenda mengajar · Pekan sekolah Senin–Sabtu; hari Minggu menjadi jeda antarpekan.</p>
       </SurfaceCard>
       {monthlyLoading ? <p className="p-3 text-sm text-muted">Memuat agenda bulanan...</p> : null}
       {!monthlyLoading && !monthlyAgendas.length ? <EmptyState title="Agenda bulanan belum tersedia." description="Belum ada agenda mengajar untuk bulan yang dipilih." /> : null}
       {!monthlyLoading && visibleWeeks.map((week) => <SurfaceCard key={week}>
-        <button className="flex w-full items-center justify-between text-left font-black" onClick={() => setExpandedWeek(expandedWeek === week ? 0 : week)} type="button"><span>Pekan ke-{week} · {weeks[week].length} agenda</span><span>{expandedWeek === week ? 'Tutup −' : 'Lihat +'}</span></button>
+        <button className="flex w-full items-center justify-between text-left font-black" onClick={() => setExpandedWeek(expandedWeek === week ? 0 : week)} type="button"><span>Pekan ke-{week} ({getWeekRangeLabel(week)}) · {weeks[week].length} agenda</span><span>{expandedWeek === week ? 'Tutup −' : 'Lihat +'}</span></button>
         {expandedWeek === week ? <div className="mt-3 space-y-2 border-t pt-3">{weeks[week].map((agenda) => {
           const date = new Date(`${agenda.date.slice(0, 10)}T00:00:00Z`);
           const label = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
