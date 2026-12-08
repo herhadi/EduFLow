@@ -1,3 +1,8 @@
+## 2026-12-08 — Perbaikan lapisan pratinjau lampiran
+
+- Dialog pratinjau lampiran dipindahkan ke portal pada `document.body` dengan z-index tertinggi agar toolbar dan tombol Tutup tetap dapat diakses saat PDF ditampilkan melalui iframe.
+- DOCX belum dirender langsung; browser tidak menyediakan penampil DOCX bawaan. Format ini tetap dapat diunggah, sedangkan pratinjau langsung saat ini mendukung PDF dan gambar JPG/JPEG, PNG, serta WebP.
+
 ## 2026-12-08 — Pratinjau lampiran Perangkat Ajar
 
 - Pratinjau lampiran pada halaman Guru → Perangkat Ajar dibuka di panel pratinjau dalam halaman, bukan memicu unduhan atau membuka tab baru.

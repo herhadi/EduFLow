@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -685,10 +686,10 @@ export function TeacherTeachingPlans() {
           </>
         ) : null}
       </div>
-      {attachmentPreview ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran">
-          <div className="flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+      {attachmentPreview ? createPortal((
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran">
+          <div className="relative z-10 flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
               <div className="min-w-0">
                 <p className="text-sm font-black text-slate-900 dark:text-slate-100">Pratinjau Berkas</p>
                 <p className="truncate text-xs text-muted">{attachmentPreview.name}</p>
@@ -698,7 +699,7 @@ export function TeacherTeachingPlans() {
                 setAttachmentPreview(null);
               }}>Tutup</Button>
             </div>
-            <div className="min-h-0 flex-1 bg-slate-100 dark:bg-slate-950">
+            <div className="relative z-0 min-h-0 flex-1 bg-slate-100 dark:bg-slate-950">
               {attachmentPreview.mimeType.startsWith('image/') ? (
                 <div className="flex h-full items-center justify-center overflow-auto p-3">
                   <img src={attachmentPreview.url} alt={attachmentPreview.name} className="max-h-full max-w-full object-contain" />
@@ -709,7 +710,7 @@ export function TeacherTeachingPlans() {
             </div>
           </div>
         </div>
-      ) : null}
+      ), document.body) : null}
     </section>
   );
 }
