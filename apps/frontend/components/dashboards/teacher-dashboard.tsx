@@ -11,7 +11,6 @@ import { UserAvatar } from '../ui/user-avatar';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { formatSchoolDate, getSchoolDateKey } from '../../lib/school-time';
 import { groupConsecutiveClassAgendas } from '../teacher-attendance/teacher-attendance-utils';
-import { TeacherWeeklySchedule } from './teacher-weekly-schedule';
 
 export function TeacherHome({
   currentUser,
@@ -217,16 +216,14 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           </p>
         ) : null}
 
-        <TeacherWeeklySchedule />
-
         <div className="mt-4 border-t border-slate-100 pt-3 dark:border-[var(--border)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-black text-slate-900 dark:text-[var(--text)]">
-                Agenda Harian
+                Agenda Hari Ini
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Agenda yang sudah digenerate untuk presensi. Jadwal rutin mingguan ditampilkan terpisah sebagai acuan.
+                Daftar ini berisi agenda yang sudah digenerate. Jadwal rutin mingguan ditampilkan terpisah dan tidak otomatis menjadi agenda atau presensi.
               </p>
             </div>
             <Link

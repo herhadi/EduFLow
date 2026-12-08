@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type Schedule } from '../lib/api';
 import { formatSchoolDate, getSchoolDayOfWeek } from '../lib/school-time';
 import { PrintPreview } from './print/print-preview';
+import { TeacherWeeklySchedule } from './dashboards/teacher-weekly-schedule';
 
 const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -155,73 +156,7 @@ export function TeacherScheduleList() {
         </div>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {activeDays.map((day) => {
-        const isToday = day.dayOfWeek === currentDayOfWeek;
-
-        return (
-          <details
-            className={[
-              'group rounded-2xl border p-3 shadow-sm transition',
-              isToday
-                ? 'border-brand-200 bg-blue-50/80 dark:border-blue-400/30 dark:bg-blue-400/10'
-                : 'border-blue-100 bg-white dark:border-[var(--border)] dark:bg-[var(--surface-solid)]',
-            ].join(' ')}
-            key={day.dayOfWeek}
-            open={isToday}
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-1 py-1 transition hover:bg-blue-50/70 dark:hover:bg-blue-400/10">
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="text-sm font-black text-slate-900 dark:text-[var(--text)]">{day.label}</span>
-                {isToday ? (
-                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-black text-white">
-                    Hari ini
-                  </span>
-                ) : null}
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
-                <span className="text-[11px] font-black text-muted">{day.groups.length} jadwal</span>
-                <span
-                  aria-hidden="true"
-                  className="grid grid-cols-1 gap-0.5 rounded-full border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900"
-                >
-                  <ChevronUp className="size-3 text-slate-300 transition group-open:text-brand-700 dark:text-slate-600 dark:group-open:text-blue-100" strokeWidth={3} />
-                  <ChevronDown className="size-3 text-brand-700 transition group-open:text-slate-300 dark:text-blue-100 dark:group-open:text-slate-600" strokeWidth={3} />
-                </span>
-              </span>
-            </summary>
-            <div className="mt-2 divide-y divide-slate-100">
-              {day.groups.map((group) => (
-                <div className="grid grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-2 py-2" key={group.id}>
-                  <div className="rounded-xl bg-brand-50 px-2 py-2 text-center">
-                    <p className="text-[11px] font-black text-brand-700">{group.startsAt}</p>
-                    <p className="mt-0.5 text-[9px] font-bold text-muted">{group.endsAt}</p>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-black text-slate-900">{group.subjectName}</p>
-                    <p className="mt-0.5 truncate text-xs font-semibold text-muted">{group.className}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <span
-                      className="max-w-24 truncate rounded-full bg-slate-50 px-2.5 py-1 text-[10px] font-black text-slate-600"
-                      title={group.className}
-                    >
-                      {group.className}
-                    </span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700">
-                      {getPeriodLabel(group)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </details>
-        );
-      })}
-      {!activeDays.length ? (
-        <p className="rounded-[1.5rem] border border-blue-100 bg-white p-5 text-sm font-semibold text-muted sm:col-span-2 xl:col-span-3">Belum ada jadwal mengajar.</p>
-      ) : null}
-      </div>
+      <TeacherWeeklySchedule schedules={schedules} />
       {previewOpen ? <PrintPreview title="Jadwal Mengajar Saya" pages={[<div key="teacher-schedule-preview"><h1 className="mb-4 text-xl font-black">Jadwal Mengajar Mingguan</h1><p className="mb-4 text-xs">EduFlow - Dicetak {formatSchoolDate(new Date())}</p>{activeDays.map((day) => <section className="mb-5" key={day.dayOfWeek}><h2 className="mb-2 border-b pb-1 text-sm font-black">{day.label}</h2><table className="w-full table-fixed border-collapse text-xs"><thead><tr><th className="border p-2 text-left">Waktu</th><th className="border p-2 text-left">Jam Pelajaran</th><th className="border p-2 text-left">Mata Pelajaran</th><th className="border p-2 text-left">Kelas</th><th className="border p-2 text-left">Ruang</th></tr></thead><tbody>{day.groups.map((group) => <tr key={group.id}><td className="break-words border p-2">{group.startsAt}-{group.endsAt}</td><td className="break-words border p-2">{getPeriodLabel(group)}</td><td className="break-words border p-2">{group.subjectName}</td><td className="break-words border p-2">{group.className}</td><td className="break-words border p-2">{group.schedules[0]?.room ?? '-'}</td></tr>)}</tbody></table></section>)}</div>]} paperSize="F4" paperId="teacher-weekly-schedule-preview" onClose={() => setPreviewOpen(false)} onDownloadExcel={exportExcel} /> : null}
     </section>
   );

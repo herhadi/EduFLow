@@ -687,3 +687,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-08 — Tampilkan jadwal mingguan pada dashboard guru
 - Dashboard guru menampilkan tabel jadwal rutin Senin–Sabtu secara lengkap, termasuk hari tanpa jadwal.
 - Hari berjalan diberi highlight dan label Hari ini; agenda harian hasil generate tetap ditampilkan terpisah.
+
+## 2026-12-08 — Pindahkan tabel jadwal mingguan ke halaman Jadwal Guru
+
+- Tabel jadwal Senin–Sabtu beserta penanda hari ini ditampilkan pada `/teacher/schedules`, bukan dashboard.
+- Dashboard kembali fokus pada ringkasan dan agenda harian; Preview & Cetak serta unduh Excel tetap tersedia pada halaman jadwal.
