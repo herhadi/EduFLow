@@ -1,6 +1,5 @@
 "use client";
 
-import type { Schedule } from "../../lib/api-types";
 import { getSchoolDateKey, getSchoolDayOfWeek } from "../../lib/school-time";
 
 const WEEK_DAYS = [
@@ -12,7 +11,23 @@ const WEEK_DAYS = [
   { value: 6, label: "Sabtu" },
 ];
 
-export function TeacherWeeklySchedule({ schedules }: { schedules: Schedule[] }) {
+type DayGroup = {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  periodNumbers: number[];
+  subjectName: string;
+  className: string;
+  schedules: { room?: string | null }[];
+};
+
+type ScheduleDay = {
+  dayOfWeek: number;
+  label: string;
+  groups: DayGroup[];
+};
+
+export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
   const today = getSchoolDateKey();
   const todayDay = getSchoolDayOfWeek(today);
 
@@ -20,101 +35,89 @@ export function TeacherWeeklySchedule({ schedules }: { schedules: Schedule[] }) 
 
   return (
     <section className="mt-2 dark:border-[var(--border)]">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Jadwal Mengajar Mingguan</h2><p className="mt-1 text-sm text-muted">Jadwal rutin Senin–Sabtu. Hari ini diberi penanda.</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{schedules.length} sesi</span></div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Jadwal Mengajar Mingguan</h2><p className="mt-1 text-sm text-muted">Jadwal rutin Senin–Sabtu. Hari ini diberi penanda.</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{days.reduce((total, day) => total + day.groups.length, 0)} sesi</span></div>
 
-      {true ? (
-        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 dark:border-[var(--border)]">
-          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-muted dark:bg-[var(--surface-soft)]">
-              <tr>
-                <th className="px-3 py-2.5">Hari</th>
-                <th className="px-3 py-2.5">Waktu</th>
-                <th className="px-3 py-2.5">Jam</th>
-                <th className="px-3 py-2.5">Mata Pelajaran</th>
-                <th className="px-3 py-2.5">Kelas</th>
-                <th className="px-3 py-2.5">Ruang</th>
-              </tr>
-            </thead>
-            {WEEK_DAYS.map((day) => {
-              const items = schedules
-                .filter((schedule) => schedule.dayOfWeek === day.value)
-                .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-              const isToday = todayDay === day.value;
-              const dayClass = isToday
-                ? "bg-blue-50/80 dark:bg-blue-400/10"
-                : "bg-white dark:bg-[var(--surface-solid)]";
-              const labelClass = isToday
-                ? "text-brand-700 dark:text-blue-100"
-                : "text-slate-700 dark:text-[var(--text)]";
-
-              return (
-                <tbody key={day.value} className={dayClass}>
-                  {items.length ? (
-                    items.map((schedule, index) => (
-                      <tr
-                        key={schedule.id}
-                        className="border-t border-slate-100 dark:border-[var(--border)]"
-                      >
-                        {index === 0 ? (
-                          <td
-                            rowSpan={items.length}
-                            className={
-                              "px-3 py-2.5 align-top font-bold " + labelClass
-                            }
-                          >
-                            <span className="inline-flex items-center gap-1.5">
-                              {day.label}
-                              {isToday ? (
-                                <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-black text-white">
-                                  Hari ini
-                                </span>
-                              ) : null}
-                            </span>
-                          </td>
-                        ) : null}
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-700 dark:text-[var(--text)]">
-                          {schedule.startsAt.slice(0, 5)}–
-                          {schedule.endsAt.slice(0, 5)}
-                        </td>
-                        <td className="px-3 py-2.5 text-muted">
-                          {schedule.timeSlot?.periodNumber
-                            ? "Ke-" + schedule.timeSlot.periodNumber
-                            : "—"}
-                        </td>
-                        <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-[var(--text)]">
-                          {schedule.subject.name}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-[var(--text)]">
-                          {schedule.class.name}
-                        </td>
-                        <td className="px-3 py-2.5 text-muted">
-                          {schedule.room || "—"}
-                        </td>
+      {days.filter((day) => day.groups.length > 0).length ? (
+        <div className="space-y-4">
+          {days.filter((day) => day.groups.length > 0).map((day) => {
+            const isToday = todayDay === day.dayOfWeek;
+            return (
+              <section
+                key={day.dayOfWeek}
+                className={
+                  "overflow-hidden rounded-xl border dark:border-[var(--border)] " +
+                  (isToday
+                    ? "border-blue-300 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-950/20"
+                    : "border-slate-200 bg-white dark:bg-[var(--surface-solid)]")
+                }
+              >
+                <div
+                  className={
+                    "flex items-center justify-between gap-2 px-3 py-2 " +
+                    (isToday
+                      ? "bg-blue-100/80 dark:bg-blue-900/40"
+                      : "bg-slate-50 dark:bg-[var(--surface-soft)]")
+                  }
+                >
+                  <h3 className="text-sm font-black text-slate-900 dark:text-[var(--text)]">
+                    {day.label}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    {isToday ? (
+                      <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-black text-white">
+                        Hari ini
+                      </span>
+                    ) : null}
+                    <span className="text-xs font-semibold text-muted">
+                      {day.groups.length} sesi
+                    </span>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[620px] border-collapse text-sm">
+                    <thead className="bg-slate-50/70 text-[11px] font-bold uppercase tracking-wide text-muted dark:bg-[var(--surface-soft)]">
+                      <tr>
+                        <th className="w-32 px-3 py-2 text-left">Waktu</th>
+                        <th className="w-32 px-3 py-2 text-left">Jam Pelajaran</th>
+                        <th className="px-3 py-2 text-left">Mata Pelajaran</th>
+                        <th className="w-28 px-3 py-2 text-left">Kelas</th>
+                        <th className="w-24 px-3 py-2 text-left">Ruang</th>
                       </tr>
-                    ))
-                  ) : (
-                    <tr className="border-t border-slate-100 dark:border-[var(--border)]">
-                      <td className={"px-3 py-2.5 font-bold " + labelClass}>
-                        <span className="inline-flex items-center gap-1.5">
-                          {day.label}
-                          {isToday ? (
-                            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-black text-white">
-                              Hari ini
-                            </span>
-                          ) : null}
-                        </span>
-                      </td>
-                      <td colSpan={5} className="px-3 py-2.5 text-muted">
-                        Tidak ada jadwal mengajar
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              );
-            })}
-          </table>
+                    </thead>
+                    <tbody>
+                      {day.groups.map((group) => (
+                        <tr key={group.id} className="border-t border-slate-100 dark:border-[var(--border)]">
+                          <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-700 dark:text-[var(--text)]">
+                            {group.startsAt.slice(0, 5)}–{group.endsAt.slice(0, 5)}
+                          </td>
+                          <td className="px-3 py-2.5 text-muted">
+                            {group.periodNumbers.length
+                              ? "Ke-" + group.periodNumbers.join(", ")
+                              : "Jam aktif"}
+                          </td>
+                          <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-[var(--text)]">
+                            {group.subjectName}
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-[var(--text)]">
+                            {group.className}
+                          </td>
+                          <td className="px-3 py-2.5 text-muted">
+                            {group.schedules[0]?.room || "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            );
+          })}
         </div>
-      ) : null}
+      ) : (
+        <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-muted dark:border-[var(--border)]">
+          Belum ada jadwal mengajar pada minggu ini.
+        </p>
+      )}
     </section>
   );
 }

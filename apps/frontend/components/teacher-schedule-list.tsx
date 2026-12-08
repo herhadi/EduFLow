@@ -156,7 +156,7 @@ export function TeacherScheduleList() {
         </div>
       </div>
 
-      <TeacherWeeklySchedule schedules={schedules} />
+      <TeacherWeeklySchedule days={schedulesByDay} />
       {previewOpen ? <PrintPreview title="Jadwal Mengajar Saya" pages={[<div key="teacher-schedule-preview"><h1 className="mb-4 text-xl font-black">Jadwal Mengajar Mingguan</h1><p className="mb-4 text-xs">EduFlow - Dicetak {formatSchoolDate(new Date())}</p>{activeDays.map((day) => <section className="mb-5" key={day.dayOfWeek}><h2 className="mb-2 border-b pb-1 text-sm font-black">{day.label}</h2><table className="w-full table-fixed border-collapse text-xs"><thead><tr><th className="border p-2 text-left">Waktu</th><th className="border p-2 text-left">Jam Pelajaran</th><th className="border p-2 text-left">Mata Pelajaran</th><th className="border p-2 text-left">Kelas</th><th className="border p-2 text-left">Ruang</th></tr></thead><tbody>{day.groups.map((group) => <tr key={group.id}><td className="break-words border p-2">{group.startsAt}-{group.endsAt}</td><td className="break-words border p-2">{getPeriodLabel(group)}</td><td className="break-words border p-2">{group.subjectName}</td><td className="break-words border p-2">{group.className}</td><td className="break-words border p-2">{group.schedules[0]?.room ?? '-'}</td></tr>)}</tbody></table></section>)}</div>]} paperSize="F4" paperId="teacher-weekly-schedule-preview" onClose={() => setPreviewOpen(false)} onDownloadExcel={exportExcel} /> : null}
     </section>
   );

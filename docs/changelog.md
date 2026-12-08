@@ -692,3 +692,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 
 - Tabel jadwal Senin–Sabtu beserta penanda hari ini ditampilkan pada `/teacher/schedules`, bukan dashboard.
 - Dashboard kembali fokus pada ringkasan dan agenda harian; Preview & Cetak serta unduh Excel tetap tersedia pada halaman jadwal.
+
+## 2026-12-08 — Kelompokkan jadwal guru per hari
+
+- Halaman  menampilkan tabel terpisah untuk setiap hari yang memiliki jadwal, mengikuti pola matriks per hari pada halaman Opsek.
+- Setiap tabel menampilkan waktu, jam pelajaran, mata pelajaran, kelas, dan ruang; hari ini diberi penanda.
