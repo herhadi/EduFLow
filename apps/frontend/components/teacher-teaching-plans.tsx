@@ -427,7 +427,7 @@ export function TeacherTeachingPlans() {
               <p className="min-w-0 break-words text-xs font-semibold text-muted">
                 {attachment.name} · {formatFileSize(attachment.size)}
               </p>
-              <Button size="sm" variant="outline" disabled={previewingAttachment} onClick={() => void previewSelectedAttachment(attachment)}>
+              <Button size="sm" className={previewingAttachment ? 'disabled:border-blue-700 disabled:bg-blue-600 disabled:text-white dark:disabled:border-blue-500 dark:disabled:bg-blue-600 dark:disabled:text-white' : undefined} variant={previewingAttachment ? 'info' : 'outline'} disabled={previewingAttachment} onClick={() => void previewSelectedAttachment(attachment)}>
                 {previewingAttachment ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Menyiapkan...</> : 'Pratinjau'}
               </Button>
             </div>
@@ -519,10 +519,10 @@ export function TeacherTeachingPlans() {
                         ) : null}
                       </div>
                       <Button
-                        className="w-full sm:w-auto"
+                        className={previewingAttachment ? 'w-full sm:w-auto disabled:border-blue-700 disabled:bg-blue-600 disabled:text-white dark:disabled:border-blue-500 dark:disabled:bg-blue-600 dark:disabled:text-white' : 'w-full sm:w-auto'}
                         disabled={!hasPlanAttachment(plan) || previewingAttachment}
                         onClick={() => void openAttachment(plan)}
-                        variant="outline"
+                        variant={previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? 'info' : 'outline'}
                       >
                         {previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan pratinjau...</> : plan.type === 'TEACHING_BOOK' ? 'Pratinjau Foto' : 'Pratinjau Dokumen'}
                       </Button>
@@ -614,11 +614,11 @@ export function TeacherTeachingPlans() {
                             ) : null}
                           </div>
                           <Button
-                            className="w-full sm:w-auto"
+                            className={previewingAttachment ? 'w-full sm:w-auto disabled:border-blue-700 disabled:bg-blue-600 disabled:text-white dark:disabled:border-blue-500 dark:disabled:bg-blue-600 dark:disabled:text-white' : 'w-full sm:w-auto'}
                             disabled={previewingAttachment}
                             onClick={() => void openAttachment(plan)}
                             size="sm"
-                            variant="outline"
+                            variant={previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? 'info' : 'outline'}
                           >
                             {previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan pratinjau...</> : plan.type === 'TEACHING_BOOK' ? 'Pratinjau Foto' : 'Pratinjau Dokumen'}
                           </Button>

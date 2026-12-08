@@ -137,9 +137,10 @@ export function PrincipalTeachingPlanReview() {
                   ) : null}
                 </div>
                 <Button
+                  className={previewingAttachmentId === plan.id ? 'disabled:border-blue-700 disabled:bg-blue-600 disabled:text-white dark:disabled:border-blue-500 dark:disabled:bg-blue-600 dark:disabled:text-white' : undefined}
                   onClick={() => void openAttachment(plan)}
                   disabled={previewingAttachmentId === plan.id}
-                  variant="outline"
+                  variant={previewingAttachmentId === plan.id ? 'info' : 'outline'}
                 >
                   {previewingAttachmentId === plan.id ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan...</> : plan.type === 'TEACHING_BOOK' ? 'Buka Foto' : 'Buka Dokumen'}
                 </Button>

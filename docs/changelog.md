@@ -1,7 +1,7 @@
 ## 2026-12-08 — Indikator proses pratinjau DOCX
 
 - Tombol pratinjau menampilkan spinner dan teks proses selama konversi DOCX berlangsung. Tombol dinonaktifkan sementara untuk mencegah klik berulang yang memicu permintaan konversi ganda.
-- Indikator diterapkan pada pratinjau berkas baru, lampiran tersimpan di halaman Guru (termasuk kartu pengajuan dan riwayat), serta review Kepala Sekolah.
+- Indikator diterapkan pada pratinjau berkas baru, lampiran tersimpan di halaman Guru (termasuk kartu pengajuan dan riwayat), serta review Kepala Sekolah. Tombol berubah menjadi biru selama proses agar status lebih mudah terlihat.
 
 ## 2026-12-08 — Perbaikan lapisan dan pratinjau DOCX
 
