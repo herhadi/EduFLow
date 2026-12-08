@@ -1,4 +1,4 @@
-import { request, upload } from '../api-client';
+import { request, requestBlob, upload, uploadBlob } from '../api-client';
 import type { ApiResponse, TeachingPlan, TeachingPlanRevisionPriority, TeachingPlanType } from '../api-types';
 
 export const planningApi = {
@@ -9,8 +9,10 @@ export const planningApi = {
     upload<ApiResponse<TeachingPlan>>(`/academic-planning/${id}/attachment`, file),
   getTeachingPlanAttachmentUrl: (id: string) =>
     request<ApiResponse<{ url: string }>>(`/academic-planning/${id}/attachment-url`),
-  getTeachingPlanAttachmentPreviewUrl: (id: string) =>
-    request<ApiResponse<{ url: string }>>(`/academic-planning/${id}/attachment-preview-url`),
+  previewTeachingPlanDocx: (file: File) =>
+    uploadBlob('/academic-planning/attachment-preview', file),
+  getTeachingPlanAttachmentPreview: (id: string) =>
+    requestBlob(`/academic-planning/${id}/attachment-preview`),
   getTeachingPlanReviewQueue: () =>
     request<ApiResponse<TeachingPlan[]>>('/academic-planning/review-queue'),
   reviewTeachingPlan: (id: string, payload: {

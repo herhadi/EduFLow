@@ -174,9 +174,15 @@ export function TeacherTeachingPlans() {
     }
   }
 
-  function previewSelectedAttachment(file: File) {
+  async function previewSelectedAttachment(file: File) {
     if (file.name.toLowerCase().endsWith('.docx')) {
-      toast.warning('Unggah DOCX terlebih dahulu agar server dapat mengonversinya menjadi PDF untuk pratinjau.');
+      try {
+        const pdf = await api.previewTeachingPlanDocx(file);
+        const previewUrl = URL.createObjectURL(pdf);
+        setAttachmentPreview({ url: previewUrl, name: file.name, mimeType: 'application/pdf', revokeUrl: true });
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'DOCX gagal dipratinjau.');
+      }
       return;
     }
     if (!isInlinePreviewSupported(file.name, file.type)) {
@@ -190,7 +196,13 @@ export function TeacherTeachingPlans() {
   async function openAttachment(plan: TeachingPlan) {
     try {
       const isDocx = plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      const response = isDocx ? await api.getTeachingPlanAttachmentPreviewUrl(plan.id) : await api.getTeachingPlanAttachmentUrl(plan.id);
+      if (isDocx) {
+        const pdf = await api.getTeachingPlanAttachmentPreview(plan.id);
+        const previewUrl = URL.createObjectURL(pdf);
+        setAttachmentPreview({ url: previewUrl, name: plan.attachmentName ?? 'Lampiran perangkat ajar', mimeType: 'application/pdf', revokeUrl: true });
+        return;
+      }
+      const response = await api.getTeachingPlanAttachmentUrl(plan.id);
       if (!isInlinePreviewSupported(plan.attachmentName ?? '', plan.attachmentMimeType ?? '')) {
         toast.warning('Berkas ini belum termasuk format yang disetujui untuk pratinjau langsung. Silakan unggah versi PDF atau gambar JPG, PNG maupun WebP.', 'Format Pratinjau Tidak Didukung');
         return;
@@ -409,8 +421,7 @@ export function TeacherTeachingPlans() {
             </div>
           ) : null}
           <p className="mt-2 text-xs text-muted">
-            Format yang disetujui untuk pratinjau langsung: <strong>PDF, JPG/JPEG, PNG, dan WebP</strong>.
-            DOCX tetap dapat diunggah, tetapi belum mendukung pratinjau langsung.
+            Format pratinjau: <strong>DOCX, PDF, JPG/JPEG, PNG, dan WebP</strong>. DOCX dikonversi sementara saat pratinjau.
           </p>
           <FormField className="mt-3" label="Keterangan">
             <textarea
@@ -629,8 +640,7 @@ export function TeacherTeachingPlans() {
                             type="file"
                           />
                           <p className="text-xs text-muted">
-                            Format pratinjau: <strong>{plan.type === 'TEACHING_BOOK' ? 'JPG/JPEG, PNG, WebP' : 'PDF'}</strong>.
-                            DOCX dapat diunggah, tetapi belum dapat dipratinjau langsung.
+                            Format pratinjau: <strong>{plan.type === 'TEACHING_BOOK' ? 'JPG/JPEG, PNG, WebP' : 'DOCX dan PDF'}</strong>.
                           </p>
                           {selectedAttachments[plan.id] ? (
                             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">

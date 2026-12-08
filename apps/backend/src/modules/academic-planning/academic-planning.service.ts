@@ -111,7 +111,6 @@ export class AcademicPlanningService {
 
     if (existing.attachmentKey) {
       try {
-        await this.storage.delete(existing.attachmentKey + '.preview.pdf').catch(() => undefined);
         await this.storage.delete(existing.attachmentKey);
       } catch (error) {
         this.logger.warn(`Dokumen lama gagal dihapus dari storage: ${error instanceof Error ? error.message : 'unknown error'}`);
@@ -126,67 +125,56 @@ export class AcademicPlanningService {
     };
   }
 
-  async getAttachmentPreviewUrl(userId: string, id: string, permissions: string[]) {
+  async previewDocxFile(buffer: Buffer, originalName: string): Promise<Buffer> {
+    if (!originalName.toLowerCase().endsWith('.docx') || !buffer.length) {
+      throw new BadRequestException('Pilih dokumen DOCX yang valid');
+    }
+    return this.convertDocxToPdf(buffer, originalName);
+  }
+
+  async previewSavedAttachment(userId: string, id: string, permissions: string[]): Promise<Buffer> {
     const plan = await this.prisma.teachingPlan.findFirst({ where: { id, deletedAt: null } });
     if (!plan) throw new NotFoundException('Perangkat ajar tidak ditemukan');
-
     const canReview = permissions.includes(PERMISSIONS.TEACHING_PLAN_REVIEW);
     if (!canReview) {
       const teacher = await this.getTeacher(userId);
       if (plan.teacherId !== teacher.id) throw new NotFoundException('Perangkat ajar tidak ditemukan');
     }
     if (!plan.attachmentKey || !plan.attachmentName || plan.attachmentMimeType !== DOCX_MIME_TYPE) {
-      throw new BadRequestException('Pratinjau konversi hanya tersedia untuk lampiran DOCX tersimpan');
+      throw new BadRequestException('Pratinjau konversi hanya tersedia untuk lampiran DOCX');
     }
+    const sourceBuffer = await this.storage.downloadObject(plan.attachmentKey);
+    return this.convertDocxToPdf(sourceBuffer, plan.attachmentName);
+  }
 
-    const previewKey = plan.attachmentKey + '.preview.pdf';
+  private async convertDocxToPdf(buffer: Buffer, originalName: string): Promise<Buffer> {
+    const tempDir = await mkdtemp(join(tmpdir(), 'eduflow-docx-'));
+    const safeBaseName = basename(originalName, extname(originalName)).replace(/[^a-zA-Z0-9_-]/g, '_') || 'document';
+    const sourcePath = join(tempDir, safeBaseName + '.docx');
+    const outputPath = join(tempDir, safeBaseName + '.pdf');
     try {
-      await this.storage.downloadObject(previewKey);
-    } catch {
-      const sourceBuffer = await this.storage.downloadObject(plan.attachmentKey);
-      const tempDir = await mkdtemp(join(tmpdir(), 'eduflow-docx-'));
-      const sourcePath = join(tempDir, 'source.docx');
-      const outputPath = join(tempDir, 'source.pdf');
-      try {
-        await writeFile(sourcePath, sourceBuffer);
-        await new Promise<void>((resolve, reject) => {
-          execFile('soffice', [
-            '--headless',
-            '-env:UserInstallation=file://' + join(tempDir, 'lo-profile'),
-            '--convert-to', 'pdf',
-            '--outdir', tempDir,
-            sourcePath,
-          ], { timeout: 60_000, maxBuffer: 5 * 1024 * 1024 }, (error) => {
-            if (error) reject(error);
-            else resolve();
-          });
+      await writeFile(sourcePath, buffer);
+      await new Promise<void>((resolve, reject) => {
+        execFile('soffice', [
+          '--headless',
+          '-env:UserInstallation=file://' + join(tempDir, 'lo-profile'),
+          '--convert-to', 'pdf',
+          '--outdir', tempDir,
+          sourcePath,
+        ], { timeout: 60_000, maxBuffer: 5 * 1024 * 1024 }, (error) => {
+          if (error) reject(error);
+          else resolve();
         });
-        const pdfBuffer = await readFile(outputPath);
-        if (!pdfBuffer.length) throw new Error('Hasil konversi DOCX kosong');
-        await this.storage.upload({
-          buffer: pdfBuffer,
-          key: previewKey,
-          name: basename(plan.attachmentName, extname(plan.attachmentName)) + '.pdf',
-          mimeType: PDF_MIME_TYPE,
-          disposition: 'inline',
-        });
-      } catch (error) {
-        this.logger.error('Konversi DOCX gagal untuk perangkat ajar ' + id + ': ' + (error instanceof Error ? error.message : 'unknown error'));
-        throw new BadRequestException('DOCX belum dapat dikonversi. Periksa kembali dokumen atau unggah ulang dalam format PDF.');
-      } finally {
-        await rm(tempDir, { recursive: true, force: true });
-      }
+      });
+      const pdfBuffer = await readFile(outputPath);
+      if (!pdfBuffer.length) throw new Error('Hasil konversi DOCX kosong');
+      return pdfBuffer;
+    } catch (error) {
+      this.logger.error('Konversi DOCX gagal: ' + (error instanceof Error ? error.message : 'unknown error'));
+      throw new BadRequestException('DOCX belum dapat dikonversi. Periksa kembali dokumen atau simpan sebagai PDF.');
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
     }
-
-    const previewName = basename(plan.attachmentName, extname(plan.attachmentName)) + '.pdf';
-    return {
-      data: {
-        url: await this.storage.createDownloadUrl(previewKey, previewName, {
-          contentType: PDF_MIME_TYPE,
-          disposition: 'inline',
-        }),
-      },
-    };
   }
 
   async getAttachmentUrl(userId: string, id: string, permissions: string[]) {

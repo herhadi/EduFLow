@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
@@ -45,9 +46,27 @@ export class AcademicPlanningController {
   }
 
   @RequirePermissions(PERMISSIONS.TEACHING_PLAN_READ)
-  @Get(':id/attachment-preview-url')
-  getAttachmentPreviewUrl(@Req() request: RequestWithUser, @Param('id') id: string) {
-    return this.service.getAttachmentPreviewUrl(request.user.id, id, request.user.permissions ?? []);
+  @Post('attachment-preview')
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_request, file, callback) => {
+      const isDocx = file.originalname.toLowerCase().endsWith('.docx') && file.mimetype === DOCX_MIME_TYPE;
+      callback(isDocx ? null : new BadRequestException('Pilih dokumen DOCX yang valid'), isDocx);
+    },
+  }))
+  async previewSelectedAttachment(@UploadedFile() file: { buffer: Buffer; originalname: string; mimetype: string } | undefined, @Res() response: Response) {
+    if (!file) throw new BadRequestException('Dokumen DOCX wajib dipilih');
+    const pdf = await this.service.previewDocxFile(file.buffer, file.originalname);
+    response.set({ 'Content-Type': PDF_MIME_TYPE, 'Content-Disposition': 'inline', 'Cache-Control': 'no-store' });
+    response.send(pdf);
+  }
+
+  @RequirePermissions(PERMISSIONS.TEACHING_PLAN_READ)
+  @Get(':id/attachment-preview')
+  async getAttachmentPreview(@Req() request: RequestWithUser, @Param('id') id: string, @Res() response: Response) {
+    const pdf = await this.service.previewSavedAttachment(request.user.id, id, request.user.permissions ?? []);
+    response.set({ 'Content-Type': PDF_MIME_TYPE, 'Content-Disposition': 'inline', 'Cache-Control': 'no-store' });
+    response.send(pdf);
   }
 
   @RequirePermissions(PERMISSIONS.TEACHING_PLAN_READ)

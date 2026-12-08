@@ -97,6 +97,52 @@ export async function upload<T>(
   return response.json() as Promise<T>;
 }
 
+export async function uploadBlob(path: string, file: File): Promise<Blob> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const token = typeof window === 'undefined' ? undefined : localStorage.getItem('accessToken');
+  const response = await fetch(`${getApiUrl()}${path}`, {
+    method: 'POST',
+    body: formData,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 401) {
+    clearSessionAndRedirect();
+    throw new Error('Session berakhir. Silakan login ulang.');
+  }
+  if (!response.ok) {
+    let message = `Pratinjau gagal: ${response.status}`;
+    try {
+      const body = (await response.json()) as { message?: string | string[] };
+      const detail = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+      if (detail) message = detail;
+    } catch { /* gunakan pesan fallback */ }
+    throw new Error(message);
+  }
+  return response.blob();
+}
+
+export async function requestBlob(path: string): Promise<Blob> {
+  const token = typeof window === 'undefined' ? undefined : localStorage.getItem('accessToken');
+  const response = await fetch(`${getApiUrl()}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 401) {
+    clearSessionAndRedirect();
+    throw new Error('Session berakhir. Silakan login ulang.');
+  }
+  if (!response.ok) {
+    let message = `Pratinjau gagal: ${response.status}`;
+    try {
+      const body = (await response.json()) as { message?: string | string[] };
+      const detail = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+      if (detail) message = detail;
+    } catch { /* gunakan pesan fallback */ }
+    throw new Error(message);
+  }
+  return response.blob();
+}
+
 export async function download(path: string) {
   const token = localStorage.getItem('accessToken');
   const response = await fetch(`${getApiUrl()}${path}`, {

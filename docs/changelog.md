@@ -1,14 +1,13 @@
 ## 2026-12-08 — Perbaikan lapisan dan pratinjau DOCX
 
 - Lapisan dialog pratinjau lampiran disesuaikan ke z-index 130, sedikit di atas header aplikasi (z-index 120), tanpa nilai ekstrem.
-- Lampiran DOCX yang sudah tersimpan dapat dikonversi di backend menggunakan LibreOffice headless menjadi PDF pratinjau. PDF hasil konversi disimpan sebagai cache di object storage; file DOCX asli dan alur unggah tidak berubah. Cache pratinjau dibersihkan saat lampiran asli diganti.
-- Guru dan Kepala Sekolah menggunakan endpoint pratinjau yang sama; DOCX yang baru dipilih perlu diunggah terlebih dahulu sebelum dapat dikonversi.
+- DOCX yang baru dipilih maupun yang sudah tersimpan dapat langsung dipratinjau: backend mengonversinya sementara dengan LibreOffice headless dan mengirim PDF ke browser tanpa mengunggah atau menyimpan hasil konversi secara permanen. File sementara di server dibersihkan setelah konversi.
 
 ## 2026-12-08 — Pratinjau lampiran Perangkat Ajar
 
 - Pratinjau lampiran pada halaman Guru → Perangkat Ajar dibuka di panel pratinjau dalam halaman, bukan memicu unduhan atau membuka tab baru.
-- Format yang disetujui untuk pratinjau langsung: PDF, JPG/JPEG, PNG, dan WebP. PDF ditampilkan melalui penampil dokumen, sedangkan gambar ditampilkan dengan ukuran menyesuaikan area pratinjau.
-- File yang baru dipilih langsung dapat dipratinjau untuk PDF dan gambar; DOCX yang baru dipilih harus diunggah lebih dahulu agar dapat dikonversi di server.
+- Format pratinjau langsung: DOCX, PDF, JPG/JPEG, PNG, dan WebP. DOCX dikonversi sementara menjadi PDF; PDF ditampilkan melalui penampil dokumen, sedangkan gambar ditampilkan dengan ukuran menyesuaikan area pratinjau.
+- DOCX, PDF, dan gambar yang baru dipilih dapat dipratinjau sebelum disimpan; konversi DOCX berlangsung sementara di backend.
 - Berkas yang baru dipilih maupun lampiran yang sudah tersimpan menggunakan panel pratinjau yang sama.
 
 ## 2026-12-07 — Pembatasan hak akses Kalender Pendidikan (Kaldik)
