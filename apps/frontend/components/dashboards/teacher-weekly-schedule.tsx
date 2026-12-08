@@ -30,16 +30,20 @@ type ScheduleDay = {
 export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
   const today = getSchoolDateKey();
   const todayDay = getSchoolDayOfWeek(today);
-
-
+  const weekDays = WEEK_DAYS.map((weekday) => ({
+    dayOfWeek: weekday.value,
+    label: weekday.label,
+    groups: days.find((day) => day.dayOfWeek === weekday.value)?.groups ?? [],
+  }));
+  const totalSessions = weekDays.reduce((total, day) => total + day.groups.length, 0);
 
   return (
     <section className="mt-2 dark:border-[var(--border)]">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Jadwal Mengajar Mingguan</h2><p className="mt-1 text-sm text-muted">Jadwal rutin Senin–Sabtu. Hari ini diberi penanda.</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{days.reduce((total, day) => total + day.groups.length, 0)} sesi</span></div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Jadwal Mengajar Mingguan</h2><p className="mt-1 text-sm text-muted">Seluruh hari sekolah ditampilkan Senin–Sabtu, termasuk hari tanpa jadwal.</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{totalSessions} sesi</span></div>
 
-      {days.filter((day) => day.groups.length > 0).length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {days.filter((day) => day.groups.length > 0).map((day) => {
+      {weekDays.length ? (
+        <div className="grid auto-rows-fr gap-4 md:grid-cols-2">
+          {weekDays.map((day) => {
             const isToday = todayDay === day.dayOfWeek;
             return (
               <section
@@ -106,6 +110,13 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
                           </td>
                         </tr>
                       ))}
+                      {day.groups.length === 0 ? (
+                        <tr>
+                          <td className="px-3 py-5 text-center text-sm italic text-muted" colSpan={5}>
+                            Tidak ada jadwal mengajar
+                          </td>
+                        </tr>
+                      ) : null}
                     </tbody>
                   </table>
                 </div>
@@ -113,11 +124,7 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
             );
           })}
         </div>
-      ) : (
-        <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-muted dark:border-[var(--border)]">
-          Belum ada jadwal mengajar pada minggu ini.
-        </p>
-      )}
+      ) : null}
     </section>
   );
 }

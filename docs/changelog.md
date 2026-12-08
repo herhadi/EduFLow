@@ -699,3 +699,5 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Setiap tabel menampilkan waktu, jam pelajaran, mata pelajaran, kelas, dan ruang; hari ini diberi penanda.
 
 - Tampilan jadwal mengajar guru disusun dalam dua grid pada layar menengah ke atas. Seluruh pratinjau cetak terpusat menampilkan identitas EduFlow dan tanggal cetak di pojok kiri bawah setiap halaman.
+
+- Jadwal mengajar mingguan guru selalu menampilkan Senin–Sabtu, termasuk hari tanpa sesi. Grid dua kolom menggunakan tinggi baris seragam agar kartu kiri dan kanan sejajar.
