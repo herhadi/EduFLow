@@ -520,13 +520,11 @@ export function TeacherTeachingPlans() {
                       </div>
                       <Button
                         className="w-full sm:w-auto"
-                        disabled={!hasPlanAttachment(plan)}
+                        disabled={!hasPlanAttachment(plan) || previewingAttachment}
                         onClick={() => void openAttachment(plan)}
                         variant="outline"
                       >
-                        {plan.type === 'TEACHING_BOOK'
-                          ? 'Pratinjau Foto'
-                          : 'Pratinjau Dokumen'}
+                        {previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan pratinjau...</> : plan.type === 'TEACHING_BOOK' ? 'Pratinjau Foto' : 'Pratinjau Dokumen'}
                       </Button>
                     </div>
                     {!hasPlanAttachment(plan) ? (
@@ -617,13 +615,12 @@ export function TeacherTeachingPlans() {
                           </div>
                           <Button
                             className="w-full sm:w-auto"
+                            disabled={previewingAttachment}
                             onClick={() => void openAttachment(plan)}
                             size="sm"
                             variant="outline"
                           >
-                            {plan.type === 'TEACHING_BOOK'
-                              ? 'Pratinjau Foto'
-                              : 'Pratinjau Dokumen'}
+                            {previewingAttachment && (plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan pratinjau...</> : plan.type === 'TEACHING_BOOK' ? 'Pratinjau Foto' : 'Pratinjau Dokumen'}
                           </Button>
                         </div>
                       ) : (
