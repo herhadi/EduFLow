@@ -671,3 +671,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan definisi Pekan Sekolah pada Kaldik: rentang tanggal fleksibel, nomor pekan bulanan dan semester, status efektif/tidak efektif, serta keterangan kegiatan.
 - Agenda Bulanan guru menggunakan definisi pekan dari Kaldik dan tetap hanya menampilkan agenda harian yang sudah digenerate.
 - Mempertahankan kegiatan Kaldik yang sudah ada; definisi pekan disimpan terpisah dari event agar data libur/ujian/kegiatan tidak tercampur dengan pembagian pekan.
+
+
+## 2026-12-08 — Konsistensi UI lintas halaman
+
+- Menyelaraskan komponen dasar Button, Card, SurfaceCard, PageHeader, MetricCard, Table, FormField, Badge, EmptyState, dan Container agar memakai ukuran, jarak, radius, border, dan tipografi yang lebih konsisten.
+- Header halaman menggunakan permukaan netral berbasis token tema, bukan gradasi dekoratif, agar hierarki konten lebih jelas dan konsisten di light/night mode.
+- Memperbaiki ukuran kontrol, fokus keyboard, ruang konten mobile, dan pola tabel scroll horizontal tanpa mengubah alur maupun logika fitur.
+- Menyatukan warna permukaan dan teks komponen bersama dengan token tema agar lebih mudah dipelihara pada kedua mode.

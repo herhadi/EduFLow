@@ -12,9 +12,9 @@ const variantClass = {
 } as const;
 
 const sizeClass = {
-  sm: 'rounded-xl px-3 py-2 text-xs',
-  md: 'rounded-2xl px-4 py-3 text-sm',
-  lg: 'rounded-2xl px-5 py-3.5 text-sm',
+  sm: 'min-h-8 px-3 py-1.5 text-xs',
+  md: 'min-h-9 px-3.5 py-2 text-sm',
+  lg: 'min-h-11 px-5 py-2.5 text-sm',
 } as const;
 
 type ButtonProps = ComponentPropsWithoutRef<'button'> & {
@@ -32,7 +32,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex min-w-0 items-center justify-center gap-2 font-black transition disabled:cursor-not-allowed',
+        'inline-flex min-h-9 min-w-0 items-center justify-center gap-2 rounded-xl font-bold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
         variantClass[variant],
         sizeClass[size],
         className,
