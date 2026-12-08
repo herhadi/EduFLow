@@ -1,8 +1,8 @@
-FROM node:22-alpine AS build
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
-RUN apk add --no-cache postgresql-client tzdata
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client tzdata libreoffice-writer fonts-liberation fonts-noto-core && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/package.json

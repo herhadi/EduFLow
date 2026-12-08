@@ -1,7 +1,10 @@
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { TeachingPlanRevisionPriority, TeachingPlanStatus } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { extname } from 'node:path';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, extname, join } from 'node:path';
 import { STORAGE_PROVIDER, StorageProvider } from '../../infrastructure/storage/storage-provider';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -108,6 +111,7 @@ export class AcademicPlanningService {
 
     if (existing.attachmentKey) {
       try {
+        await this.storage.delete(existing.attachmentKey + '.preview.pdf').catch(() => undefined);
         await this.storage.delete(existing.attachmentKey);
       } catch (error) {
         this.logger.warn(`Dokumen lama gagal dihapus dari storage: ${error instanceof Error ? error.message : 'unknown error'}`);
@@ -119,6 +123,69 @@ export class AcademicPlanningService {
       message: existing.type === 'TEACHING_BOOK'
         ? 'Foto buku KBM berhasil diunggah.'
         : 'Dokumen berhasil diunggah.',
+    };
+  }
+
+  async getAttachmentPreviewUrl(userId: string, id: string, permissions: string[]) {
+    const plan = await this.prisma.teachingPlan.findFirst({ where: { id, deletedAt: null } });
+    if (!plan) throw new NotFoundException('Perangkat ajar tidak ditemukan');
+
+    const canReview = permissions.includes(PERMISSIONS.TEACHING_PLAN_REVIEW);
+    if (!canReview) {
+      const teacher = await this.getTeacher(userId);
+      if (plan.teacherId !== teacher.id) throw new NotFoundException('Perangkat ajar tidak ditemukan');
+    }
+    if (!plan.attachmentKey || !plan.attachmentName || plan.attachmentMimeType !== DOCX_MIME_TYPE) {
+      throw new BadRequestException('Pratinjau konversi hanya tersedia untuk lampiran DOCX tersimpan');
+    }
+
+    const previewKey = plan.attachmentKey + '.preview.pdf';
+    try {
+      await this.storage.downloadObject(previewKey);
+    } catch {
+      const sourceBuffer = await this.storage.downloadObject(plan.attachmentKey);
+      const tempDir = await mkdtemp(join(tmpdir(), 'eduflow-docx-'));
+      const sourcePath = join(tempDir, 'source.docx');
+      const outputPath = join(tempDir, 'source.pdf');
+      try {
+        await writeFile(sourcePath, sourceBuffer);
+        await new Promise<void>((resolve, reject) => {
+          execFile('soffice', [
+            '--headless',
+            '-env:UserInstallation=file://' + join(tempDir, 'lo-profile'),
+            '--convert-to', 'pdf',
+            '--outdir', tempDir,
+            sourcePath,
+          ], { timeout: 60_000, maxBuffer: 5 * 1024 * 1024 }, (error) => {
+            if (error) reject(error);
+            else resolve();
+          });
+        });
+        const pdfBuffer = await readFile(outputPath);
+        if (!pdfBuffer.length) throw new Error('Hasil konversi DOCX kosong');
+        await this.storage.upload({
+          buffer: pdfBuffer,
+          key: previewKey,
+          name: basename(plan.attachmentName, extname(plan.attachmentName)) + '.pdf',
+          mimeType: PDF_MIME_TYPE,
+          disposition: 'inline',
+        });
+      } catch (error) {
+        this.logger.error('Konversi DOCX gagal untuk perangkat ajar ' + id + ': ' + (error instanceof Error ? error.message : 'unknown error'));
+        throw new BadRequestException('DOCX belum dapat dikonversi. Periksa kembali dokumen atau unggah ulang dalam format PDF.');
+      } finally {
+        await rm(tempDir, { recursive: true, force: true });
+      }
+    }
+
+    const previewName = basename(plan.attachmentName, extname(plan.attachmentName)) + '.pdf';
+    return {
+      data: {
+        url: await this.storage.createDownloadUrl(previewKey, previewName, {
+          contentType: PDF_MIME_TYPE,
+          disposition: 'inline',
+        }),
+      },
     };
   }
 

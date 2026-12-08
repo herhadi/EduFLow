@@ -9,6 +9,8 @@ export const planningApi = {
     upload<ApiResponse<TeachingPlan>>(`/academic-planning/${id}/attachment`, file),
   getTeachingPlanAttachmentUrl: (id: string) =>
     request<ApiResponse<{ url: string }>>(`/academic-planning/${id}/attachment-url`),
+  getTeachingPlanAttachmentPreviewUrl: (id: string) =>
+    request<ApiResponse<{ url: string }>>(`/academic-planning/${id}/attachment-preview-url`),
   getTeachingPlanReviewQueue: () =>
     request<ApiResponse<TeachingPlan[]>>('/academic-planning/review-queue'),
   reviewTeachingPlan: (id: string, payload: {

@@ -45,6 +45,12 @@ export class AcademicPlanningController {
   }
 
   @RequirePermissions(PERMISSIONS.TEACHING_PLAN_READ)
+  @Get(':id/attachment-preview-url')
+  getAttachmentPreviewUrl(@Req() request: RequestWithUser, @Param('id') id: string) {
+    return this.service.getAttachmentPreviewUrl(request.user.id, id, request.user.permissions ?? []);
+  }
+
+  @RequirePermissions(PERMISSIONS.TEACHING_PLAN_READ)
   @Get(':id/attachment-url')
   getAttachmentUrl(@Req() request: RequestWithUser, @Param('id') id: string) {
     return this.service.getAttachmentUrl(request.user.id, id, request.user.permissions ?? []);

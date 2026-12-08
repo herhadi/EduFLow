@@ -175,6 +175,10 @@ export function TeacherTeachingPlans() {
   }
 
   function previewSelectedAttachment(file: File) {
+    if (file.name.toLowerCase().endsWith('.docx')) {
+      toast.warning('Unggah DOCX terlebih dahulu agar server dapat mengonversinya menjadi PDF untuk pratinjau.');
+      return;
+    }
     if (!isInlinePreviewSupported(file.name, file.type)) {
       toast.warning('Format ini belum didukung untuk pratinjau langsung. Gunakan PDF atau gambar JPG, PNG, maupun WebP.', 'Format Pratinjau Tidak Didukung');
       return;
@@ -185,7 +189,8 @@ export function TeacherTeachingPlans() {
 
   async function openAttachment(plan: TeachingPlan) {
     try {
-      const response = await api.getTeachingPlanAttachmentUrl(plan.id);
+      const isDocx = plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      const response = isDocx ? await api.getTeachingPlanAttachmentPreviewUrl(plan.id) : await api.getTeachingPlanAttachmentUrl(plan.id);
       if (!isInlinePreviewSupported(plan.attachmentName ?? '', plan.attachmentMimeType ?? '')) {
         toast.warning('Berkas ini belum termasuk format yang disetujui untuk pratinjau langsung. Silakan unggah versi PDF atau gambar JPG, PNG maupun WebP.', 'Format Pratinjau Tidak Didukung');
         return;
@@ -193,7 +198,7 @@ export function TeacherTeachingPlans() {
       setAttachmentPreview({
         url: response.data.url,
         name: plan.attachmentName ?? 'Lampiran perangkat ajar',
-        mimeType: plan.attachmentMimeType ?? '',
+        mimeType: isDocx ? 'application/pdf' : plan.attachmentMimeType ?? '',
         revokeUrl: false,
       });
     } catch (error) {
@@ -687,7 +692,7 @@ export function TeacherTeachingPlans() {
         ) : null}
       </div>
       {attachmentPreview ? createPortal((
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran">
           <div className="relative z-10 flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
             <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
               <div className="min-w-0">
@@ -717,7 +722,7 @@ export function TeacherTeachingPlans() {
 
 function isInlinePreviewSupported(fileName: string, mimeType: string) {
   const extension = fileName.toLowerCase().split('.').pop() ?? '';
-  return mimeType === 'application/pdf' || extension === 'pdf' ||
+  return mimeType === 'application/pdf' || extension === 'pdf' || extension === 'docx' ||
     ['image/jpeg', 'image/png', 'image/webp'].includes(mimeType) ||
     ['jpg', 'jpeg', 'png', 'webp'].includes(extension);
 }

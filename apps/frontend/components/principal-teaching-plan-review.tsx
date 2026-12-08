@@ -47,8 +47,9 @@ export function PrincipalTeachingPlanReview() {
 
   async function openAttachment(plan: TeachingPlan) {
     try {
-      const response = await api.getTeachingPlanAttachmentUrl(plan.id);
-      openTeachingPlanAttachment(response.data.url, plan.attachmentMimeType);
+      const isDocx = plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      const response = isDocx ? await api.getTeachingPlanAttachmentPreviewUrl(plan.id) : await api.getTeachingPlanAttachmentUrl(plan.id);
+      openTeachingPlanAttachment(response.data.url, isDocx ? 'application/pdf' : plan.attachmentMimeType);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Dokumen gagal dibuka.');
     }
