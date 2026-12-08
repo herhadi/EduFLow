@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { api, type TeachingPlan, type TeachingPlanRevisionPriority } from '../lib/api';
 import { dispatchNotificationChanged } from '../lib/notifications';
 import { openTeachingPlanAttachment } from '../lib/open-document';
@@ -28,6 +29,7 @@ export function PrincipalTeachingPlanReview() {
   const [priorities, setPriorities] = useState<Record<string, TeachingPlanRevisionPriority>>({});
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [previewingAttachmentId, setPreviewingAttachmentId] = useState<string | null>(null);
 
   useEffect(() => {
     void loadPlans();
@@ -49,8 +51,14 @@ export function PrincipalTeachingPlanReview() {
     try {
       const isDocx = plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       if (isDocx) {
-        const pdf = await api.getTeachingPlanAttachmentPreview(plan.id);
-        openTeachingPlanAttachment(URL.createObjectURL(pdf), 'application/pdf');
+        if (previewingAttachmentId) return;
+        setPreviewingAttachmentId(plan.id);
+        try {
+          const pdf = await api.getTeachingPlanAttachmentPreview(plan.id);
+          openTeachingPlanAttachment(URL.createObjectURL(pdf), 'application/pdf');
+        } finally {
+          setPreviewingAttachmentId(null);
+        }
         return;
       }
       const response = await api.getTeachingPlanAttachmentUrl(plan.id);
@@ -130,9 +138,10 @@ export function PrincipalTeachingPlanReview() {
                 </div>
                 <Button
                   onClick={() => void openAttachment(plan)}
+                  disabled={previewingAttachmentId === plan.id}
                   variant="outline"
                 >
-                  {plan.type === 'TEACHING_BOOK' ? 'Buka Foto' : 'Buka Dokumen'}
+                  {previewingAttachmentId === plan.id ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan...</> : plan.type === 'TEACHING_BOOK' ? 'Buka Foto' : 'Buka Dokumen'}
                 </Button>
               </div>
             ) : (

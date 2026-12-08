@@ -1,6 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
+import { Loader2 } from 'lucide-react';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -57,6 +58,7 @@ export function TeacherTeachingPlans() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [attachmentPreview, setAttachmentPreview] = useState<{ url: string; name: string; mimeType: string; revokeUrl: boolean } | null>(null);
+  const [previewingAttachment, setPreviewingAttachment] = useState(false);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
@@ -176,12 +178,16 @@ export function TeacherTeachingPlans() {
 
   async function previewSelectedAttachment(file: File) {
     if (file.name.toLowerCase().endsWith('.docx')) {
+      if (previewingAttachment) return;
+      setPreviewingAttachment(true);
       try {
         const pdf = await api.previewTeachingPlanDocx(file);
         const previewUrl = URL.createObjectURL(pdf);
         setAttachmentPreview({ url: previewUrl, name: file.name, mimeType: 'application/pdf', revokeUrl: true });
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'DOCX gagal dipratinjau.');
+      } finally {
+        setPreviewingAttachment(false);
       }
       return;
     }
@@ -197,9 +203,15 @@ export function TeacherTeachingPlans() {
     try {
       const isDocx = plan.attachmentName?.toLowerCase().endsWith('.docx') || plan.attachmentMimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       if (isDocx) {
-        const pdf = await api.getTeachingPlanAttachmentPreview(plan.id);
-        const previewUrl = URL.createObjectURL(pdf);
-        setAttachmentPreview({ url: previewUrl, name: plan.attachmentName ?? 'Lampiran perangkat ajar', mimeType: 'application/pdf', revokeUrl: true });
+        if (previewingAttachment) return;
+        setPreviewingAttachment(true);
+        try {
+          const pdf = await api.getTeachingPlanAttachmentPreview(plan.id);
+          const previewUrl = URL.createObjectURL(pdf);
+          setAttachmentPreview({ url: previewUrl, name: plan.attachmentName ?? 'Lampiran perangkat ajar', mimeType: 'application/pdf', revokeUrl: true });
+        } finally {
+          setPreviewingAttachment(false);
+        }
         return;
       }
       const response = await api.getTeachingPlanAttachmentUrl(plan.id);
@@ -415,8 +427,8 @@ export function TeacherTeachingPlans() {
               <p className="min-w-0 break-words text-xs font-semibold text-muted">
                 {attachment.name} · {formatFileSize(attachment.size)}
               </p>
-              <Button size="sm" variant="outline" onClick={() => previewSelectedAttachment(attachment)}>
-                Pratinjau
+              <Button size="sm" variant="outline" disabled={previewingAttachment} onClick={() => void previewSelectedAttachment(attachment)}>
+                {previewingAttachment ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Menyiapkan...</> : 'Pratinjau'}
               </Button>
             </div>
           ) : null}
@@ -656,14 +668,13 @@ export function TeacherTeachingPlans() {
                               <Button
                                 className="mt-3 w-full sm:w-auto"
                                 onClick={() =>
-                                  previewSelectedAttachment(
-                                    selectedAttachments[plan.id]!
-                                  )
+                                  void previewSelectedAttachment(selectedAttachments[plan.id]!)
                                 }
+                                disabled={previewingAttachment}
                                 size="sm"
                                 variant="outline"
                               >
-                                Pratinjau berkas terpilih
+                                {previewingAttachment ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Menyiapkan pratinjau...</> : 'Pratinjau berkas terpilih'}
                               </Button>
                             </div>
                           ) : null}

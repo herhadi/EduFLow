@@ -1,3 +1,8 @@
+## 2026-12-08 — Indikator proses pratinjau DOCX
+
+- Tombol pratinjau menampilkan spinner dan teks proses selama konversi DOCX berlangsung. Tombol dinonaktifkan sementara untuk mencegah klik berulang yang memicu permintaan konversi ganda.
+- Indikator diterapkan pada pratinjau berkas baru dan lampiran tersimpan di halaman Guru serta review Kepala Sekolah.
+
 ## 2026-12-08 — Perbaikan lapisan dan pratinjau DOCX
 
 - Lapisan dialog pratinjau lampiran disesuaikan ke z-index 130, sedikit di atas header aplikasi (z-index 120), tanpa nilai ekstrem.
