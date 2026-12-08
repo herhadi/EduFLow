@@ -1,3 +1,10 @@
+## 2026-12-08 — Pratinjau lampiran Perangkat Ajar
+
+- Pratinjau lampiran pada halaman Guru → Perangkat Ajar dibuka di panel pratinjau dalam halaman, bukan memicu unduhan atau membuka tab baru.
+- Format yang disetujui untuk pratinjau langsung: PDF, JPG/JPEG, PNG, dan WebP. PDF ditampilkan melalui penampil dokumen, sedangkan gambar ditampilkan dengan ukuran menyesuaikan area pratinjau.
+- DOCX tetap diterima untuk unggahan perangkat ajar, tetapi belum termasuk format pratinjau langsung; pengguna mendapat penjelasan format yang didukung.
+- Berkas yang baru dipilih maupun lampiran yang sudah tersimpan menggunakan panel pratinjau yang sama.
+
 ## 2026-12-07 — Pembatasan hak akses Kalender Pendidikan (Kaldik)
 
 - Pengelolaan input, perubahan, dan penghapusan kegiatan Kaldik dibatasi khusus Operator Sekolah.

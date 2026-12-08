@@ -16,7 +16,6 @@ import {
   type TeachingPlan,
   type TeachingPlanType,
 } from '../lib/api';
-import { openTeachingPlanAttachment } from '../lib/open-document';
 import {
   getPreferredSchoolYear,
   getPreferredSemester,
@@ -56,6 +55,7 @@ export function TeacherTeachingPlans() {
   >({});
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [attachment, setAttachment] = useState<File | null>(null);
+  const [attachmentPreview, setAttachmentPreview] = useState<{ url: string; name: string; mimeType: string; revokeUrl: boolean } | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
@@ -174,15 +174,27 @@ export function TeacherTeachingPlans() {
   }
 
   function previewSelectedAttachment(file: File) {
+    if (!isInlinePreviewSupported(file.name, file.type)) {
+      toast.warning('Format ini belum didukung untuk pratinjau langsung. Gunakan PDF atau gambar JPG, PNG, maupun WebP.', 'Format Pratinjau Tidak Didukung');
+      return;
+    }
     const previewUrl = URL.createObjectURL(file);
-    window.open(previewUrl, '_blank', 'noopener,noreferrer');
-    window.setTimeout(() => URL.revokeObjectURL(previewUrl), 60_000);
+    setAttachmentPreview({ url: previewUrl, name: file.name, mimeType: file.type, revokeUrl: true });
   }
 
   async function openAttachment(plan: TeachingPlan) {
     try {
       const response = await api.getTeachingPlanAttachmentUrl(plan.id);
-      openTeachingPlanAttachment(response.data.url, plan.attachmentMimeType);
+      if (!isInlinePreviewSupported(plan.attachmentName ?? '', plan.attachmentMimeType ?? '')) {
+        toast.warning('Berkas ini belum termasuk format yang disetujui untuk pratinjau langsung. Silakan unggah versi PDF atau gambar JPG, PNG maupun WebP.', 'Format Pratinjau Tidak Didukung');
+        return;
+      }
+      setAttachmentPreview({
+        url: response.data.url,
+        name: plan.attachmentName ?? 'Lampiran perangkat ajar',
+        mimeType: plan.attachmentMimeType ?? '',
+        revokeUrl: false,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Dokumen gagal dibuka.'
@@ -381,10 +393,19 @@ export function TeacherTeachingPlans() {
             )}
           </div>
           {attachment ? (
-            <p className="mt-3 text-xs font-semibold text-muted">
-              {attachment.name} · {formatFileSize(attachment.size)}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+              <p className="min-w-0 break-words text-xs font-semibold text-muted">
+                {attachment.name} · {formatFileSize(attachment.size)}
+              </p>
+              <Button size="sm" variant="outline" onClick={() => previewSelectedAttachment(attachment)}>
+                Pratinjau
+              </Button>
+            </div>
           ) : null}
+          <p className="mt-2 text-xs text-muted">
+            Format yang disetujui untuk pratinjau langsung: <strong>PDF, JPG/JPEG, PNG, dan WebP</strong>.
+            DOCX tetap dapat diunggah, tetapi belum mendukung pratinjau langsung.
+          </p>
           <FormField className="mt-3" label="Keterangan">
             <textarea
               className={`${fieldClass} min-h-20 font-normal`}
@@ -475,8 +496,8 @@ export function TeacherTeachingPlans() {
                         variant="outline"
                       >
                         {plan.type === 'TEACHING_BOOK'
-                          ? 'Buka Foto'
-                          : 'Buka Dokumen'}
+                          ? 'Pratinjau Foto'
+                          : 'Pratinjau Dokumen'}
                       </Button>
                     </div>
                     {!hasPlanAttachment(plan) ? (
@@ -572,8 +593,8 @@ export function TeacherTeachingPlans() {
                             variant="outline"
                           >
                             {plan.type === 'TEACHING_BOOK'
-                              ? 'Buka Foto'
-                              : 'Buka Dokumen'}
+                              ? 'Pratinjau Foto'
+                              : 'Pratinjau Dokumen'}
                           </Button>
                         </div>
                       ) : (
@@ -601,6 +622,10 @@ export function TeacherTeachingPlans() {
                             }
                             type="file"
                           />
+                          <p className="text-xs text-muted">
+                            Format pratinjau: <strong>{plan.type === 'TEACHING_BOOK' ? 'JPG/JPEG, PNG, WebP' : 'PDF'}</strong>.
+                            DOCX dapat diunggah, tetapi belum dapat dipratinjau langsung.
+                          </p>
                           {selectedAttachments[plan.id] ? (
                             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
                               <p className="break-words text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -660,8 +685,40 @@ export function TeacherTeachingPlans() {
           </>
         ) : null}
       </div>
+      {attachmentPreview ? (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran">
+          <div className="flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+              <div className="min-w-0">
+                <p className="text-sm font-black text-slate-900 dark:text-slate-100">Pratinjau Berkas</p>
+                <p className="truncate text-xs text-muted">{attachmentPreview.name}</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => {
+                if (attachmentPreview.revokeUrl) URL.revokeObjectURL(attachmentPreview.url);
+                setAttachmentPreview(null);
+              }}>Tutup</Button>
+            </div>
+            <div className="min-h-0 flex-1 bg-slate-100 dark:bg-slate-950">
+              {attachmentPreview.mimeType.startsWith('image/') ? (
+                <div className="flex h-full items-center justify-center overflow-auto p-3">
+                  <img src={attachmentPreview.url} alt={attachmentPreview.name} className="max-h-full max-w-full object-contain" />
+                </div>
+              ) : (
+                <iframe title={attachmentPreview.name} src={attachmentPreview.url} className="h-full w-full border-0" />
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
+}
+
+function isInlinePreviewSupported(fileName: string, mimeType: string) {
+  const extension = fileName.toLowerCase().split('.').pop() ?? '';
+  return mimeType === 'application/pdf' || extension === 'pdf' ||
+    ['image/jpeg', 'image/png', 'image/webp'].includes(mimeType) ||
+    ['jpg', 'jpeg', 'png', 'webp'].includes(extension);
 }
 
 function Select({

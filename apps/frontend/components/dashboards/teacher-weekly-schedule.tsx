@@ -49,7 +49,7 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
               <section
                 key={day.dayOfWeek}
                 className={
-                  "overflow-hidden rounded-xl border dark:border-[var(--border)] " +
+                  "flex flex-col overflow-hidden rounded-xl border dark:border-[var(--border)] " +
                   (isToday
                     ? "border-blue-300 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-950/20"
                     : "border-slate-200 bg-white dark:bg-[var(--surface-solid)]")
@@ -77,8 +77,8 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
                     </span>
                   </div>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[620px] border-collapse text-sm">
+                <div className="flex-1 overflow-x-auto">
+                  <table className={"w-full min-w-[620px] border-collapse text-sm " + (day.groups.length === 0 ? "h-full" : "")}>
                     <thead className="bg-slate-50/70 text-[11px] font-bold uppercase tracking-wide text-muted dark:bg-[var(--surface-soft)]">
                       <tr>
                         <th className="w-32 px-3 py-2 text-left">Waktu</th>
@@ -111,8 +111,8 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
                         </tr>
                       ))}
                       {day.groups.length === 0 ? (
-                        <tr>
-                          <td className="px-3 py-5 text-center text-sm italic text-muted" colSpan={5}>
+                        <tr className="h-full">
+                          <td className="h-full px-3 py-5 text-center align-middle text-sm italic text-muted" colSpan={5}>
                             Tidak ada jadwal mengajar
                           </td>
                         </tr>
