@@ -55,6 +55,7 @@ export function PrintPreview({
   const activePages = pagesForPaperSize?.(selectedPaperSize) ?? pages;
   const pageCount = activePages.length;
   const dimensions = PAPER_DIMENSIONS[selectedPaperSize];
+  const printedAt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
 
   async function printDocument() {
     const source = document.getElementById(paperId);
@@ -103,7 +104,7 @@ export function PrintPreview({
         display: block !important; position: relative !important; box-sizing: border-box !important;
         width: ${dimensions.width} !important; min-width: ${dimensions.width} !important;
         min-height: ${dimensions.height} !important; height: auto !important; margin: 0 !important;
-        padding: 12mm 13mm !important; zoom: 1 !important; transform: none !important;
+        padding: 12mm 13mm 22mm !important; zoom: 1 !important; transform: none !important;
         display: block !important; flex-direction: column !important; overflow: visible !important; break-after: page; page-break-after: always;
       }
       #${paperId} .print-preview-page:last-child { break-after: auto; page-break-after: auto; }
@@ -114,7 +115,7 @@ export function PrintPreview({
       .print-preview-page--flow p, .print-preview-page--flow header, .print-preview-page--flow .letter-signature { break-inside: avoid; orphans: 3; widows: 3; }
       #${paperId} .print-preview-page, #${paperId} .print-preview-page * { visibility: visible !important; }
       #${paperId} .print-preview-page > * { break-inside: avoid; }
-      #${paperId} .print-preview-footer { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 8mm; margin-top: auto !important; padding-top: 3mm; border-top: 0.2mm solid #cbd5e1; color: #475569; font: 9pt Arial, sans-serif; }
+      #${paperId} .print-preview-footer { display: block !important; position: absolute !important; left: 13mm !important; bottom: 7mm !important; margin: 0 !important; padding: 0 !important; border: 0 !important; color: #64748b !important; font: 8pt Arial, sans-serif !important; }
       #${paperId} .print-preview-page table tr { break-inside: avoid; page-break-inside: avoid; }
       #${paperId} .print-preview-page thead { display: table-header-group; }
       #${paperId} .print-preview-page tfoot { display: table-footer-group; }
@@ -171,6 +172,7 @@ export function PrintPreview({
               style={{ width: dimensions.width, minHeight: dimensions.height, backgroundColor: '#fff', color: '#111827', colorScheme: 'light' }}
             >
               <div className="min-h-0 flex-1">{page}</div>
+              <footer className="print-preview-footer absolute bottom-[7mm] left-[13mm] text-[8pt] text-slate-500">EduFlow · Dicetak {printedAt}</footer>
             </article>
           ))}
         </div>

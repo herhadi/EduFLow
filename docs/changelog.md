@@ -695,5 +695,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 
 ## 2026-12-08 — Kelompokkan jadwal guru per hari
 
-- Halaman  menampilkan tabel terpisah untuk setiap hari yang memiliki jadwal, mengikuti pola matriks per hari pada halaman Opsek.
+- Halaman teacher/schedules menampilkan tabel terpisah untuk setiap hari yang memiliki jadwal, mengikuti pola matriks per hari pada halaman Opsek.
 - Setiap tabel menampilkan waktu, jam pelajaran, mata pelajaran, kelas, dan ruang; hari ini diberi penanda.
+
+- Tampilan jadwal mengajar guru disusun dalam dua grid pada layar menengah ke atas. Seluruh pratinjau cetak terpusat menampilkan identitas EduFlow dan tanggal cetak di pojok kiri bawah setiap halaman.

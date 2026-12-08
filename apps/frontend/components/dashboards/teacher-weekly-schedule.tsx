@@ -38,7 +38,7 @@ export function TeacherWeeklySchedule({ days }: { days: ScheduleDay[] }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-black text-slate-900 dark:text-[var(--text)]">Jadwal Mengajar Mingguan</h2><p className="mt-1 text-sm text-muted">Jadwal rutin Senin–Sabtu. Hari ini diberi penanda.</p></div><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">{days.reduce((total, day) => total + day.groups.length, 0)} sesi</span></div>
 
       {days.filter((day) => day.groups.length > 0).length ? (
-        <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {days.filter((day) => day.groups.length > 0).map((day) => {
             const isToday = todayDay === day.dayOfWeek;
             return (
