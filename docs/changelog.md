@@ -683,3 +683,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-08 — Perjelas ringkasan jadwal dan agenda guru
 - Dashboard guru membedakan agenda harian yang sudah digenerate dari sesi jadwal rutin mingguan.
 - Pesan kondisi kosong menjelaskan bahwa jadwal rutin tidak otomatis menjadi agenda harian atau presensi.
+
+## 2026-12-08 — Tampilkan jadwal mingguan pada dashboard guru
+- Dashboard guru menampilkan tabel jadwal rutin Senin–Sabtu secara lengkap, termasuk hari tanpa jadwal.
+- Hari berjalan diberi highlight dan label Hari ini; agenda harian hasil generate tetap ditampilkan terpisah.
