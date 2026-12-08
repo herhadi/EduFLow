@@ -679,3 +679,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Header halaman menggunakan permukaan netral berbasis token tema, bukan gradasi dekoratif, agar hierarki konten lebih jelas dan konsisten di light/night mode.
 - Memperbaiki ukuran kontrol, fokus keyboard, ruang konten mobile, dan pola tabel scroll horizontal tanpa mengubah alur maupun logika fitur.
 - Menyatukan warna permukaan dan teks komponen bersama dengan token tema agar lebih mudah dipelihara pada kedua mode.
+
+## 2026-12-08 — Perjelas ringkasan jadwal dan agenda guru
+- Dashboard guru membedakan agenda harian yang sudah digenerate dari sesi jadwal rutin mingguan.
+- Pesan kondisi kosong menjelaskan bahwa jadwal rutin tidak otomatis menjadi agenda harian atau presensi.

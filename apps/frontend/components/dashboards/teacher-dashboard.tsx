@@ -41,7 +41,7 @@ export function TeacherHome({
               {getRoleGreeting(currentUser?.roles)}
             </h1>
             <p className="mt-1 text-xs leading-5 text-muted">
-              Pantau agenda mengajar, presensi yang belum selesai, perangkat
+              Pantau agenda harian, presensi yang belum selesai, perangkat
               ajar, dan nilai harian dari satu beranda.
             </p>
           </div>
@@ -174,25 +174,25 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
         <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
           <div className="min-w-0">
             <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">
-              Agenda Hari Ini
+              Ringkasan Hari Ini
             </p>
             <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 sm:text-xl">
               {state === 'loading'
                 ? 'Memuat ringkasan mengajar...'
-                : `${agendaSummary.total} agenda mengajar`}
+                : `${agendaSummary.total} agenda harian`}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              {formatReadableDate(today)} · {scheduleSummary.today} sesi jadwal mingguan.
+              {formatReadableDate(today)} · {scheduleSummary.today} sesi jadwal rutin.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             <TeacherMiniStat
-              label="Total agenda"
+              label="Agenda harian"
               value={agendaSummary.total}
               tone="primary"
             />
             <TeacherMiniStat
-              label="Sesi jadwal mingguan"
+              label="Jadwal rutin"
               value={scheduleSummary.today}
               tone="neutral"
             />
@@ -223,8 +223,8 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
                 Agenda Hari Ini
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Pantau agenda pembelajaran dan buka presensi yang perlu
-                ditindaklanjuti.
+                Daftar ini berisi agenda yang sudah digenerate. Jadwal rutin mingguan
+                ditampilkan terpisah dan tidak otomatis menjadi agenda atau presensi.
               </p>
             </div>
             <Link
@@ -247,7 +247,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
           ) : null}
           {agendaListState === 'success' && todayAgendas.length === 0 ? (
             <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-muted dark:bg-[var(--surface-soft)]">
-              Belum ada agenda mengajar yang digenerate untuk hari ini.
+              Belum ada agenda harian yang digenerate untuk hari ini. Jadwal rutin mingguan tidak otomatis membuat agenda atau presensi.
             </p>
           ) : null}
           {agendaListState === 'success' && todayAgendas.length > 0 ? (
@@ -336,7 +336,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
               </div>
             ) : (
               <p className="mt-2 text-sm font-semibold text-muted">
-                Belum ada agenda mengajar hari ini.
+                Belum ada agenda harian hari ini.
               </p>
             )}
           </div>
