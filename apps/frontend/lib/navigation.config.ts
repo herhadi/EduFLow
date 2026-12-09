@@ -331,9 +331,10 @@ function getNavigationDestinationKey(item: NavigationItem) {
 function uniqueNavigationItems(items: NavigationItem[]) {
   const seen = new Set<string>();
   return items.filter((item) => {
-    const key = getNavigationDestinationKey(item);
-    if (seen.has(key)) return false;
-    seen.add(key);
+    // Keep role-specific routes even when they resolve to the same shared
+    // destination (for example, teacher and principal message inboxes).
+    if (seen.has(item.href)) return false;
+    seen.add(item.href);
     return true;
   });
 }
@@ -356,7 +357,6 @@ const navigationRoleLabels: Record<UserRole, string> = {
 export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGroup[] {
   const navigationRoles = getNavigationRoles(roles);
   const assignedRoles = rolePriority.filter((role) => navigationRoles.has(role));
-  const seenDestinations = new Set<string>();
   const groups: NavigationRoleGroup[] = assignedRoles.map((role) => {
     const source = role === 'guru' && assignedRoles.includes('wali_kelas') ? homeroomNavigation : roleNavigation[role];
     const items = source.flatMap((item) => item.children?.length ? item.children : [item]).map((item) =>
@@ -364,12 +364,9 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
         ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
         : item,
     );
-    const uniqueItems = uniqueNavigationItems(items).filter((item) => {
-      const key = getNavigationDestinationKey(item);
-      if (seenDestinations.has(key)) return false;
-      seenDestinations.add(key);
-      return true;
-    });
+    // Deduplicate only inside this role. Never hide a menu because another
+    // assigned role has a similar or aliased destination.
+    const uniqueItems = uniqueNavigationItems(items);
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
   if (assignedRoles.some((role) => role !== 'root')) {
@@ -382,18 +379,53 @@ export function getPrimaryNavigation(roles: string[] = []) {
   const navigationRoles = getNavigationRoles(roles);
   const assignedRoles = rolePriority.filter((role) => navigationRoles.has(role));
   const primaryRole = getPrimaryRole(roles);
-  const baseNavigation =
-    primaryRole === 'guru' && navigationRoles.has('wali_kelas')
+  const roleSources = assignedRoles.map((role) => ({
+    role,
+    items: role === 'guru' && assignedRoles.includes('wali_kelas')
       ? homeroomNavigation
-      : roleNavigation[primaryRole];
+      : roleNavigation[role],
+  }));
+  const destinationRoleCounts = new Map<string, number>();
+  roleSources.forEach(({ items }) => {
+    const flattened = items.flatMap((item) => item.children?.length ? item.children : [item]);
+    const seenInRole = new Set<string>();
+    flattened.forEach((item) => {
+      const key = getNavigationDestinationKey(item);
+      if (seenInRole.has(key)) return;
+      seenInRole.add(key);
+      destinationRoleCounts.set(key, (destinationRoleCounts.get(key) ?? 0) + 1);
+    });
+  });
+  const qualifyRoleItems = (role: UserRole, items: NavigationItem[]) =>
+    items.map((item) => {
+      const key = getNavigationDestinationKey(item);
+      const label = item.href === getDashboardPathForRole(role)
+        ? `Beranda ${navigationRoleLabels[role]}`
+        : (destinationRoleCounts.get(key) ?? 0) > 1
+          ? `${item.label} ${navigationRoleLabels[role]}`
+          : item.label;
+      return {
+        ...item,
+        label,
+        children: item.children?.map((child) => {
+          const childKey = getNavigationDestinationKey(child);
+          return {
+            ...child,
+            label: (destinationRoleCounts.get(childKey) ?? 0) > 1
+              ? `${child.label} ${navigationRoleLabels[role]}`
+              : child.label,
+          };
+        }),
+      };
+    });
+  const baseNavigation = qualifyRoleItems(
+    primaryRole,
+    roleSources.find(({ role }) => role === primaryRole)?.items ?? roleNavigation[primaryRole],
+  );
 
-  const additionalItems = assignedRoles
-    .filter((role) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
-    .flatMap((role) => roleNavigation[role].map((item) =>
-      item.href === getDashboardPathForRole(role)
-        ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
-        : item,
-    ));
+  const additionalItems = roleSources
+    .filter(({ role }) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
+    .flatMap(({ role, items }) => qualifyRoleItems(role, items));
 
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const schoolProfileItem: NavigationItem[] = canViewSchoolProfile ? [{

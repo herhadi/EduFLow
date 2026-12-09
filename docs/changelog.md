@@ -726,3 +726,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-09 — Isolasi beranda akun multi-role
 - Dashboard Guru dan Kepala Sekolah memiliki tujuan navigasi yang terpisah; tautan Beranda dari role Guru membuka dashboard Guru meskipun Kepala Sekolah menjadi role utama akun.
 - Beranda role tambahan diberi label sesuai role (misalnya Beranda Guru atau Beranda Kepala Sekolah) pada navbar dan kategori Atur Navigasi agar tidak tertukar.
+
+## 2026-12-09 — Pertahankan menu setiap role pada akun multi-role
+- Kategori Atur Navigasi tidak lagi menghilangkan menu suatu role hanya karena role lain memiliki tujuan yang sama atau alias URL yang sama.
+- Navbar gabungan mempertahankan rute khusus setiap role dan memberi label pembeda pada menu yang serupa, misalnya Pesan Guru dan Pesan Kepala Sekolah.
+- Pengaturan posisi menu tetap berbasis rute masing-masing role.
