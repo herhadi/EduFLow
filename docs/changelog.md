@@ -753,3 +753,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Navbar utama hanya menampilkan menu role dengan prioritas tertinggi; menu role tambahan ditempatkan berurutan di bagian Lainnya setelah seluruh menu role utama.
 - Menu global seperti Bagan Organisasi dan Kalender Pendidikan ditempatkan paling akhir setelah menu semua role.
 - Label Beranda Guru/Kepala Sekolah dan label pembeda menu role hanya digunakan pada akun multi-role; akun satu role tetap menggunakan label Beranda.
+
+
+## 2026-12-09 — Preferensi navigasi independen per role
+
+- Preferensi Atur Navigasi kini disimpan sebagai urutan menu terpisah untuk setiap role pada akun pengguna.
+- Pengaturan satu role tidak mengubah role lain; API hanya mengizinkan pembaruan untuk role yang memang dimiliki akun.
+- Editor menampilkan kontrol Naik/Turun di dalam kategori role masing-masing, dengan Beranda setiap role tetap di posisi pertama.
+- Navbar menggabungkan hasil preferensi sesuai prioritas role, membatasi empat menu utama, menjaga Beranda role tambahan tetap di Lainnya, dan menempatkan fitur global setelah seluruh menu role.

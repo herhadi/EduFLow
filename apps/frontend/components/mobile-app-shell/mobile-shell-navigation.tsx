@@ -28,7 +28,6 @@ import { api } from '../../lib/api';
 import { getRoleGreetingLabels } from '../dashboards/dashboard-types';
 import { cn } from '../../lib/cn';
 import {
-  getPrimaryNavigation,
   getNavigationRoleGroups,
   getSectionFromPath,
   type NavigationItem,
@@ -175,18 +174,12 @@ export function BottomNavigation({
   pathname: string;
   roles: string[];
 }) {
-  const defaults = getPrimaryNavigation(roles);
-  const defaultPrimary = defaults.filter((item) => !item.children?.length);
-  const defaultMore = defaults.flatMap((item) => item.children ?? []);
-  const allAllowed = [...defaultPrimary, ...defaultMore];
-  const roleGroups = getNavigationRoleGroups(roles);
-  const [layout, setLayout] = useState<{
-    primary: NavigationItem[];
-    more: NavigationItem[];
-  }>({
-    primary: defaultPrimary,
-    more: defaultMore,
-  });
+  const allRoleGroups = getNavigationRoleGroups(roles);
+  const roleGroups = allRoleGroups.filter((group) => group.role !== 'shared');
+  const sharedGroup = allRoleGroups.find((group) => group.role === 'shared');
+  const [roleOrders, setRoleOrders] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(roleGroups.map((group) => [group.role, group.items.map((item) => item.href)]))
+  );
   const [openMoreHref, setOpenMoreHref] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -195,76 +188,40 @@ export function BottomNavigation({
   const section = getSectionFromPath(pathname);
 
   useEffect(() => {
-    // The shell can mount before the session user and role list are hydrated.
-    // Rebuild the baseline menu whenever roles change, even when no custom
-    // preference has been saved for this account.
-    setLayout({ primary: defaultPrimary, more: defaultMore });
+    const defaults = Object.fromEntries(roleGroups.map((group) => [
+      group.role, group.items.map((item) => item.href),
+    ]));
+    setRoleOrders(defaults);
     let active = true;
-    api
-      .getMyNavigation()
-      .then(({ data }) => {
-        if (!active || !data) return;
-        // Multi-role navigation has a strict role-block order: all menus from
-        // the highest-priority role, then the next role, then global features.
-        // A legacy personal preference must not interleave or reorder those blocks.
-        const assignedRoleCount = roleGroups.filter(
-          (group) => group.role !== "shared"
-        ).length;
-        if (assignedRoleCount > 1) {
-          setLayout({ primary: defaultPrimary, more: defaultMore });
-          return;
-        }
-        const byHref = new Map(allAllowed.map((item) => [item.href, item]));
-        const savedPrimary = data.primary
-          .map((href) => byHref.get(href))
-          .filter((item): item is NavigationItem => Boolean(item));
-        const pinnedHome = defaultPrimary[0];
-        // Keep primary navigation limited to the highest-priority role.
-        // A previously saved layout may contain another role's dashboard.
-        const allowedPrimaryHrefs = new Set(defaultPrimary.map((item) => item.href));
-        const preferredPrimary = (
-          pinnedHome
-            ? [
-                pinnedHome,
-                ...savedPrimary.filter(
-                  (item) => item.href !== pinnedHome.href && allowedPrimaryHrefs.has(item.href)
-                ),
-              ]
-            : savedPrimary.filter((item) => allowedPrimaryHrefs.has(item.href))
-        );
-        // Older multi-role preferences may contain only the pinned Beranda
-        // after role menus were merged. Restore missing defaults in priority
-        // order so the navbar still starts with four main items + Lainnya.
-        const preferredPrimaryHrefs = new Set(preferredPrimary.map((item) => item.href));
-        const primary = [
-          ...preferredPrimary,
-          ...defaultPrimary.filter((item) => !preferredPrimaryHrefs.has(item.href)),
-        ].slice(0, 4);
-        const primaryHrefs = new Set(primary.map((item) => item.href));
-        const savedMore = data.more
-          .map((href) => byHref.get(href))
-          .filter(
-            (item): item is NavigationItem =>
-              item !== undefined && !primaryHrefs.has(item.href)
-          );
-        const used = new Set([
-          ...primaryHrefs,
-          ...savedMore.map((item) => item.href),
-        ]);
-        const more = [
-          ...savedMore,
-          ...allAllowed.filter(
-            (item) => !used.has(item.href) && !primaryHrefs.has(item.href)
-          ),
-        ];
-        if (primary.length) setLayout({ primary, more });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
+    api.getMyNavigation().then(({ data }) => {
+      if (!active || !data) return;
+      const next = { ...defaults };
+      for (const group of roleGroups) {
+        const saved = data[group.role];
+        if (!Array.isArray(saved)) continue;
+        const allowed = new Set(group.items.map((item) => item.href));
+        const ordered = saved.filter((href) => allowed.has(href));
+        const used = new Set(ordered);
+        next[group.role] = [...ordered, ...group.items.map((item) => item.href).filter((href) => !used.has(href))];
+      }
+      setRoleOrders(next);
+    }).catch(() => undefined);
+    return () => { active = false; };
   }, [roles.join('|')]);
 
+  const roleOrderedItems = roleGroups.flatMap((group) => {
+    const byHref = new Map(group.items.map((item) => [item.href, item]));
+    return (roleOrders[group.role] ?? group.items.map((item) => item.href))
+      .map((href) => byHref.get(href)).filter((item): item is NavigationItem => Boolean(item));
+  });
+  const secondaryHomeHrefs = new Set(roleGroups.slice(1).map((group) => group.items[0]?.href).filter(Boolean));
+  const primary = roleOrderedItems.filter((item) => !secondaryHomeHrefs.has(item.href)).slice(0, 4);
+  const primaryHrefs = new Set(primary.map((item) => item.href));
+  const more = [
+    ...roleOrderedItems.filter((item) => !primaryHrefs.has(item.href)),
+    ...(sharedGroup?.items ?? []),
+  ];
+  const layout = { primary, more };
   useEffect(() => {
     setOpenMoreHref(null);
   }, [pathname]);
@@ -292,67 +249,15 @@ export function BottomNavigation({
       : []),
   ];
 
-  function moveItem(
-    href: string,
-    destination: 'primary' | 'more',
-    targetHref?: string
-  ) {
-    setLayout((current) => {
-      const item = [...current.primary, ...current.more].find(
-        (entry) => entry.href === href
-      );
-      if (
-        !item ||
-        current.primary[0]?.href === href ||
-        (targetHref && targetHref === current.primary[0]?.href)
-      )
-        return current;
-      let primary = current.primary.filter((entry) => entry.href !== href);
-      let more = current.more.filter((entry) => entry.href !== href);
-      if (destination === 'primary') {
-        const movingFromMore = !current.primary.some(
-          (entry) => entry.href === href
-        );
-        if (movingFromMore && primary.length >= 4) {
-          const displaced = primary.pop();
-          if (displaced) more.unshift(displaced);
-        }
-        const targetIndex = targetHref
-          ? primary.findIndex((entry) => entry.href === targetHref)
-          : -1;
-        primary.splice(
-          targetIndex >= 0 ? targetIndex : primary.length,
-          0,
-          item
-        );
-      } else {
-        const targetIndex = targetHref
-          ? more.findIndex((entry) => entry.href === targetHref)
-          : -1;
-        more.splice(targetIndex >= 0 ? targetIndex : more.length, 0, item);
-      }
-      return { primary, more };
-    });
-  }
-
-  function reorderItem(
-    href: string,
-    direction: -1 | 1,
-    zone: 'primary' | 'more'
-  ) {
-    setLayout((current) => {
-      const list = [...current[zone]];
-      const index = list.findIndex((entry) => entry.href === href);
+  function reorderRoleItem(role: string, href: string, direction: -1 | 1) {
+    setRoleOrders((current) => {
+      const list = [...(current[role] ?? [])];
+      const index = list.indexOf(href);
       const nextIndex = index + direction;
-      if (
-        index < 0 ||
-        nextIndex < 0 ||
-        nextIndex >= list.length ||
-        (zone === 'primary' && (index === 0 || nextIndex === 0))
-      )
-        return current;
+      // Beranda setiap role tetap menjadi item pertama dan tidak dapat dipindahkan.
+      if (index <= 0 || nextIndex <= 0 || nextIndex >= list.length) return current;
       [list[index], list[nextIndex]] = [list[nextIndex], list[index]];
-      return { ...current, [zone]: list };
+      return { ...current, [role]: list };
     });
   }
 
@@ -360,10 +265,11 @@ export function BottomNavigation({
     setSaving(true);
     setSaveError('');
     try {
-      await api.updateMyNavigation({
-        primary: layout.primary.map((item) => item.href),
-        more: layout.more.map((item) => item.href),
-      });
+      for (const group of roleGroups) {
+        await api.updateMyNavigation({
+          role: group.role, order: roleOrders[group.role] ?? group.items.map((item) => item.href),
+        });
+      }
       setEditing(false);
       setOpenMoreHref(null);
     } catch {
@@ -448,217 +354,49 @@ export function BottomNavigation({
         })}
       </div>
       {editing ? (
-        <div
-          className="pointer-events-auto fixed inset-0 z-[500] flex items-end justify-center bg-black/50 p-3 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="mobile-nav-editor-title"
-        >
+        <div className="pointer-events-auto fixed inset-0 z-[500] flex items-end justify-center bg-black/50 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="mobile-nav-editor-title">
           <section className="surface-card max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-2xl p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h2
-                  id="mobile-nav-editor-title"
-                  className="text-base font-black text-ink"
-                >
-                  Atur Navigasi
-                </h2>
-                <p className="text-xs text-muted">
-                  Untuk akun multi-role, menu dipisahkan per kategori role. Atur
-                  posisi menu dari kategori masing-masing.
-                </p>
+                <h2 id="mobile-nav-editor-title" className="text-base font-black text-ink">Atur Navigasi per Role</h2>
+                <p className="text-xs text-muted">Urutan menu disimpan terpisah untuk setiap role. Beranda tiap role tetap di posisi pertama.</p>
               </div>
-              <button
-                className="secondary-button rounded-lg px-3 py-2 text-sm"
-                onClick={() => setEditing(false)}
-                type="button"
-              >
-                Tutup
-              </button>
+              <button className="secondary-button rounded-lg px-3 py-2 text-sm" onClick={() => setEditing(false)} type="button">Tutup</button>
             </div>
             <div className="grid gap-3">
-              <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-ink">Menu Utama</h3>
-                  <span className="text-xs text-muted">
-                    {layout.primary.length}/4
-                  </span>
-                </div>
-                <p className="mb-2 text-xs text-muted">
-                  Menu yang tampil langsung di navbar. Beranda/halaman utama
-                  role tetap dikunci.
-                </p>
-                <div className="grid gap-2">
-                  {layout.primary.map((entry, index) => (
-                    <div
-                      key={entry.href}
-                      className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink"
-                    >
-                      <span className="min-w-0 flex-1 truncate font-semibold">
-                        {entry.label}
-                      </span>
-                      {index === 0 ? (
-                        <span className="text-[10px] text-muted">Tetap</span>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <button
-                            aria-label={`Pindahkan ${entry.label} ke atas`}
-                            className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
-                            disabled={index === 1}
-                            onClick={() =>
-                              reorderItem(entry.href, -1, 'primary')
-                            }
-                            type="button"
-                          >
-                            Naik
-                          </button>
-                          <button
-                            aria-label={`Pindahkan ${entry.label} ke bawah`}
-                            className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
-                            disabled={index === layout.primary.length - 1}
-                            onClick={() =>
-                              reorderItem(entry.href, 1, 'primary')
-                            }
-                            type="button"
-                          >
-                            Turun
-                          </button>
-                          <button
-                            className="secondary-button rounded-md px-2 py-1 text-xs"
-                            onClick={() => moveItem(entry.href, 'more')}
-                            type="button"
-                          >
-                            Lainnya
-                          </button>
-                        </div>
-                      )}
+              {roleGroups.map((group) => {
+                const ordered = roleOrders[group.role] ?? group.items.map((item) => item.href);
+                const byHref = new Map(group.items.map((item) => [item.href, item]));
+                const items = ordered.map((href) => byHref.get(href)).filter((item): item is NavigationItem => Boolean(item));
+                return (
+                  <section key={group.role} className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-ink">{group.label}</h3>
+                      <span className="text-xs text-muted">{items.length} menu · preferensi tersendiri</span>
                     </div>
-                  ))}
-                </div>
-              </section>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-black text-ink">
-                  Menu berdasarkan Role
-                </h3>
-                <span className="text-xs text-muted">
-                  {roleGroups.length} kategori
-                </span>
-              </div>
-              <p className="-mt-2 text-xs text-muted">
-                Setiap kategori menunjukkan menu dari role akun. Status
-                Utama/Lainnya menunjukkan posisi menu pada navbar gabungan.
-              </p>
-              {roleGroups.map((group) => (
-                <section
-                  key={group.role}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3"
-                >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-ink">
-                      {group.label}
-                    </h4>
-                    <span className="text-xs text-muted">
-                      {group.items.length} menu
-                    </span>
-                  </div>
-                  <div className="grid gap-2">
-                    {group.items.map((entry) => {
-                      const inPrimary = layout.primary.some(
-                        (item) => item.href === entry.href
-                      );
-                      const zone = inPrimary ? 'primary' : 'more';
-                      const currentList = layout[zone];
-                      const index = currentList.findIndex(
-                        (item) => item.href === entry.href
-                      );
-                      const pinned = inPrimary && index === 0;
-                      return (
-                        <div
-                          key={entry.href}
-                          className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink"
-                        >
-                          <span className="min-w-0 flex-1 truncate font-semibold">
-                            {entry.label}
-                          </span>
-                          <span className="shrink-0 rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-bold text-muted">
-                            {inPrimary ? 'Utama' : 'Lainnya'}
-                          </span>
-                          {!pinned ? (
-                            <div className="flex shrink-0 items-center gap-1">
-                              <button
-                                aria-label={`Pindahkan ${entry.label} ke atas`}
-                                className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
-                                disabled={index <= (inPrimary ? 1 : 0)}
-                                onClick={() =>
-                                  reorderItem(entry.href, -1, zone)
-                                }
-                                type="button"
-                              >
-                                Naik
-                              </button>
-                              <button
-                                aria-label={`Pindahkan ${entry.label} ke bawah`}
-                                className="secondary-button rounded-md px-1.5 py-1 text-[10px]"
-                                disabled={
-                                  index < 0 || index === currentList.length - 1
-                                }
-                                onClick={() => reorderItem(entry.href, 1, zone)}
-                                type="button"
-                              >
-                                Turun
-                              </button>
-                              <button
-                                className="secondary-button rounded-md px-2 py-1 text-xs"
-                                onClick={() =>
-                                  moveItem(
-                                    entry.href,
-                                    inPrimary ? 'more' : 'primary'
-                                  )
-                                }
-                                type="button"
-                              >
-                                {inPrimary ? 'Lainnya' : 'Utama'}
-                              </button>
+                    <div className="grid gap-2">
+                      {items.map((entry, index) => (
+                        <div key={entry.href} className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink">
+                          <span className="min-w-0 flex-1 truncate font-semibold">{entry.label}</span>
+                          {index === 0 ? <span className="text-[10px] text-muted">Beranda · Tetap</span> : (
+                            <div className="flex items-center gap-1">
+                              <button aria-label={`Pindahkan ${entry.label} ke atas`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index === 1} onClick={() => reorderRoleItem(group.role, entry.href, -1)} type="button">Naik</button>
+                              <button aria-label={`Pindahkan ${entry.label} ke bawah`} className="secondary-button rounded-md px-1.5 py-1 text-[10px]" disabled={index === items.length - 1} onClick={() => reorderRoleItem(group.role, entry.href, 1)} type="button">Turun</button>
                             </div>
-                          ) : (
-                            <span className="text-[10px] text-muted">
-                              Tetap
-                            </span>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+              {sharedGroup ? <p className="rounded-lg border border-dashed border-[var(--border)] p-3 text-xs text-muted"><strong>Fitur Sekolah</strong> — menu global seperti Bagan Organisasi dan Kalender Pendidikan selalu ditampilkan setelah seluruh menu role dan tidak termasuk preferensi role.</p> : null}
             </div>
-            <p className="mt-3 text-xs text-muted">
-              Navigasi tetap digabung menjadi satu navbar. Setiap menu
-              dikelompokkan berdasarkan role asal; maksimal empat menu tampil
-              sebagai Menu Utama. Jika penuh, menu terakhir otomatis dipindah ke
-              Lainnya saat Anda memilih menu pengganti.
-            </p>
-            {saveError ? (
-              <p className="mt-2 text-sm font-semibold text-red-600">
-                {saveError}
-              </p>
-            ) : null}
+            <p className="mt-3 text-xs text-muted">Navbar menggabungkan menu berdasarkan prioritas role. Empat menu pertama tampil langsung; sisanya berada di Lainnya.</p>
+            {saveError ? <p className="mt-2 text-sm font-semibold text-red-600">{saveError}</p> : null}
             <div className="mt-4 flex justify-end gap-2">
-              <button
-                className="secondary-button rounded-lg px-4 py-2 text-sm"
-                onClick={() => setEditing(false)}
-                type="button"
-              >
-                Batal
-              </button>
-              <button
-                className="primary-button rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-800 dark:hover:bg-blue-700"
-                disabled={saving || layout.primary.length === 0}
-                onClick={() => void saveLayout()}
-                type="button"
-              >
-                {saving ? 'Menyimpan...' : 'Simpan'}
-              </button>
+              <button className="secondary-button rounded-lg px-4 py-2 text-sm" onClick={() => setEditing(false)} type="button">Batal</button>
+              <button className="primary-button rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-800 dark:hover:bg-blue-700" disabled={saving || roleGroups.length === 0} onClick={() => void saveLayout()} type="button">{saving ? 'Menyimpan...' : 'Simpan'}</button>
             </div>
           </section>
         </div>

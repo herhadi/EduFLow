@@ -110,14 +110,14 @@ export class AuthController {
   }
 
   @Patch('me/navigation')
-  updateMyNavigation(@Body() dto: { primary: string[]; more: string[] }, @Req() request: RequestWithUser) {
-    if (!Array.isArray(dto.primary) || !Array.isArray(dto.more)
-      || dto.primary.length > 4 || dto.more.length > 100
-      || [...dto.primary, ...dto.more].some((href) => typeof href !== 'string' || href.length > 200)
-      || new Set([...dto.primary, ...dto.more]).size !== dto.primary.length + dto.more.length) {
-      throw new BadRequestException('Susunan navigasi tidak valid');
+  updateMyNavigation(@Body() dto: { role: string; order: string[] }, @Req() request: RequestWithUser) {
+    if (typeof dto.role !== 'string' || !/^[a-z_]{2,40}$/.test(dto.role)
+      || !Array.isArray(dto.order) || dto.order.length > 100
+      || dto.order.some((href) => typeof href !== 'string' || href.length > 200)
+      || new Set(dto.order).size !== dto.order.length) {
+      throw new BadRequestException('Susunan navigasi role tidak valid');
     }
-    return this.authService.updateMyNavigation(request.user.id, dto);
+    return this.authService.updateMyNavigation(request.user.id, dto.role, dto.order);
   }
 
   @Get('me/profile')

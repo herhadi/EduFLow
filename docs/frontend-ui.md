@@ -46,15 +46,15 @@ apps/frontend/components/ui/
 
 ## Navigasi bawah yang dapat diatur pengguna
 
-- Susunan bottom navigation disimpan per akun pada kolom `User.mobileNavigationPreference`, sehingga preferensi mengikuti pengguna saat berpindah perangkat.
-- Pengguna membuka menu **Lainnya > Atur Navigasi** untuk memindahkan menu antara Menu Utama dan Lainnya.
-- Navbar bawah memiliki lima slot tetap: maksimal empat menu utama dan satu menu **Lainnya**. Jumlah slot ini tidak berubah pada akun satu role maupun multi-role.
-- Pada akun multi-role, daftar menu menggabungkan seluruh menu role menurut urutan prioritas role, dari yang tertinggi hingga terendah. Menu global ditempatkan paling akhir dan rute yang benar-benar sama hanya ditampilkan satu kali; halaman role berbeda tetap dipertahankan meskipun aliasnya mirip.
-- Item pertama dipertahankan sebagai halaman awal role prioritas tertinggi agar akses Beranda/Sistem tidak hilang.
-- Urutan dapat diubah dengan drag-and-drop atau tombol Naik/Turun yang ramah layar sentuh.
-- Daftar yang dapat dipilih selalu dibatasi pada menu yang tersedia untuk seluruh role aktif. Item yang tidak lagi tersedia tidak ditampilkan; menu baru ditambahkan ke Lainnya.
-- Empat item pertama dari daftar gabungan menjadi menu utama; seluruh item setelahnya masuk **Lainnya** tanpa mengubah urutan role. Pada akun multi-role, urutan blok role dan menu global selalu mengikuti prioritas sistem; preferensi personal lama tidak boleh mengacak urutan antar-role. Pengaturan personal tetap berlaku untuk akun satu role.
-- Pengaturan disimpan ke backend, bukan hanya local storage, sehingga konsisten lintas perangkat dan sesi.
+- Preferensi bottom navigation disimpan pada kolom `User.mobileNavigationPreference` sebagai objek JSON dengan kunci kode role, misalnya `guru` dan `kepala_sekolah`. Setiap nilai berisi urutan href menu untuk role tersebut.
+- Preferensi bersifat per pengguna dan per role, bukan konfigurasi global role. Mengubah urutan menu Guru hanya mengubah preferensi Guru pada akun tersebut; preferensi Kepala Sekolah dan pengguna lain tidak ikut berubah.
+- API `GET /auth/me/navigation` hanya mengembalikan preferensi untuk role yang dimiliki akun. `PATCH /auth/me/navigation` menerima `{ role, order }` dan backend menolak perubahan untuk role yang tidak dimiliki pengguna.
+- Nama database Super Administrator dinormalisasi ke kode navigasi internal `admin` agar konsisten dengan pemetaan role pada frontend.
+- Pengguna membuka **Lainnya > Atur Navigasi**. Kategori setiap role memiliki urutan sendiri dan kontrol Naik/Turun hanya mengubah urutan di dalam kategori itu. Beranda setiap role tetap menjadi item pertama.
+- Navbar bawah memiliki maksimal empat menu utama dan satu menu **Lainnya**. Menu digabung dalam urutan prioritas role; Beranda role prioritas tertinggi menjadi satu-satunya Beranda yang dapat tampil di Menu Utama. Beranda role tambahan tetap berada di Lainnya. Slot Menu Utama berikutnya diisi menu role sesuai urutan prioritas hingga maksimal empat.
+- Menu global seperti Bagan Organisasi dan Kalender Pendidikan ditempatkan setelah semua menu role dan tidak termasuk preferensi role.
+- Item yang tidak lagi tersedia untuk role diabaikan saat preferensi dibaca; menu baru otomatis ditambahkan mengikuti urutan default role.
+- Data preferensi tersimpan di backend dan mengikuti akun lintas perangkat maupun sesi. Data lama yang berbentuk satu susunan akun `{ primary, more }` tetap dibaca untuk akun satu role agar urutan sebelumnya tidak hilang. Pada akun multi-role, susunan lama yang tidak memiliki pemisahan role diabaikan dan sistem menggunakan urutan default sampai preferensi per role disimpan.
 
 
 ### Perbaikan navigasi personal (27 November 2026)

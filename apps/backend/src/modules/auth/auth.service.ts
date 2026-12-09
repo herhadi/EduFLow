@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AssessmentStatus, LoginAuditStatus, TeachingPlanStatus } from '@prisma/client';
+import { AssessmentStatus, LoginAuditStatus, Prisma, TeachingPlanStatus } from '@prisma/client';
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
@@ -32,6 +32,10 @@ const TELEGRAM_LINK_LIFETIME_MINUTES = 15;
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const ACCOUNT_LOCK_MINUTES = 15;
 const TELEGRAM_MONITORING_ROLES = ['kepala_sekolah', 'operator_sekolah'];
+const normalizeNavigationRole = (role: string) => {
+  const normalized = role.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return ['super_admin', 'super_administrator', 'superadministrator'].includes(normalized) ? 'admin' : normalized;
+};
 
 type AuthRequestMeta = {
   ipAddress?: string;
@@ -77,12 +81,43 @@ export class AuthService {
 
 
   async getMyNavigation(userId: string) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { mobileNavigationPreference: true } });
-    return ok(user?.mobileNavigationPreference ?? null);
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { mobileNavigationPreference: true, roles: { select: { role: { select: { name: true } } } } },
+    });
+    const stored = user?.mobileNavigationPreference;
+    const preferences: Record<string, unknown> = stored && typeof stored === 'object' && !Array.isArray(stored)
+      ? stored as Record<string, unknown>
+      : {};
+    const assignedRoles = (user?.roles ?? []).map(({ role }) => normalizeNavigationRole(role.name));
+    const legacyOrder = assignedRoles.length === 1
+      ? [
+          ...(Array.isArray(preferences.primary) ? preferences.primary.filter((href): href is string => typeof href === 'string') : []),
+          ...(Array.isArray(preferences.more) ? preferences.more.filter((href): href is string => typeof href === 'string') : []),
+        ]
+      : null;
+    return ok(Object.fromEntries(assignedRoles.map((role) => [
+      role, Array.isArray(preferences[role]) ? preferences[role] : legacyOrder,
+    ])));
   }
 
-  async updateMyNavigation(userId: string, preference: { primary: string[]; more: string[] }) {
-    const saved = await this.prisma.user.update({ where: { id: userId }, data: { mobileNavigationPreference: preference }, select: { mobileNavigationPreference: true } });
+  async updateMyNavigation(userId: string, role: string, order: string[]) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { mobileNavigationPreference: true, roles: { select: { role: { select: { name: true } } } } },
+    });
+    if (!user || !user.roles.some(({ role: assigned }) => normalizeNavigationRole(assigned.name) === role)) {
+      throw new ForbiddenException('Preferensi hanya dapat diubah untuk role yang dimiliki akun ini');
+    }
+    const stored = user.mobileNavigationPreference;
+    const preferences: Record<string, unknown> = stored && typeof stored === 'object' && !Array.isArray(stored)
+      ? { ...(stored as Record<string, unknown>) }
+      : {};
+    preferences[role] = order;
+    const saved = await this.prisma.user.update({
+      where: { id: userId }, data: { mobileNavigationPreference: preferences as Prisma.InputJsonValue },
+      select: { mobileNavigationPreference: true },
+    });
     return ok(saved.mobileNavigationPreference);
   }
 
