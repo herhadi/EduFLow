@@ -796,3 +796,12 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Pusat Supervisi Kepala Sekolah untuk mencatat observasi, temuan, rekomendasi pembinaan, penanggung jawab, target, dan status tindak lanjut.
 - Riwayat supervisi dan pembaruan perkembangan tindak lanjut, dilengkapi audit trail.
 - Permission khusus principal.supervision.read / principal.supervision.manage untuk Kepala Sekolah; tidak diberikan kepada Root, Super Administrator, atau Operator Sekolah.
+
+
+## 2026-12-09 - Penyederhanaan navigasi dan beranda Kepala Sekolah
+
+- Menghapus enam kartu pintasan evaluasi dari Beranda KS karena seluruh halaman sudah tersedia melalui navigasi; mengurangi duplikasi dan kepadatan halaman.
+- Beranda tetap memprioritaskan agenda yang perlu perhatian, ringkasan kondisi sekolah, dan antrean perangkat ajar yang benar-benar menunggu review.
+- Menghapus tautan antrean KBM/kendala yang berulang pada panel antrean; detail tetap tersedia di panel prioritas dan menu KBM.
+- Memperjelas label menu menjadi Performa Guru, Monitoring Siswa, Review Perangkat Ajar, Laporan dan Export, serta Jejak Aktivitas.
+- Menata panduan KS agar hanya mendokumentasikan alur yang sudah tersedia; menghapus petunjuk approval nilai semester yang belum diimplementasikan.

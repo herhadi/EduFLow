@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api, type OperationalDashboardSummary, type TeachingPlan } from '../../lib/api';
 import { getRoleGreeting, type CurrentUser, type LoadState } from './dashboard-types';
-import { RoleActionCard, RoleHero, RoleSection } from './role-dashboard-shared';
+import { RoleHero } from './role-dashboard-shared';
 
 export function PrincipalHome({ currentUser }: { currentUser: CurrentUser | null }) {
   const displayName = currentUser?.name ?? currentUser?.username ?? 'Kepala Sekolah';
@@ -17,17 +17,6 @@ export function PrincipalHome({ currentUser }: { currentUser: CurrentUser | null
         title={`Selamat datang, ${displayName}${getRoleGreeting(currentUser?.roles)}`}
       />
       <PrincipalDecisionSummary />
-      <RoleSection
-        description="Pemantauan lintas bidang untuk membantu KS mengevaluasi kondisi sekolah. Seluruh angka berasal dari data operasional yang sudah tercatat di EduFlow."
-        title="Pemantauan dan Evaluasi Sekolah"
-      >
-        <RoleActionCard href="/principal/student-reports" label="Perkembangan Siswa" description="Pantau kehadiran, kondisi, dan perkembangan hasil belajar siswa." />
-        <RoleActionCard href="/principal/teacher-performance" label="Supervisi Guru" description="Tinjau pelaksanaan tugas, konsistensi KBM, dan kebutuhan pembinaan guru." />
-        <RoleActionCard href="/principal/journals" label="Jurnal Kelas" description="Baca dokumentasi pembelajaran lintas kelas tanpa mengambil alih pengisian jurnal." />
-        <RoleActionCard href="/principal/persuratan" label="Persetujuan Surat" description="Tinjau surat yang diajukan TU untuk persetujuan Kepala Sekolah." />
-        <RoleActionCard href="/principal/exports" label="Laporan Sekolah" description="Unduh rekap operasional sekolah untuk evaluasi dan rapat." />
-        <RoleActionCard href="/principal/audit" label="Jejak Supervisi" description="Telusuri riwayat aktivitas dan keputusan yang tercatat." />
-      </RoleSection>
     </>
   );
 }
@@ -124,39 +113,24 @@ function PrincipalDecisionSummary() {
       </div>
 
       <div className="h-full rounded-[1.5rem] border border-blue-100 bg-white p-4 shadow-sm dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:shadow-none sm:rounded-[2rem] sm:p-5">
-        <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">Antrian KS</p>
-        <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 dark:text-[var(--text)] sm:text-xl">Tugas Review</h2>
+        <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-700">Antrean keputusan</p>
+        <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 dark:text-[var(--text)] sm:text-xl">Perangkat Ajar</h2>
         <p className="mt-1 text-sm leading-6 text-muted">
-          Buka yang bernilai paling besar lebih dulu, lalu lanjut ke daftar detail.
+          Pengajuan guru yang benar-benar menunggu persetujuan Kepala Sekolah.
         </p>
         <div className="mt-4 grid gap-2">
           <PrincipalQueueItem
-            description="Dokumen perangkat ajar yang menunggu keputusan KS."
+            description={reviewPlans.length ? 'Periksa lampiran, setujui, atau minta revisi.' : 'Tidak ada pengajuan yang menunggu keputusan saat ini.'}
             href="/principal/review"
-            label="Perangkat ajar"
+            label="Menunggu review"
             value={reviewPlans.length}
-          />
-          <PrincipalQueueItem
-            description="Agenda KBM yang membutuhkan tindak lanjut hari ini."
-            href="/principal/kbm"
-            label="Agenda KBM"
-            value={followUpItems.length}
-          />
-          <PrincipalQueueItem
-            description="Kendala tercatat dari laporan guru hari ini."
-            href="/principal/kbm?focus=issues"
-            label="Kendala"
-            value={issueTotal}
           />
         </div>
       </div>
       <div className="mt-4 border-t border-slate-100 pt-4 dark:border-[var(--border)]">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.1em] text-brand-700">Gambaran sekolah hari ini</p>
-            <p className="mt-1 text-xs text-muted">Ringkasan real-time dari agenda dan presensi yang tercatat.</p>
-          </div>
-          <Link className="text-xs font-black text-brand-700 hover:underline" href="/principal/kbm">Detail KBM</Link>
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.1em] text-brand-700">Ringkasan sekolah hari ini</p>
+          <p className="mt-1 text-xs text-muted">Angka berdasarkan agenda dan presensi yang tercatat.</p>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <SnapshotMetric label="Agenda" value={classesTotal} detail={`${summary?.classes.completed ?? 0} selesai`} />

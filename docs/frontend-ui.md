@@ -78,11 +78,13 @@ apps/frontend/components/ui/
 
 - /principal/dashboard tetap memprioritaskan monitoring KBM hari ini: kelas kosong, presensi belum submit, kendala, checklist, dan guru pengganti.
 - Ringkasan tambahan menampilkan jumlah agenda, guru mengajar, siswa tercatat, dan kendala dari API reporting yang sama; tidak memakai angka dummy.
-- Akses evaluasi mengarahkan KS ke halaman laporan siswa, performa guru, jurnal kelas, persuratan, export laporan, dan audit yang sudah tersedia.
-- /principal/review hanya menampilkan antrean perangkat ajar yang benar-benar diajukan. Kartu placeholder untuk antrean nilai semester dan tindak lanjut dihapus sampai alur tersebut terintegrasi.
+- Beranda tidak lagi menampilkan kumpulan kartu pintasan yang mengulang navigasi. Akses ke Monitoring Siswa, Performa Guru, Jurnal Kelas, Persetujuan Surat, Laporan dan Export, serta Jejak Aktivitas tersedia melalui menu Lainnya atau navigasi utama.
+- /principal/review hanya menampilkan antrean perangkat ajar yang benar-benar diajukan; belum ada antrean persetujuan nilai semester di halaman ini. Beranda hanya menampilkan jumlah pengajuan perangkat ajar yang menunggu review, tanpa mengulang tautan KBM dan kendala yang sudah ada pada panel prioritas.
 - Monitoring bersifat baca lintas kelas; pengisian jurnal, presensi, nilai, dan master data tetap dilakukan role pelaksana masing-masing sesuai permission backend.
 
 
 ### Pusat Supervisi Kepala Sekolah
 
 Halaman Performa Guru pada area Kepala Sekolah memuat Pusat Supervisi untuk mencatat observasi pembelajaran, temuan, rekomendasi pembinaan, penanggung jawab, target, status tindak lanjut, dan perkembangan. Riwayat dapat ditelusuri dan status tindak lanjut diperbarui dari halaman yang sama. Panel ini hanya ditampilkan pada rute Kepala Sekolah dan dilindungi permission principal.supervision.read / principal.supervision.manage.
+
+- Navigasi KS menggunakan label yang menjelaskan fungsi halaman: Performa Guru, Monitoring Siswa, Review Perangkat Ajar, Laporan dan Export, serta Jejak Aktivitas. Halaman pendukung ditempatkan pada menu Lainnya.

@@ -813,25 +813,35 @@ Tanggung jawab utama:
 - membaca audit supervisi;
 - menerima notifikasi keputusan penting.
 
-## 6.2 Menu Utama Kepala Sekolah
+## 6.2 Menu Kepala Sekolah
 
-- **Beranda**: prioritas dan ringkasan sekolah.
-- **Review**: perangkat ajar dan nilai yang menunggu keputusan.
-- **Performa**: monitoring guru.
-- **Inbox**: notifikasi yang membutuhkan perhatian.
-- **Profil**: akun dan Telegram.
+Navigasi utama:
+- **Beranda**: prioritas dan ringkasan kondisi sekolah.
+- **KBM**: monitoring pelaksanaan pembelajaran harian.
+- **Performa Guru**: monitoring kinerja operasional guru dan Pusat Supervisi.
+- **Persetujuan Surat**: keputusan atas surat keluar yang diajukan TU.
 
-Route penting:
+Menu Lainnya:
+- **Pesan**: inbox dan notifikasi Kepala Sekolah.
+- **Monitoring Siswa**: presensi, kondisi siswa, dan ringkasan nilai harian.
+- **Review Perangkat Ajar**: antrean perangkat ajar yang benar-benar diajukan guru.
+- **Laporan dan Export**: unduh rekap operasional Excel/PDF.
+- **Jurnal Kelas**: membaca jurnal lintas kelas.
+- **Jejak Aktivitas**: menelusuri aktivitas dan keputusan yang tercatat.
+- **Profil**: pengaturan profil akun.
 
 | Halaman | Fungsi |
 | --- | --- |
 | `/principal/dashboard` | Beranda dan prioritas |
 | `/principal/kbm` | Monitoring KBM harian |
-| `/principal/student-reports` | Laporan siswa, presensi, dan nilai |
+| `/principal/teacher-performance` | Performa guru dan Pusat Supervisi |
+| `/principal/persuratan` | Persetujuan surat keluar |
+| `/principal/student-reports` | Monitoring presensi, kondisi, dan nilai siswa |
+| `/principal/review` | Review perangkat ajar yang diajukan |
+| `/principal/journals` | Membaca jurnal kelas lintas kelas |
 | `/principal/exports` | Unduh laporan Excel/PDF |
-| `/principal/review` | Approval perangkat ajar dan nilai |
-| `/principal/teacher-performance` | Performa guru |
-| `/principal/audit` | Jejak aktivitas supervisi |
+| `/principal/audit` | Jejak aktivitas dan keputusan |
+| `/principal/notifications` | Inbox Kepala Sekolah |
 
 ## 6.3 Pemeriksaan Dashboard Harian
 
@@ -858,7 +868,7 @@ Route penting:
 
 ## 6.5 Review Perangkat Ajar
 
-1. Buka **Review** atau `/principal/review`.
+1. Buka **Review Perangkat Ajar** atau `/principal/review`.
 2. Pilih dokumen berstatus menunggu review.
 3. Periksa guru, mata pelajaran, tahun ajaran, dan jenis dokumen.
 4. Baca atau unduh dokumen.
@@ -871,24 +881,9 @@ Route penting:
 
 Guru akan menerima keputusan melalui Inbox.
 
-## 6.6 Approval Nilai Semester
+## 6.6 Monitoring Performa Guru
 
-1. Buka antrean nilai pada **Review**.
-2. Pilih kelas, mata pelajaran, atau guru.
-3. Periksa kelengkapan nilai.
-4. Periksa catatan validasi jika tersedia.
-5. Pilih:
-   - **Approve** jika nilai siap difinalkan;
-   - **Minta Revisi** jika masih ada kesalahan atau kekurangan.
-6. Isi catatan keputusan.
-7. Simpan.
-8. Pastikan nilai yang sudah final masuk status dikunci sesuai alur sekolah.
-
-Koreksi nilai setelah dikunci harus melalui kewenangan khusus dan tercatat dalam audit.
-
-## 6.7 Monitoring Performa Guru
-
-1. Buka **Performa** atau `/principal/teacher-performance`.
+1. Buka **Performa Guru** atau `/principal/teacher-performance`.
 2. Pilih periode.
 3. Periksa indikator seperti:
    - pelaksanaan agenda;
@@ -900,7 +895,7 @@ Koreksi nilai setelah dikunci harus melalui kewenangan khusus dan tercatat dalam
 4. Buka detail guru jika diperlukan.
 5. Gunakan data sebagai bahan supervisi, bukan satu-satunya dasar penilaian.
 
-## 6.8 Laporan Siswa dan Sekolah
+## 6.7 Laporan Siswa dan Sekolah
 
 1. Buka `/principal/student-reports`.
 2. Pilih kelas, siswa, atau periode.
@@ -910,14 +905,14 @@ Koreksi nilai setelah dikunci harus melalui kewenangan khusus dan tercatat dalam
 6. Pilih format Excel atau PDF yang tersedia.
 7. Pastikan laporan hanya dibagikan kepada pihak berwenang.
 
-## 6.9 Audit Supervisi
+## 6.8 Jejak Aktivitas
 
 1. Buka `/principal/audit`.
 2. Filter berdasarkan waktu, guru, atau jenis aktivitas.
 3. Periksa histori review, approval, revisi, atau tindak lanjut.
 4. Gunakan audit untuk memastikan proses keputusan dapat ditelusuri.
 
-## 6.10 Inbox Kepala Sekolah
+## 6.9 Inbox Kepala Sekolah
 
 Inbox dapat berisi:
 
@@ -932,7 +927,7 @@ Inbox dapat berisi:
 
 Kepala Sekolah tidak menangani payload queue, provider global, failed job teknis, atau tombol retry.
 
-## 6.11 Perintah Telegram Kepala Sekolah
+## 6.10 Perintah Telegram Kepala Sekolah
 
 Setelah Telegram aktif:
 
@@ -1204,7 +1199,7 @@ Gunakan prinsip akses minimum: berikan hanya permission yang dibutuhkan oleh tug
 Perubahan hak akses disimpan di database. Sesi yang sedang aktif mungkin masih menggunakan klaim permission dari token lama; jika menu atau akses belum berubah, perbarui sesi dengan login kembali. Jika penyimpanan gagal, periksa notifikasi dan ulangi setelah koneksi pulih.
 
 
-## 6.12 Batas Kewenangan dan Supervisi Kepala Sekolah
+## 6.11 Batas Kewenangan dan Supervisi Kepala Sekolah
 
 Dashboard Kepala Sekolah mempertahankan monitoring KBM harian sebagai prioritas utama. Ringkasan agenda, kelas kosong, presensi yang belum disubmit, kendala KBM, guru pengganti, dan checklist tetap tersedia. Angka ringkasan berasal dari data operasional yang tercatat; halaman tidak boleh menampilkan angka contoh atau status pengajuan yang tidak berasal dari antrean sebenarnya.
 
@@ -1226,7 +1221,7 @@ Pada halaman Review, hanya antrean perangkat ajar yang benar-benar diajukan guru
 Keputusan kenaikan kelas/kelulusan tetap harus mengikuti rapat dewan guru dan prosedur sekolah. Rekomendasi Wali Kelas merupakan bahan pertimbangan; pemrosesan enrollment oleh Operator Sekolah adalah tindakan administratif dan tidak menggantikan keputusan pendidikan yang sah.
 
 
-### 6.13 Pusat Supervisi Kepala Sekolah
+### 6.12 Pusat Supervisi Kepala Sekolah
 
 Kepala Sekolah memiliki akses khusus untuk mencatat hasil observasi supervisi pembelajaran dan memantau tindak lanjutnya. Catatan memuat guru yang disupervisi, tanggal, fokus observasi, temuan faktual, rekomendasi atau arahan pembinaan, penanggung jawab, target tindak lanjut, status, serta catatan perkembangan.
 
