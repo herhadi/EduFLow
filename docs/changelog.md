@@ -778,3 +778,13 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Tombol Tutup pada modal diganti menjadi ikon X.
 - Tombol Batal menggunakan warna netral dan tombol Simpan menggunakan warna hijau.
 - Kategori menu role pada akun multi-role dibuat collapse secara default agar daftar tidak langsung memanjang; kategori dapat dibuka satu per satu.
+
+
+## 2026-12-09   Penguatan dashboard dan kewenangan Kepala Sekolah
+
+- Monitoring KBM harian tetap menjadi prioritas pertama dashboard KS dan tidak dihilangkan.
+- Menambahkan ringkasan kondisi sekolah dari data reporting aktual: agenda, guru mengajar, siswa tercatat, dan kendala KBM.
+- Memperluas akses evaluasi ke laporan siswa, supervisi guru, jurnal kelas, persetujuan surat, laporan, dan audit.
+- Menghapus kartu antrean nilai semester dan tindak lanjut yang sebelumnya hanya berupa placeholder dan belum terhubung ke alur persetujuan.
+- Memperjelas batas kewenangan: KS memantau dan mensupervisi; Guru/Wali Kelas mengisi data pembelajaran; Opsek/TU menjalankan administrasi sesuai tugas.
+- Memperbarui panduan role dan dokumentasi UI Kepala Sekolah.

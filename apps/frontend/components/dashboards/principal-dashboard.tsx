@@ -17,9 +17,16 @@ export function PrincipalHome({ currentUser }: { currentUser: CurrentUser | null
         title={`Selamat datang, ${displayName}${getRoleGreeting(currentUser?.roles)}`}
       />
       <PrincipalDecisionSummary />
-      <RoleSection description="Akses pendukung supervisi yang tidak perlu dibuka setiap hari." title="Akses Lanjutan">
-        <RoleActionCard href="/principal/exports" label="Export Laporan" description="Unduh rekap operasional sekolah dalam format Excel atau PDF." />
-        <RoleActionCard href="/principal/audit" label="Jejak Aktivitas" description="Telusuri aktivitas penting untuk kebutuhan supervisi." />
+      <RoleSection
+        description="Pemantauan lintas bidang untuk membantu KS mengevaluasi kondisi sekolah. Seluruh angka berasal dari data operasional yang sudah tercatat di EduFlow."
+        title="Pemantauan dan Evaluasi Sekolah"
+      >
+        <RoleActionCard href="/principal/student-reports" label="Perkembangan Siswa" description="Pantau kehadiran, kondisi, dan perkembangan hasil belajar siswa." />
+        <RoleActionCard href="/principal/teacher-performance" label="Supervisi Guru" description="Tinjau pelaksanaan tugas, konsistensi KBM, dan kebutuhan pembinaan guru." />
+        <RoleActionCard href="/principal/journals" label="Jurnal Kelas" description="Baca dokumentasi pembelajaran lintas kelas tanpa mengambil alih pengisian jurnal." />
+        <RoleActionCard href="/principal/persuratan" label="Persetujuan Surat" description="Tinjau surat yang diajukan TU untuk persetujuan Kepala Sekolah." />
+        <RoleActionCard href="/principal/exports" label="Laporan Sekolah" description="Unduh rekap operasional sekolah untuk evaluasi dan rapat." />
+        <RoleActionCard href="/principal/audit" label="Jejak Supervisi" description="Telusuri riwayat aktivitas dan keputusan yang tercatat." />
       </RoleSection>
     </>
   );
@@ -66,6 +73,12 @@ function PrincipalDecisionSummary() {
   const statusText = summary
     ? `${followUpItems.length} agenda perlu perhatian dari ${classesTotal} agenda hari ini. ${emptyTotal} kelas kosong, ${notSubmittedTotal} belum submit, ${issueTotal} kendala.`
     : 'Memuat kondisi sekolah hari ini...';
+  const teacherTotal = summary?.teachers.totalTeaching ?? 0;
+  const teacherSubmitted = summary?.teachers.submitted ?? 0;
+  const students = summary?.students;
+  const studentTotal = students
+    ? students.present + students.sick + students.excused + students.absent
+    : 0;
 
   return (
     <section className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)]">
@@ -137,7 +150,40 @@ function PrincipalDecisionSummary() {
           />
         </div>
       </div>
+      <div className="mt-4 border-t border-slate-100 pt-4 dark:border-[var(--border)]">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.1em] text-brand-700">Gambaran sekolah hari ini</p>
+            <p className="mt-1 text-xs text-muted">Ringkasan real-time dari agenda dan presensi yang tercatat.</p>
+          </div>
+          <Link className="text-xs font-black text-brand-700 hover:underline" href="/principal/kbm">Detail KBM</Link>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <SnapshotMetric label="Agenda" value={classesTotal} detail={`${summary?.classes.completed ?? 0} selesai`} />
+          <SnapshotMetric label="Guru mengajar" value={teacherTotal} detail={`${teacherSubmitted} sudah submit`} />
+          <SnapshotMetric label="Siswa tercatat" value={studentTotal} detail={`${students?.present ?? 0} hadir`} />
+          <SnapshotMetric label="Kendala KBM" value={issueTotal} detail={`${emptyTotal} kelas kosong`} />
+        </div>
+        {summary && studentTotal > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
+            <span>Hadir {students?.present ?? 0}</span>
+            <span>Sakit {students?.sick ?? 0}</span>
+            <span>Izin {students?.excused ?? 0}</span>
+            <span>Alpha {students?.absent ?? 0}</span>
+          </div>
+        ) : null}
+      </div>
     </section>
+  );
+}
+
+function SnapshotMetric({ label, value, detail }: { label: string; value: number; detail: string }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
+      <p className="text-[11px] font-bold text-muted">{label}</p>
+      <p className="mt-1 text-xl font-black tabular-nums text-slate-900 dark:text-[var(--text)]">{value}</p>
+      <p className="mt-1 text-[11px] font-semibold text-muted">{detail}</p>
+    </div>
   );
 }
 

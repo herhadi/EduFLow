@@ -72,3 +72,12 @@ apps/frontend/components/ui/
 - Variant outline dan ghost memakai latar netral, border tegas, serta teks kontras pada light mode dan dark mode.
 - Tombol tutup dialog bersama memakai ikon X merah tegas dengan kontras yang jelas pada kedua tema.
 - Tombol Simpan tetap hijau sesuai konteks; aksi destruktif tetap merah.
+
+
+## Dashboard Kepala Sekolah
+
+- /principal/dashboard tetap memprioritaskan monitoring KBM hari ini: kelas kosong, presensi belum submit, kendala, checklist, dan guru pengganti.
+- Ringkasan tambahan menampilkan jumlah agenda, guru mengajar, siswa tercatat, dan kendala dari API reporting yang sama; tidak memakai angka dummy.
+- Akses evaluasi mengarahkan KS ke halaman laporan siswa, performa guru, jurnal kelas, persuratan, export laporan, dan audit yang sudah tersedia.
+- /principal/review hanya menampilkan antrean perangkat ajar yang benar-benar diajukan. Kartu placeholder untuk antrean nilai semester dan tindak lanjut dihapus sampai alur tersebut terintegrasi.
+- Monitoring bersifat baca lintas kelas; pengisian jurnal, presensi, nilai, dan master data tetap dilakukan role pelaksana masing-masing sesuai permission backend.

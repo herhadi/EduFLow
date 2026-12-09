@@ -1202,3 +1202,25 @@ Fitur ini hanya tersedia untuk akun Root. Buka **Akses** (`/system/access`), lal
 Gunakan prinsip akses minimum: berikan hanya permission yang dibutuhkan oleh tugas role. Hak khusus seperti persetujuan, monitoring jurnal seluruh sekolah, serta jurnal milik sendiri/kelas binaan memiliki permission dan batas scope tersendiri. Mengaktifkan Write pada suatu modul tidak boleh dianggap memperluas scope data di luar penugasan pengguna.
 
 Perubahan hak akses disimpan di database. Sesi yang sedang aktif mungkin masih menggunakan klaim permission dari token lama; jika menu atau akses belum berubah, perbarui sesi dengan login kembali. Jika penyimpanan gagal, periksa notifikasi dan ulangi setelah koneksi pulih.
+
+
+## 6.12 Batas Kewenangan dan Supervisi Kepala Sekolah
+
+Dashboard Kepala Sekolah mempertahankan monitoring KBM harian sebagai prioritas utama. Ringkasan agenda, kelas kosong, presensi yang belum disubmit, kendala KBM, guru pengganti, dan checklist tetap tersedia. Angka ringkasan berasal dari data operasional yang tercatat; halaman tidak boleh menampilkan angka contoh atau status pengajuan yang tidak berasal dari antrean sebenarnya.
+
+Kepala Sekolah menjalankan fungsi pemantauan, supervisi, evaluasi, pembinaan, dan persetujuan sesuai kewenangan. Hak membaca data lintas sekolah tidak otomatis memberikan hak untuk mengubah data sumber.
+
+Batas peran yang wajib dijaga:
+
+- Guru tetap mengisi agenda pembelajaran, presensi, jurnal mengajar, dan penilaian sesuai penugasannya.
+- Wali Kelas mengisi jurnal kelas dan rekomendasi siswa pada kelas binaannya.
+- Operator Sekolah mengelola master data, kalender pendidikan, jadwal, dan pemrosesan administratif.
+- TU menjalankan administrasi persuratan dan administrasi sekolah sesuai hak aksesnya.
+- Kepala Sekolah memantau lintas kelas/guru, mereview perangkat ajar, melakukan persetujuan yang memang tersedia pada alur aplikasi, serta menindaklanjuti hasil supervisi.
+- Root dan Super Administrator tidak memperoleh kewenangan KBM hanya karena memiliki akses teknis atau administratif.
+
+Menu pemantauan dan evaluasi pada beranda mengarahkan KS ke halaman yang sudah tersedia: laporan siswa, performa guru, jurnal kelas, persetujuan surat, export laporan, dan audit. Menu tersebut bukan klaim bahwa EduFlow telah memiliki modul program sekolah, anggaran, sarana-prasarana, atau instrumen supervisi formal yang belum diimplementasikan.
+
+Pada halaman Review, hanya antrean perangkat ajar yang benar-benar diajukan guru yang ditampilkan. Persetujuan nilai semester dan tindak lanjut lain tidak boleh ditampilkan sebagai antrean aktif sebelum endpoint, status, dan alur persetujuannya terintegrasi.
+
+Keputusan kenaikan kelas/kelulusan tetap harus mengikuti rapat dewan guru dan prosedur sekolah. Rekomendasi Wali Kelas merupakan bahan pertimbangan; pemrosesan enrollment oleh Operator Sekolah adalah tindakan administratif dan tidak menggantikan keputusan pendidikan yang sah.
