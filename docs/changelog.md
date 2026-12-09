@@ -718,3 +718,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Tampilan jadwal mengajar guru disusun dalam dua grid pada layar menengah ke atas. Seluruh pratinjau cetak terpusat menampilkan identitas EduFlow dan tanggal cetak di pojok kiri bawah setiap halaman.
 
 - Jadwal mengajar mingguan guru selalu menampilkan Senin–Sabtu, termasuk hari tanpa sesi. Grid dua kolom menggunakan tinggi baris seragam agar kartu kiri dan kanan sejajar.
+
+## 2026-12-09 — Visibilitas tombol sekunder
+- Memperjelas seluruh tombol varian `outline` dengan latar abu-abu lembut, border lebih tegas, dan kontras teks yang lebih baik pada light mode.
+- Menjaga tampilan dark mode serta status hover dan disabled agar tombol sekunder tetap mudah dikenali di berbagai modul.
