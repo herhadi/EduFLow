@@ -129,7 +129,8 @@ Landing page publik memakai lebar frame yang sama dengan shell aplikasi setelah 
 
 Navigasi frontend memakai role-based mobile shell:
 
-- bottom navigation berisi menu utama sesuai role user login,
+- bottom navigation memiliki empat slot menu utama dan satu slot **Lainnya**; pada akun multi-role, menu utama mengikuti role berprioritas tertinggi dan menu role lainnya tetap tersedia di Lainnya,
+- preferensi navbar personal tidak boleh mengosongkan slot menu utama default; slot yang hilang dipulihkan dari konfigurasi role prioritas tertinggi,
 - top navigation berisi submenu dari section aktif,
 - konfigurasi menu dipusatkan di `apps/frontend/lib/navigation.config.ts`,
 - root dianggap role teknis/setup, bukan menu operasional harian untuk semua user.

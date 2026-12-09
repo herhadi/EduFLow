@@ -154,7 +154,9 @@ Aturan otorisasi tetap ditegakkan di backend; pembatasan pada antarmuka hanya me
 
 ## Navigasi Untuk Akun Multi-Role
 
-Menu navigasi akun multi-role menggabungkan tujuan halaman dari seluruh role yang terpasang, bukan memilih satu role lalu mengabaikan role lainnya. Setiap tujuan halaman ditampilkan satu kali berdasarkan URL. Navigasi utama dibatasi agar tetap ringkas; menu dari role tambahan dan menu yang tidak muat ditempatkan di bagian **Lainnya**.
+Menu navigasi akun multi-role menggabungkan tujuan halaman dari seluruh role yang terpasang, bukan memilih satu role lalu mengabaikan role lainnya. Setiap tujuan halaman ditampilkan satu kali berdasarkan tujuan navigasinya. Navbar bawah selalu menyediakan empat slot menu utama dan satu slot **Lainnya**. Empat menu utama mengikuti konfigurasi role dengan prioritas tertinggi; menu role tambahan tetap tersedia berurutan di **Lainnya**, bersama menu yang tidak masuk empat slot utama. Menu yang sama atau alias menuju halaman yang sama tidak boleh ditampilkan berulang.
+
+Preferensi navigasi personal tidak boleh menghilangkan menu default yang seharusnya mengisi empat slot utama. Jika data preferensi lama hanya menyimpan Beranda, frontend melengkapi slot tersisa dari konfigurasi default role prioritas tertinggi. Preferensi urutan pengguna yang masih valid tetap dipertahankan.
 
 Pemeriksaan akses namespace halaman juga harus memeriksa seluruh role akun, bukan hanya role prioritas untuk menentukan dashboard. Permission endpoint tetap menjadi otoritas akses backend. Contoh: akun TU + Super Admin memperoleh menu kerja TU dan menu teknis Super Admin tanpa duplikasi; akun Guru + Wali Kelas menggunakan workspace guru dengan fitur wali kelas.
 
