@@ -1082,3 +1082,8 @@ Provisioning massal akun siswa hanya memproses siswa aktif berstatus akademik `A
 - GET /academic/promotion/recommendations?schoolYearId={id} — wali kelas melihat siswa dari kelas binaannya; Opsek/kepala sekolah dapat melihat daftar tahun ajaran.
 - PATCH /academic/promotion/recommendations/{enrollmentId} — wali kelas menyimpan rekomendasi PROMOTE, REVIEW, atau RETAIN beserta catatan.
 - POST /academic/promotion/finalize — khusus Opsek, mencatat keputusan rapat PROMOTED, RETAINED, atau GRADUATED beserta tahun ajaran tujuan, tanggal rapat, dan pemetaan kelas.
+
+
+## Evaluasi Akademik Kepala Sekolah
+
+- GET /reporting/academic-evaluation?schoolYearId={id}&semesterId={id}: ringkasan nilai per kelas dan mata pelajaran, distribusi capaian, serta perbandingan semester dalam satu tahun ajaran. Endpoint memerlukan reporting.read dan role kepala_sekolah. Data hanya berasal dari penilaian EduFlow berstatus SUBMITTED atau LOCKED; bukan data aplikasi e-Rapor resmi.

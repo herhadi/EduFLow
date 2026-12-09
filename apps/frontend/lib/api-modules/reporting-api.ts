@@ -35,6 +35,21 @@ export const reportingApi = {
   }) => request<ApiResponse<SupervisionRecord>>('/reporting/supervision/' + id, {
     method: 'PATCH', body: JSON.stringify(payload),
   }),
+  getAcademicEvaluation: (schoolYearId?: string, semesterId?: string) => {
+    const params = new URLSearchParams();
+    if (schoolYearId) params.set('schoolYearId', schoolYearId);
+    if (semesterId) params.set('semesterId', semesterId);
+    return request<ApiResponse<{
+      schoolYears: Array<{ id: string; name: string; startsAt: string; endsAt: string }>;
+      semesters: Array<{ id: string; type: 'ODD' | 'EVEN'; startsAt: string; endsAt: string }>;
+      selectedSchoolYearId: string | null; selectedSemesterId: string | null; source: string; importedOfficialRapor: boolean;
+      semesterComparison: Array<{ semesterId: string; type: "ODD" | "EVEN"; average: number | null; studentCount: number; scoreCount: number }>;
+      overall: null | { average: number; studentCount: number; scoreCount: number; classCount: number; subjectCount: number;
+        distribution: { below60: number; from60to74: number; from75to89: number; atLeast90: number } };
+      classes: Array<{ classId: string; className: string; grade: string | null; subjectCount: number; scoreCount: number; average: number }>;
+      subjects: Array<{ classId: string; className: string; grade: string | null; subjectId: string; subjectName: string; scoreCount: number; studentCount: number; average: number; below60: number; from60to74: number; from75to89: number; atLeast90: number }>;
+    }>>('/reporting/academic-evaluation' + (params.size ? '?' + params.toString() : ''));
+  },
   getStudentReport: (payload: {
     from?: string;
     to?: string;

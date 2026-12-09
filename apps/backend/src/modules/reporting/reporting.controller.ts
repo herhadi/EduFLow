@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
@@ -43,6 +43,12 @@ export class ReportingController {
   updateSupervisionRecord(@Req() request: RequestWithUser, @Param('id') id: string, @Body() body: {
     status?: string; followUpNote?: string; followUpOwner?: string; dueDate?: string | null;
   }) { return this.reportingService.updateSupervisionRecord(request.user.id, id, body); }
+
+  @Get('academic-evaluation')
+  getAcademicEvaluation(@Req() request: RequestWithUser, @Query('schoolYearId') schoolYearId?: string, @Query('semesterId') semesterId?: string) {
+    if (!(request.user.roles ?? []).includes('kepala_sekolah')) throw new ForbiddenException('Laporan evaluasi akademik hanya tersedia untuk Kepala Sekolah.');
+    return this.reportingService.getAcademicEvaluation(schoolYearId, semesterId);
+  }
 
   @Get('students')
   getStudentReport(

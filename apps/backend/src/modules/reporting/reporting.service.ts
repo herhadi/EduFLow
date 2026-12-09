@@ -543,6 +543,46 @@ export class ReportingService {
     };
   }
 
+  async getAcademicEvaluation(schoolYearId?: string, semesterId?: string) {
+    const schoolYears = await this.prisma.schoolYear.findMany({ where: { deletedAt: null }, orderBy: { startsAt: "desc" }, select: { id: true, name: true, startsAt: true, endsAt: true } });
+    const yearId = schoolYearId && schoolYears.some(x => x.id === schoolYearId) ? schoolYearId : schoolYears[0]?.id;
+    const semesters = yearId ? await this.prisma.semester.findMany({ where: { schoolYearId: yearId, deletedAt: null }, orderBy: { startsAt: "asc" }, select: { id: true, type: true, startsAt: true, endsAt: true } }) : [];
+    const termId = semesterId && semesters.some(x => x.id === semesterId) ? semesterId : semesters[0]?.id;
+    if (!yearId || !termId) return { data: { schoolYears, semesters, selectedSchoolYearId: yearId ?? null, selectedSemesterId: termId ?? null, semesterComparison: [], overall: null, classes: [], subjects: [], source: "EDUFLOW_ASSESSMENTS" } };
+    const assessments = await this.prisma.assessment.findMany({ where: { schoolYearId: yearId, semesterId: termId, status: { in: [AssessmentStatus.SUBMITTED, AssessmentStatus.LOCKED] }, deletedAt: null }, select: { maxScore: true, weight: true, class: { select: { id: true, name: true, grade: true } }, subject: { select: { id: true, name: true } }, scores: { where: { score: { not: null } }, select: { studentId: true, score: true } } } });
+    type Row = { classId: string; className: string; grade: string | null; subjectId: string; subjectName: string; total: number; weight: number; count: number; students: Set<string>; below60: number; from60to74: number; from75to89: number; atLeast90: number };
+    const map = new Map<string, Row>(), allStudents = new Set<string>();
+    let total = 0, weights = 0, scoreCount = 0;
+    for (const a of assessments) {
+      const max = Number(a.maxScore), w = Number(a.weight);
+      if (!(max > 0) || !(w > 0)) continue;
+      for (const score of a.scores) {
+        const raw = Number(score.score); if (!Number.isFinite(raw)) continue;
+        const value = Math.max(0, Math.min(100, raw / max * 100)), key = a.class.id + ":" + a.subject.id;
+        let row = map.get(key);
+        if (!row) { row = { classId:a.class.id,className:a.class.name,grade:a.class.grade,subjectId:a.subject.id,subjectName:a.subject.name,total:0,weight:0,count:0,students:new Set(),below60:0,from60to74:0,from75to89:0,atLeast90:0 }; map.set(key,row); }
+        row.total += value*w; row.weight += w; row.count++; row.students.add(score.studentId); allStudents.add(score.studentId);
+        if (value < 60) row.below60++; else if (value < 75) row.from60to74++; else if (value < 90) row.from75to89++; else row.atLeast90++;
+        total += value*w; weights += w; scoreCount++;
+      }
+    }
+    const subjects = [...map.values()].map(r => ({ classId:r.classId,className:r.className,grade:r.grade,subjectId:r.subjectId,subjectName:r.subjectName,scoreCount:r.count,studentCount:r.students.size,average:r.weight ? Math.round(r.total/r.weight*100)/100 : 0,below60:r.below60,from60to74:r.from60to74,from75to89:r.from75to89,atLeast90:r.atLeast90 })).sort((a,b) => (a.grade ?? "").localeCompare(b.grade ?? "") || a.className.localeCompare(b.className) || a.subjectName.localeCompare(b.subjectName));
+    const classMap = new Map<string,{classId:string;className:string;grade:string|null;total:number;count:number;scores:number}>();
+    for (const r of subjects) { let c=classMap.get(r.classId); if (!c) { c={classId:r.classId,className:r.className,grade:r.grade,total:0,count:0,scores:0}; classMap.set(r.classId,c); } c.total+=r.average; c.count++; c.scores+=r.scoreCount; }
+    const classes=[...classMap.values()].map(c=>({classId:c.classId,className:c.className,grade:c.grade,subjectCount:c.count,scoreCount:c.scores,average:c.count?Math.round(c.total/c.count*100)/100:0}));
+    const comparisonAssessments = await this.prisma.assessment.findMany({ where: { schoolYearId: yearId, semesterId: { in: semesters.map(x => x.id) }, status: { in: [AssessmentStatus.SUBMITTED, AssessmentStatus.LOCKED] }, deletedAt: null }, select: { semesterId: true, maxScore: true, weight: true, scores: { where: { score: { not: null } }, select: { studentId: true, score: true } } } });
+    const comparisonMap = new Map<string, { total: number; weight: number; scores: number; students: Set<string> }>();
+    for (const a of comparisonAssessments) {
+      const max = Number(a.maxScore), w = Number(a.weight);
+      if (!(max > 0) || !(w > 0)) continue;
+      let item = comparisonMap.get(a.semesterId);
+      if (!item) { item = { total: 0, weight: 0, scores: 0, students: new Set() }; comparisonMap.set(a.semesterId, item); }
+      for (const score of a.scores) { const raw = Number(score.score); if (!Number.isFinite(raw)) continue; const value = Math.max(0, Math.min(100, raw / max * 100)); item.total += value * w; item.weight += w; item.scores++; item.students.add(score.studentId); }
+    }
+    const semesterComparison = semesters.map(term => { const item = comparisonMap.get(term.id); return { semesterId: term.id, type: term.type, average: item && item.weight ? Math.round(item.total / item.weight * 100) / 100 : null, studentCount: item?.students.size ?? 0, scoreCount: item?.scores ?? 0 }; });
+    return { data:{schoolYears,semesters,selectedSchoolYearId:yearId,selectedSemesterId:termId,source:"EDUFLOW_ASSESSMENTS",importedOfficialRapor:false,semesterComparison,overall:{average:weights?Math.round(total/weights*100)/100:0,studentCount:allStudents.size,scoreCount,classCount:classes.length,subjectCount:new Set(subjects.map(x=>x.subjectId)).size,distribution:{below60:subjects.reduce((n,x)=>n+x.below60,0),from60to74:subjects.reduce((n,x)=>n+x.from60to74,0),from75to89:subjects.reduce((n,x)=>n+x.from75to89,0),atLeast90:subjects.reduce((n,x)=>n+x.atLeast90,0)}},classes,subjects} };
+  }
+
   async getStudentReport({
     classId,
     from,

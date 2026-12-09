@@ -81,6 +81,7 @@ const principalNavigation: NavigationItem[] = [
     children: [
       { href: '/principal/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
       { href: '/principal/student-reports', label: 'Monitoring Siswa', icon: 'students' },
+      { href: '/principal/academic-evaluation', label: 'Evaluasi Akademik', icon: 'grades' },
       { href: '/principal/review', label: 'Review Perangkat Ajar', icon: 'review' },
       { href: '/principal/exports', label: 'Laporan dan Export', icon: 'download' },
       { href: '/principal/journals', label: 'Jurnal Kelas', icon: 'document' },
@@ -232,6 +233,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'principal', href: '/principal/dashboard', label: 'Dashboard' },
   { section: 'principal', href: '/principal/kbm', label: 'KBM Hari Ini' },
   { section: 'principal', href: '/principal/student-reports', label: 'Monitoring Siswa' },
+  { section: 'principal', href: '/principal/academic-evaluation', label: 'Evaluasi Akademik' },
   { section: 'principal', href: '/principal/teacher-performance', label: 'Performa Guru' },
   { section: 'principal', href: '/principal/review', label: 'Review Perangkat Ajar' },
   { section: 'principal', href: '/principal/exports', label: 'Laporan dan Export' },

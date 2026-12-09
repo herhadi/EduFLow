@@ -1,3 +1,10 @@
+## 2026-12-09 - Evaluasi Akademik Kepala Sekolah
+
+- Menambahkan halaman baca-saja Evaluasi Akademik untuk KS dengan filter tahun ajaran dan semester.
+- Menampilkan ringkasan capaian, distribusi nilai, rekap per kelas dan mata pelajaran, serta perbandingan semester dalam satu tahun ajaran berdasarkan penilaian EduFlow berstatus terkirim/dikunci. Nilai dinormalisasi terhadap nilai maksimum dan bobot penilaian.
+- Endpoint dibatasi untuk akun yang memiliki role Kepala Sekolah; tidak menyediakan aksi input atau perubahan nilai.
+- Data ini bukan data e-Rapor resmi; integrasi/import e-Rapor tetap menjadi tahap terpisah.
+
 ## 2026-12-09 — Standar kontras tombol global
 
 - Variant tombol sekunder outline dan ghost memakai latar netral, border tegas, dan teks yang mudah dibaca pada light mode maupun dark mode.
