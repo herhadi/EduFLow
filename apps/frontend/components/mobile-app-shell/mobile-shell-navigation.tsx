@@ -209,13 +209,18 @@ export function BottomNavigation({
           .map((href) => byHref.get(href))
           .filter((item): item is NavigationItem => Boolean(item));
         const pinnedHome = defaultPrimary[0];
+        // Keep primary navigation limited to the highest-priority role.
+        // A previously saved layout may contain another role's dashboard.
+        const allowedPrimaryHrefs = new Set(defaultPrimary.map((item) => item.href));
         const primary = (
           pinnedHome
             ? [
                 pinnedHome,
-                ...savedPrimary.filter((item) => item.href !== pinnedHome.href),
+                ...savedPrimary.filter(
+                  (item) => item.href !== pinnedHome.href && allowedPrimaryHrefs.has(item.href)
+                ),
               ]
-            : savedPrimary
+            : savedPrimary.filter((item) => allowedPrimaryHrefs.has(item.href))
         ).slice(0, 4);
         const primaryHrefs = new Set(primary.map((item) => item.href));
         const savedMore = data.more

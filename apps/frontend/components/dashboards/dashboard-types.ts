@@ -11,9 +11,19 @@ export type CurrentUser = {
 
 export function getRoleDisplayLabels(roles?: string[] | null) {
   const roleDisplayPriority: Record<string, number> = {
-    super_admin: 0,
-    operator_sekolah: 1,
-    tu: 2,
+    root: 0,
+    super_admin: 1,
+    super_administrator: 1,
+    admin: 1,
+    operator_sekolah: 2,
+    opsek: 2,
+    kepala_sekolah: 3,
+    guru: 4,
+    wali_kelas: 5,
+    tu: 6,
+    bk: 7,
+    orang_tua: 8,
+    siswa: 9,
   };
 
   return [...new Set(roles ?? [])]

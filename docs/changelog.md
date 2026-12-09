@@ -1,3 +1,8 @@
+## 2026-12-09 — Konsistensi navbar dan urutan role multi-role
+
+- Menu Beranda untuk role tambahan tidak lagi dapat dipromosikan ke navbar utama oleh preferensi navigasi tersimpan. Beranda role dengan prioritas tertinggi tetap menjadi satu-satunya Beranda di navbar utama; Beranda role berikutnya tetap tersedia di Lainnya mengikuti urutan menu role.
+- Urutan role pada sapaan akun dan label role dashboard kini mengikuti prioritas yang sama dengan navigasi: Root, Super Administrator, Operator Sekolah, Kepala Sekolah, Guru, Wali Kelas, TU, BK, Orang Tua, lalu Siswa.
+
 ## 2026-12-08 — Indikator proses pratinjau DOCX
 
 - Tombol pratinjau menampilkan spinner dan teks proses selama konversi DOCX berlangsung. Tombol dinonaktifkan sementara untuk mencegah klik berulang yang memicu permintaan konversi ganda.
