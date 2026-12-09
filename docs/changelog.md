@@ -1,3 +1,7 @@
+## 2026-12-09 — Pemulihan jumlah item navbar multi-role
+
+- Preferensi navigasi lama yang hanya menyimpan Beranda sebagai menu utama kini dinormalisasi dengan melengkapi slot dari menu utama default role prioritas tertinggi. Navbar kembali menampilkan empat menu utama dan satu Lainnya, sementara menu role tambahan tetap berada di Lainnya.
+
 ## 2026-12-09 — Konsistensi navbar dan urutan role multi-role
 
 - Menu Beranda untuk role tambahan tidak lagi dapat dipromosikan ke navbar utama oleh preferensi navigasi tersimpan. Beranda role dengan prioritas tertinggi tetap menjadi satu-satunya Beranda di navbar utama; Beranda role berikutnya tetap tersedia di Lainnya mengikuti urutan menu role.

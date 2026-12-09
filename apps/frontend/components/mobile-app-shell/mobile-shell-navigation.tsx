@@ -212,7 +212,7 @@ export function BottomNavigation({
         // Keep primary navigation limited to the highest-priority role.
         // A previously saved layout may contain another role's dashboard.
         const allowedPrimaryHrefs = new Set(defaultPrimary.map((item) => item.href));
-        const primary = (
+        const preferredPrimary = (
           pinnedHome
             ? [
                 pinnedHome,
@@ -221,7 +221,15 @@ export function BottomNavigation({
                 ),
               ]
             : savedPrimary.filter((item) => allowedPrimaryHrefs.has(item.href))
-        ).slice(0, 4);
+        );
+        // Older multi-role preferences may contain only the pinned Beranda
+        // after role menus were merged. Restore missing defaults in priority
+        // order so the navbar still starts with four main items + Lainnya.
+        const preferredPrimaryHrefs = new Set(preferredPrimary.map((item) => item.href));
+        const primary = [
+          ...preferredPrimary,
+          ...defaultPrimary.filter((item) => !preferredPrimaryHrefs.has(item.href)),
+        ].slice(0, 4);
         const primaryHrefs = new Set(primary.map((item) => item.href));
         const savedMore = data.more
           .map((href) => byHref.get(href))
