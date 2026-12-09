@@ -16,6 +16,7 @@ export const ROLE_PERMISSION_MODULES = [
   { key: 'letterhead', label: 'Kop Surat', view: ['correspondence.letterhead.read'], write: ['correspondence.letterhead.manage'] },
   { key: 'notifications', label: 'Notifikasi', view: ['notification.read'], write: ['notification.manage'] },
   { key: 'reporting', label: 'Pelaporan', view: ['reporting.read'], write: ['reporting.manage'] },
+  { key: 'principal-supervision', label: 'Supervisi Kepala Sekolah', view: ['principal.supervision.read'], write: ['principal.supervision.manage'] },
   { key: 'audit', label: 'Audit', view: ['audit.read'], write: [] },
   { key: 'approvals', label: 'Persetujuan', view: [], write: ['teaching-plan.review', 'student-grade.approve', 'student-leave.review', 'correspondence.approve'] },
   { key: 'system-recovery', label: 'Pemulihan Sistem', view: [], write: ['system.recovery.manage'] },

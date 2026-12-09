@@ -38,6 +38,8 @@ export const PERMISSIONS = {
   NOTIFICATION_MANAGE: 'notification.manage',
   REPORTING_READ: 'reporting.read',
   REPORTING_MANAGE: 'reporting.manage',
+  PRINCIPAL_SUPERVISION_READ: 'principal.supervision.read',
+  PRINCIPAL_SUPERVISION_MANAGE: 'principal.supervision.manage',
   AUDIT_READ: 'audit.read',
   USER_MANAGE: 'user.manage',
   SYSTEM_RECOVERY_MANAGE: 'system.recovery.manage',

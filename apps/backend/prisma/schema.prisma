@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum SupervisionFollowUpStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+}
+
 enum StudentAcademicStatus {
   ACTIVE
   ALUMNI
@@ -302,6 +308,7 @@ model User {
   createdOutgoingLetters OutgoingLetter[] @relation("OutgoingLetterCreator")
   approvedOutgoingLetters OutgoingLetter[] @relation("OutgoingLetterApprover")
   receivedIncomingLetters IncomingLetter[] @relation("IncomingLetterReceiver")
+  createdSupervisionRecords SupervisionRecord[] @relation("SupervisionRecordCreator")
 
   @@index([lockedUntil])
 }
@@ -600,6 +607,7 @@ model Teacher {
   classJournalNotes ClassJournalNote[]
   yearAssignments   TeacherSchoolYearAssignment[]
   extracurricularAdvisories ExtracurricularAdvisor[]
+  supervisionRecords SupervisionRecord[]
   createdAt         DateTime                      @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime                      @updatedAt @db.Timestamptz(3)
   deletedAt         DateTime? @db.Timestamptz(3)
@@ -1175,6 +1183,29 @@ model SystemSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+
+model SupervisionRecord {
+  id               String                    @id @default(uuid()) @db.Uuid
+  teacherId        String                    @db.Uuid
+  createdById      String                    @db.Uuid
+  observationDate  DateTime                  @db.Date
+  focus            String
+  findings         String
+  recommendation   String
+  followUpOwner    String?
+  dueDate          DateTime?                 @db.Date
+  status           SupervisionFollowUpStatus @default(OPEN)
+  followUpNote     String?
+  teacher          Teacher                   @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  createdBy        User                      @relation("SupervisionRecordCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(3)
+
+  @@index([teacherId, observationDate])
+  @@index([status, dueDate])
+  @@index([createdById, createdAt])
 }
 
 model AuditLog {

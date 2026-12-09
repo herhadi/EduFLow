@@ -20,10 +20,11 @@ import { Button } from './ui/button';
 import { EmptyState } from './ui/empty-state';
 import { SurfaceCard } from './ui/card';
 import { SearchInput } from './ui/search';
+import { PrincipalSupervisionPanel } from './principal-supervision-panel';
 
 type LoadState = 'idle' | 'loading' | 'success' | 'error';
 
-export function TeacherPerformanceDashboard() {
+export function TeacherPerformanceDashboard({ enableSupervision = false }: { enableSupervision?: boolean }) {
   const defaultRange = getDefaultTeacherPerformanceRange();
   const [from, setFrom] = useState(defaultRange.from);
   const [to, setTo] = useState(defaultRange.to);
@@ -266,6 +267,7 @@ export function TeacherPerformanceDashboard() {
               </Button>
             ) : null}
           </SurfaceCard>
+          {enableSupervision ? <PrincipalSupervisionPanel /> : null}
         </>
       ) : null}
     </section>

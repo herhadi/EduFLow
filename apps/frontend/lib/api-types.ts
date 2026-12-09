@@ -830,6 +830,24 @@ export interface TeacherPerformanceItem {
   latestSessions: TeacherPerformanceSession[];
 }
 
+export interface SupervisionTeacher { id: string; name: string; nip?: string | null }
+
+export interface SupervisionRecord {
+  id: string;
+  teacherId: string;
+  observationDate: string;
+  focus: string;
+  findings: string;
+  recommendation: string;
+  followUpOwner?: string | null;
+  dueDate?: string | null;
+  status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED';
+  followUpNote?: string | null;
+  teacher: { id: string; name: string; nip?: string | null };
+  createdBy: { id: string; name: string };
+  createdAt: string;
+}
+
 export interface TeacherPerformanceDashboard {
   from: string;
   to: string;

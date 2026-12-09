@@ -788,3 +788,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menghapus kartu antrean nilai semester dan tindak lanjut yang sebelumnya hanya berupa placeholder dan belum terhubung ke alur persetujuan.
 - Memperjelas batas kewenangan: KS memantau dan mensupervisi; Guru/Wali Kelas mengisi data pembelajaran; Opsek/TU menjalankan administrasi sesuai tugas.
 - Memperbarui panduan role dan dokumentasi UI Kepala Sekolah.
+
+
+## 2026-12-09
+
+### Added
+- Pusat Supervisi Kepala Sekolah untuk mencatat observasi, temuan, rekomendasi pembinaan, penanggung jawab, target, dan status tindak lanjut.
+- Riwayat supervisi dan pembaruan perkembangan tindak lanjut, dilengkapi audit trail.
+- Permission khusus principal.supervision.read / principal.supervision.manage untuk Kepala Sekolah; tidak diberikan kepada Root, Super Administrator, atau Operator Sekolah.

@@ -28,6 +28,89 @@ export class ReportingService {
     @Inject(STORAGE_PROVIDER) private readonly storage: StorageProvider,
   ) {}
 
+  async getSupervisionTeachers() {
+    const teachers = await this.prisma.teacher.findMany({
+      where: { isActive: true, deletedAt: null },
+      select: { id: true, name: true, nip: true },
+      orderBy: { name: 'asc' },
+    });
+    return { data: teachers };
+  }
+
+  async getSupervisionRecords() {
+    const records = await this.prisma.supervisionRecord.findMany({
+      include: { teacher: { select: { id: true, name: true, nip: true } }, createdBy: { select: { id: true, name: true } } },
+      orderBy: [{ status: 'asc' }, { observationDate: 'desc' }, { createdAt: 'desc' }],
+      take: 250,
+    });
+    return { data: records };
+  }
+
+  async createSupervisionRecord(createdById: string, input: {
+    teacherId: string; observationDate: string; focus: string; findings: string;
+    recommendation: string; followUpOwner?: string; dueDate?: string;
+  }) {
+    if ([input.teacherId, input.observationDate, input.focus, input.findings, input.recommendation]
+      .some((value) => typeof value !== 'string' || !value.trim())) {
+      throw new BadRequestException('Guru, tanggal observasi, fokus, temuan, dan rekomendasi wajib diisi');
+    }
+    const observationDate = new Date(input.observationDate + 'T00:00:00.000Z');
+    const dueDate = input.dueDate ? new Date(input.dueDate + 'T00:00:00.000Z') : null;
+    if (Number.isNaN(observationDate.getTime()) || (input.dueDate && (!dueDate || Number.isNaN(dueDate.getTime())))) {
+      throw new BadRequestException('Format tanggal supervisi tidak valid');
+    }
+    const teacher = await this.prisma.teacher.findFirst({
+      where: { id: input.teacherId, deletedAt: null, isActive: true }, select: { id: true },
+    });
+    if (!teacher) throw new BadRequestException('Guru tidak ditemukan atau tidak aktif');
+    const record = await this.prisma.supervisionRecord.create({
+      data: {
+        teacherId: input.teacherId, createdById, observationDate,
+        focus: input.focus.trim(), findings: input.findings.trim(),
+        recommendation: input.recommendation.trim(),
+        followUpOwner: input.followUpOwner?.trim() || null, dueDate,
+      },
+      include: { teacher: { select: { id: true, name: true } }, createdBy: { select: { id: true, name: true } } },
+    });
+    await this.prisma.auditLog.create({
+      data: { userId: createdById, action: 'CREATE', entityType: 'SupervisionRecord', entityId: record.id,
+        after: { teacherId: record.teacherId, observationDate: record.observationDate.toISOString(), focus: record.focus, status: record.status } },
+    });
+    return { data: record };
+  }
+
+  async updateSupervisionRecord(updatedById: string, id: string, input: {
+    status?: string; followUpNote?: string; followUpOwner?: string; dueDate?: string | null;
+  }) {
+    const allowedStatuses = ['OPEN', 'IN_PROGRESS', 'COMPLETED'];
+    if (input.status !== undefined && !allowedStatuses.includes(input.status)) {
+      throw new BadRequestException('Status tindak lanjut tidak valid');
+    }
+    const before = await this.prisma.supervisionRecord.findUnique({ where: { id } });
+    if (!before) throw new BadRequestException('Catatan supervisi tidak ditemukan');
+    let dueDate: Date | null | undefined;
+    if (input.dueDate !== undefined) {
+      dueDate = input.dueDate ? new Date(input.dueDate + 'T00:00:00.000Z') : null;
+      if (dueDate && Number.isNaN(dueDate.getTime())) throw new BadRequestException('Tanggal target tidak valid');
+    }
+    const record = await this.prisma.supervisionRecord.update({
+      where: { id },
+      data: {
+        ...(input.status !== undefined ? { status: input.status as 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' } : {}),
+        ...(input.followUpNote !== undefined ? { followUpNote: input.followUpNote.trim() || null } : {}),
+        ...(input.followUpOwner !== undefined ? { followUpOwner: input.followUpOwner.trim() || null } : {}),
+        ...(input.dueDate !== undefined ? { dueDate } : {}),
+      },
+      include: { teacher: { select: { id: true, name: true } }, createdBy: { select: { id: true, name: true } } },
+    });
+    await this.prisma.auditLog.create({
+      data: { userId: updatedById, action: 'UPDATE', entityType: 'SupervisionRecord', entityId: id,
+        before: { status: before.status, followUpNote: before.followUpNote },
+        after: { status: record.status, followUpNote: record.followUpNote } },
+    });
+    return { data: record };
+  }
+
   async getOperationalToday() {
     const { dateOnly, nextDateOnly, startOfDay, endOfDay } = this.getSchoolTodayRange();
     const agendaDateWhere = {

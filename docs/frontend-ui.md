@@ -81,3 +81,8 @@ apps/frontend/components/ui/
 - Akses evaluasi mengarahkan KS ke halaman laporan siswa, performa guru, jurnal kelas, persuratan, export laporan, dan audit yang sudah tersedia.
 - /principal/review hanya menampilkan antrean perangkat ajar yang benar-benar diajukan. Kartu placeholder untuk antrean nilai semester dan tindak lanjut dihapus sampai alur tersebut terintegrasi.
 - Monitoring bersifat baca lintas kelas; pengisian jurnal, presensi, nilai, dan master data tetap dilakukan role pelaksana masing-masing sesuai permission backend.
+
+
+### Pusat Supervisi Kepala Sekolah
+
+Halaman Performa Guru pada area Kepala Sekolah memuat Pusat Supervisi untuk mencatat observasi pembelajaran, temuan, rekomendasi pembinaan, penanggung jawab, target, status tindak lanjut, dan perkembangan. Riwayat dapat ditelusuri dan status tindak lanjut diperbarui dari halaman yang sama. Panel ini hanya ditampilkan pada rute Kepala Sekolah dan dilindungi permission principal.supervision.read / principal.supervision.manage.

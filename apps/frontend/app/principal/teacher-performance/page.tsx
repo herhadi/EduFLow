@@ -12,7 +12,7 @@ export default function PrincipalTeacherPerformancePage() {
           title="Dashboard Performa Guru"
         />
 
-        <TeacherPerformanceDashboard />
+        <TeacherPerformanceDashboard enableSupervision />
       </Container>
     </main>
   );

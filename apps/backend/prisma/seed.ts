@@ -105,6 +105,8 @@ async function main() {
       'class-status.read',
       'notification.read',
       'reporting.read',
+      'principal.supervision.read',
+      'principal.supervision.manage',
       'audit.read',
     ],
     tu: [

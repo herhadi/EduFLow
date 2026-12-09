@@ -1224,3 +1224,17 @@ Menu pemantauan dan evaluasi pada beranda mengarahkan KS ke halaman yang sudah t
 Pada halaman Review, hanya antrean perangkat ajar yang benar-benar diajukan guru yang ditampilkan. Persetujuan nilai semester dan tindak lanjut lain tidak boleh ditampilkan sebagai antrean aktif sebelum endpoint, status, dan alur persetujuannya terintegrasi.
 
 Keputusan kenaikan kelas/kelulusan tetap harus mengikuti rapat dewan guru dan prosedur sekolah. Rekomendasi Wali Kelas merupakan bahan pertimbangan; pemrosesan enrollment oleh Operator Sekolah adalah tindakan administratif dan tidak menggantikan keputusan pendidikan yang sah.
+
+
+### 6.13 Pusat Supervisi Kepala Sekolah
+
+Kepala Sekolah memiliki akses khusus untuk mencatat hasil observasi supervisi pembelajaran dan memantau tindak lanjutnya. Catatan memuat guru yang disupervisi, tanggal, fokus observasi, temuan faktual, rekomendasi atau arahan pembinaan, penanggung jawab, target tindak lanjut, status, serta catatan perkembangan.
+
+Status tindak lanjut terdiri dari:
+- Belum ditindaklanjuti.
+- Dalam proses.
+- Selesai.
+
+Hak akses pencatatan dan pembaruan menggunakan permission principal.supervision.read dan principal.supervision.manage yang diberikan kepada role Kepala Sekolah. Root dan Super Administrator tidak memperoleh kewenangan supervisi pembelajaran melalui fitur ini. Operator Sekolah juga tidak otomatis memperoleh kewenangan mencatat atau mengubah hasil supervisi.
+
+Pusat Supervisi merupakan sarana pencatatan dan pemantauan internal EduFlow. Fitur ini tidak diklaim sebagai pengganti instrumen supervisi akademik resmi, penilaian kinerja formal, atau prosedur pembinaan yang ditetapkan kementerian dan satuan pendidikan. Keputusan pembinaan tetap menjadi tanggung jawab Kepala Sekolah sesuai ketentuan yang berlaku.

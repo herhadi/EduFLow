@@ -1,8 +1,9 @@
-import { Controller, Get, Param, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { ReportingService } from './reporting.service';
+import { RequestWithUser } from '../../core/http/request-with-user';
 
 @RequirePermissions(PERMISSIONS.REPORTING_READ)
 @Controller('reporting')
@@ -21,6 +22,27 @@ export class ReportingController {
   ) {
     return this.reportingService.getTeacherPerformance({ from, to });
   }
+
+  @Get('supervision/teachers')
+  @RequirePermissions(PERMISSIONS.PRINCIPAL_SUPERVISION_READ)
+  getSupervisionTeachers() { return this.reportingService.getSupervisionTeachers(); }
+
+  @Get('supervision')
+  @RequirePermissions(PERMISSIONS.PRINCIPAL_SUPERVISION_READ)
+  getSupervisionRecords() { return this.reportingService.getSupervisionRecords(); }
+
+  @Post('supervision')
+  @RequirePermissions(PERMISSIONS.PRINCIPAL_SUPERVISION_MANAGE)
+  createSupervisionRecord(@Req() request: RequestWithUser, @Body() body: {
+    teacherId: string; observationDate: string; focus: string; findings: string;
+    recommendation: string; followUpOwner?: string; dueDate?: string;
+  }) { return this.reportingService.createSupervisionRecord(request.user.id, body); }
+
+  @Patch('supervision/:id')
+  @RequirePermissions(PERMISSIONS.PRINCIPAL_SUPERVISION_MANAGE)
+  updateSupervisionRecord(@Req() request: RequestWithUser, @Param('id') id: string, @Body() body: {
+    status?: string; followUpNote?: string; followUpOwner?: string; dueDate?: string | null;
+  }) { return this.reportingService.updateSupervisionRecord(request.user.id, id, body); }
 
   @Get('students')
   getStudentReport(

@@ -1,5 +1,5 @@
 import { request } from '../api-client';
-import type { ActivityTrailItem, ApiResponse, AttendanceStatus, LoginAuditItem, OperationalDashboardSummary, StudentReportDashboard, TeacherPerformanceDashboard } from '../api-types';
+import type { ActivityTrailItem, ApiResponse, AttendanceStatus, LoginAuditItem, OperationalDashboardSummary, StudentReportDashboard, SupervisionRecord, SupervisionTeacher, TeacherPerformanceDashboard } from '../api-types';
 
 export const reportingApi = {
   getOperationalDashboard: () =>
@@ -21,6 +21,20 @@ export const reportingApi = {
       `/reporting/teacher-performance${params.size ? `?${params}` : ''}`,
     );
   },
+  getSupervisionTeachers: () => request<ApiResponse<SupervisionTeacher[]>>('/reporting/supervision/teachers'),
+  getSupervisionRecords: () =>
+    request<ApiResponse<SupervisionRecord[]>>('/reporting/supervision'),
+  createSupervisionRecord: (payload: {
+    teacherId: string; observationDate: string; focus: string; findings: string;
+    recommendation: string; followUpOwner?: string; dueDate?: string;
+  }) => request<ApiResponse<SupervisionRecord>>('/reporting/supervision', {
+    method: 'POST', body: JSON.stringify(payload),
+  }),
+  updateSupervisionRecord: (id: string, payload: {
+    status?: SupervisionRecord['status']; followUpNote?: string; followUpOwner?: string; dueDate?: string | null;
+  }) => request<ApiResponse<SupervisionRecord>>('/reporting/supervision/' + id, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  }),
   getStudentReport: (payload: {
     from?: string;
     to?: string;
