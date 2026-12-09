@@ -761,3 +761,10 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Pengaturan satu role tidak mengubah role lain; API hanya mengizinkan pembaruan untuk role yang memang dimiliki akun.
 - Editor menampilkan kontrol Naik/Turun di dalam kategori role masing-masing, dengan Beranda setiap role tetap di posisi pertama.
 - Navbar menggabungkan hasil preferensi sesuai prioritas role, membatasi empat menu utama, menjaga Beranda role tambahan tetap di Lainnya, dan menempatkan fitur global setelah seluruh menu role.
+
+
+### Penyempurnaan modal Atur Navigasi
+
+- Tombol Tutup pada modal diganti menjadi ikon X.
+- Tombol Batal menggunakan warna netral dan tombol Simpan menggunakan warna hijau.
+- Kategori menu role pada akun multi-role dibuat collapse secara default agar daftar tidak langsung memanjang; kategori dapat dibuka satu per satu.

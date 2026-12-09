@@ -51,6 +51,7 @@ apps/frontend/components/ui/
 - API `GET /auth/me/navigation` hanya mengembalikan preferensi untuk role yang dimiliki akun. `PATCH /auth/me/navigation` menerima `{ role, order }` dan backend menolak perubahan untuk role yang tidak dimiliki pengguna.
 - Nama database Super Administrator dinormalisasi ke kode navigasi internal `admin` agar konsisten dengan pemetaan role pada frontend.
 - Pengguna membuka **Lainnya > Atur Navigasi**. Kategori setiap role memiliki urutan sendiri dan kontrol Naik/Turun hanya mengubah urutan di dalam kategori itu. Beranda setiap role tetap menjadi item pertama.
+- Pada akun multi-role, kategori role di modal **Atur Navigasi** ditampilkan dalam keadaan collapse secara default; pengguna membuka kategori yang ingin diatur. Pada akun satu role, kategorinya langsung terbuka. Tombol tutup modal menggunakan ikon X, tombol Batal bergaya netral, dan tombol Simpan berwarna hijau.
 - Navbar bawah memiliki maksimal empat menu utama dan satu menu **Lainnya**. Menu digabung dalam urutan prioritas role; Beranda role prioritas tertinggi menjadi satu-satunya Beranda yang dapat tampil di Menu Utama. Beranda role tambahan tetap berada di Lainnya. Slot Menu Utama berikutnya diisi menu role sesuai urutan prioritas hingga maksimal empat.
 - Menu global seperti Bagan Organisasi dan Kalender Pendidikan ditempatkan setelah semua menu role dan tidak termasuk preferensi role.
 - Item yang tidak lagi tersedia untuk role diabaikan saat preferensi dibaca; menu baru otomatis ditambahkan mengikuti urutan default role.

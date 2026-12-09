@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckSquare,
+  ChevronDown,
   ClipboardCheck,
   Database,
   Download,
@@ -23,6 +24,7 @@ import {
   UserCog,
   UserRound,
   UsersRound,
+  X,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { getRoleGreetingLabels } from '../dashboards/dashboard-types';
@@ -182,6 +184,9 @@ export function BottomNavigation({
   );
   const [openMoreHref, setOpenMoreHref] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [expandedRole, setExpandedRole] = useState<string | null>(
+    roleGroups.length === 1 ? roleGroups[0]?.role ?? null : null
+  );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const navRef = useRef<HTMLDivElement>(null);
@@ -361,7 +366,7 @@ export function BottomNavigation({
                 <h2 id="mobile-nav-editor-title" className="text-base font-black text-ink">Atur Navigasi per Role</h2>
                 <p className="text-xs text-muted">Urutan menu disimpan terpisah untuk setiap role. Beranda tiap role tetap di posisi pertama.</p>
               </div>
-              <button className="secondary-button rounded-lg px-3 py-2 text-sm" onClick={() => setEditing(false)} type="button">Tutup</button>
+              <button aria-label="Tutup pengaturan navigasi" title="Tutup" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] text-muted transition hover:bg-[var(--surface)] hover:text-ink" onClick={() => setEditing(false)} type="button"><X size={18} aria-hidden="true" /></button>
             </div>
             <div className="grid gap-3">
               {roleGroups.map((group) => {
@@ -370,11 +375,20 @@ export function BottomNavigation({
                 const items = ordered.map((href) => byHref.get(href)).filter((item): item is NavigationItem => Boolean(item));
                 return (
                   <section key={group.role} className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-ink">{group.label}</h3>
-                      <span className="text-xs text-muted">{items.length} menu · preferensi tersendiri</span>
-                    </div>
-                    <div className="grid gap-2">
+                    <button
+                      aria-expanded={expandedRole === group.role}
+                      aria-controls={`mobile-nav-role-${group.role}`}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                      onClick={() => setExpandedRole((current) => current === group.role ? null : group.role)}
+                      type="button"
+                    >
+                      <span className="text-sm font-bold text-ink">{group.label}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs text-muted">{items.length} menu</span>
+                        <ChevronDown size={16} className={cn('text-muted transition-transform', expandedRole === group.role && 'rotate-180')} aria-hidden="true" />
+                      </span>
+                    </button>
+                    {expandedRole === group.role ? <div id={`mobile-nav-role-${group.role}`} className="mt-3 grid gap-2">
                       {items.map((entry, index) => (
                         <div key={entry.href} className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm text-ink">
                           <span className="min-w-0 flex-1 truncate font-semibold">{entry.label}</span>
@@ -386,7 +400,7 @@ export function BottomNavigation({
                           )}
                         </div>
                       ))}
-                    </div>
+                    </div> : null}
                   </section>
                 );
               })}
@@ -395,8 +409,8 @@ export function BottomNavigation({
             <p className="mt-3 text-xs text-muted">Navbar menggabungkan menu berdasarkan prioritas role. Empat menu pertama tampil langsung; sisanya berada di Lainnya.</p>
             {saveError ? <p className="mt-2 text-sm font-semibold text-red-600">{saveError}</p> : null}
             <div className="mt-4 flex justify-end gap-2">
-              <button className="secondary-button rounded-lg px-4 py-2 text-sm" onClick={() => setEditing(false)} type="button">Batal</button>
-              <button className="primary-button rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-800 dark:hover:bg-blue-700" disabled={saving || roleGroups.length === 0} onClick={() => void saveLayout()} type="button">{saving ? 'Menyimpan...' : 'Simpan'}</button>
+              <button className="rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" onClick={() => setEditing(false)} type="button">Batal</button>
+              <button className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-green-700 dark:hover:bg-green-600" disabled={saving || roleGroups.length === 0} onClick={() => void saveLayout()} type="button">{saving ? 'Menyimpan...' : 'Simpan'}</button>
             </div>
           </section>
         </div>
