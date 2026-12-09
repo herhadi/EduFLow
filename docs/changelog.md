@@ -731,3 +731,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Kategori Atur Navigasi tidak lagi menghilangkan menu suatu role hanya karena role lain memiliki tujuan yang sama atau alias URL yang sama.
 - Navbar gabungan mempertahankan rute khusus setiap role dan memberi label pembeda pada menu yang serupa, misalnya Pesan Guru dan Pesan Kepala Sekolah.
 - Pengaturan posisi menu tetap berbasis rute masing-masing role.
+
+
+## 2026-12-09 — Urutan navbar akun multi-role
+- Navbar utama hanya menampilkan menu role dengan prioritas tertinggi; menu role tambahan ditempatkan berurutan di bagian Lainnya setelah seluruh menu role utama.
+- Menu global seperti Bagan Organisasi dan Kalender Pendidikan ditempatkan paling akhir setelah menu semua role.
+- Label Beranda Guru/Kepala Sekolah dan label pembeda menu role hanya digunakan pada akun multi-role; akun satu role tetap menggunakan label Beranda.

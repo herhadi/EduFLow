@@ -399,9 +399,9 @@ export function getPrimaryNavigation(roles: string[] = []) {
   const qualifyRoleItems = (role: UserRole, items: NavigationItem[]) =>
     items.map((item) => {
       const key = getNavigationDestinationKey(item);
-      const label = item.href === getDashboardPathForRole(role)
+      const label = assignedRoles.length > 1 && item.href === getDashboardPathForRole(role)
         ? `Beranda ${navigationRoleLabels[role]}`
-        : (destinationRoleCounts.get(key) ?? 0) > 1
+        : assignedRoles.length > 1 && (destinationRoleCounts.get(key) ?? 0) > 1
           ? `${item.label} ${navigationRoleLabels[role]}`
           : item.label;
       return {
@@ -411,7 +411,7 @@ export function getPrimaryNavigation(roles: string[] = []) {
           const childKey = getNavigationDestinationKey(child);
           return {
             ...child,
-            label: (destinationRoleCounts.get(childKey) ?? 0) > 1
+            label: assignedRoles.length > 1 && (destinationRoleCounts.get(childKey) ?? 0) > 1
               ? `${child.label} ${navigationRoleLabels[role]}`
               : child.label,
           };
@@ -422,35 +422,35 @@ export function getPrimaryNavigation(roles: string[] = []) {
     primaryRole,
     roleSources.find(({ role }) => role === primaryRole)?.items ?? roleNavigation[primaryRole],
   );
-
-  const additionalItems = roleSources
+  const additionalRoleItems = roleSources
     .filter(({ role }) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
     .flatMap(({ role, items }) => qualifyRoleItems(role, items));
 
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
-  const schoolProfileItem: NavigationItem[] = canViewSchoolProfile ? [{
+  const globalItems: NavigationItem[] = canViewSchoolProfile ? [{
     href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
   }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] : [];
-  // Keep the main navigation at four destinations plus one Lainnya menu.
-  // The school organization chart is the final item in the Lainnya list.
-  const combinedItems = [...baseNavigation, ...additionalItems];
-  const groupItems = combinedItems.filter((item) => item.children?.length);
-  const directItems = uniqueNavigationItems(combinedItems.filter((item) => !item.children?.length));
-  const mainItems = directItems.slice(0, 4);
+
+  // Navbar utama hanya mengikuti role dengan prioritas tertinggi.
+  // Semua menu role tambahan masuk ke Lainnya setelah menu role utama.
+  const baseGroups = baseNavigation.filter((item) => item.children?.length);
+  const baseDirect = uniqueNavigationItems(baseNavigation.filter((item) => !item.children?.length));
+  const mainItems = baseDirect.slice(0, 4);
   const overflowItems = [
-    ...directItems.slice(4),
-    ...groupItems.flatMap((item) => item.children ?? []),
-    ...schoolProfileItem,
+    ...baseDirect.slice(4),
+    ...baseGroups.flatMap((item) => item.children ?? []),
+    ...additionalRoleItems.flatMap((item) => item.children?.length ? item.children : [item]),
+    ...globalItems,
   ];
   const mainDestinationKeys = new Set(mainItems.map(getNavigationDestinationKey));
   const uniqueOverflow = uniqueNavigationItems(overflowItems).filter(
     (item) => !mainDestinationKeys.has(getNavigationDestinationKey(item)),
   );
-  const existingMore = groupItems[0];
+  const existingMore = baseGroups[0];
 
   if (existingMore && uniqueOverflow.length) {
     mainItems.push({ ...existingMore, children: uniqueOverflow });
-  } else if (!existingMore && uniqueOverflow.length) {
+  } else if (uniqueOverflow.length) {
     mainItems.push({
       href: '/more',
       label: 'Lainnya',
