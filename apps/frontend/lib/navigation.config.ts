@@ -359,7 +359,11 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
   const seenDestinations = new Set<string>();
   const groups: NavigationRoleGroup[] = assignedRoles.map((role) => {
     const source = role === 'guru' && assignedRoles.includes('wali_kelas') ? homeroomNavigation : roleNavigation[role];
-    const items = source.flatMap((item) => item.children?.length ? item.children : [item]);
+    const items = source.flatMap((item) => item.children?.length ? item.children : [item]).map((item) =>
+      item.href === getDashboardPathForRole(role)
+        ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
+        : item,
+    );
     const uniqueItems = uniqueNavigationItems(items).filter((item) => {
       const key = getNavigationDestinationKey(item);
       if (seenDestinations.has(key)) return false;
@@ -385,7 +389,11 @@ export function getPrimaryNavigation(roles: string[] = []) {
 
   const additionalItems = assignedRoles
     .filter((role) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
-    .flatMap((role) => roleNavigation[role]);
+    .flatMap((role) => roleNavigation[role].map((item) =>
+      item.href === getDashboardPathForRole(role)
+        ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
+        : item,
+    ));
 
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const schoolProfileItem: NavigationItem[] = canViewSchoolProfile ? [{

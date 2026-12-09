@@ -5,7 +5,7 @@ export default function TeacherDashboardPage() {
   return (
     <main className="py-5 sm:py-7">
       <Container>
-        <RoleDashboard />
+        <RoleDashboard dashboardRole="guru" />
       </Container>
     </main>
   );

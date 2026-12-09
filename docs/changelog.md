@@ -722,3 +722,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-09 — Visibilitas tombol sekunder
 - Memperjelas seluruh tombol varian `outline` dengan latar abu-abu lembut, border lebih tegas, dan kontras teks yang lebih baik pada light mode.
 - Menjaga tampilan dark mode serta status hover dan disabled agar tombol sekunder tetap mudah dikenali di berbagai modul.
+
+## 2026-12-09 — Isolasi beranda akun multi-role
+- Dashboard Guru dan Kepala Sekolah memiliki tujuan navigasi yang terpisah; tautan Beranda dari role Guru membuka dashboard Guru meskipun Kepala Sekolah menjadi role utama akun.
+- Beranda role tambahan diberi label sesuai role (misalnya Beranda Guru atau Beranda Kepala Sekolah) pada navbar dan kategori Atur Navigasi agar tidak tertukar.
