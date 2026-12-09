@@ -378,7 +378,6 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
 export function getPrimaryNavigation(roles: string[] = []) {
   const navigationRoles = getNavigationRoles(roles);
   const assignedRoles = rolePriority.filter((role) => navigationRoles.has(role));
-  const primaryRole = getPrimaryRole(roles);
   const roleSources = assignedRoles.map((role) => ({
     role,
     items: role === 'guru' && assignedRoles.includes('wali_kelas')
@@ -418,48 +417,42 @@ export function getPrimaryNavigation(roles: string[] = []) {
         }),
       };
     });
-  const baseNavigation = qualifyRoleItems(
-    primaryRole,
-    roleSources.find(({ role }) => role === primaryRole)?.items ?? roleNavigation[primaryRole],
+  // Gabungkan seluruh menu role berdasarkan urutan rolePriority. Menu global
+  // selalu ditambahkan paling akhir, setelah semua menu dari role pengguna.
+  const roleOrderedItems = roleSources.flatMap(({ role, items }) =>
+    qualifyRoleItems(role, items).flatMap((item) =>
+      item.children?.length ? item.children : [item],
+    ),
   );
-  const additionalRoleItems = roleSources
-    .filter(({ role }) => role !== primaryRole && !(primaryRole === 'guru' && role === 'wali_kelas'))
-    .flatMap(({ role, items }) => qualifyRoleItems(role, items));
 
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const globalItems: NavigationItem[] = canViewSchoolProfile ? [{
     href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
   }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] : [];
 
-  // Navbar utama hanya mengikuti role dengan prioritas tertinggi.
-  // Semua menu role tambahan masuk ke Lainnya setelah menu role utama.
-  const baseGroups = baseNavigation.filter((item) => item.children?.length);
-  const baseDirect = uniqueNavigationItems(baseNavigation.filter((item) => !item.children?.length));
-  const mainItems = baseDirect.slice(0, 4);
-  const overflowItems = [
-    ...baseDirect.slice(4),
-    ...baseGroups.flatMap((item) => item.children ?? []),
-    ...additionalRoleItems.flatMap((item) => item.children?.length ? item.children : [item]),
-    ...globalItems,
-  ];
-  const mainDestinationKeys = new Set(mainItems.map(getNavigationDestinationKey));
-  const uniqueOverflow = uniqueNavigationItems(overflowItems).filter(
-    (item) => !mainDestinationKeys.has(getNavigationDestinationKey(item)),
-  );
-  const existingMore = baseGroups[0];
+  // Deduplicate by canonical destination, retaining the first occurrence
+  // from the highest-priority role. Global destinations are considered last.
+  const seenDestinations = new Set<string>();
+  const orderedItems = [...roleOrderedItems, ...globalItems].filter((item) => {
+    const destination = getNavigationDestinationKey(item);
+    if (seenDestinations.has(destination)) return false;
+    seenDestinations.add(destination);
+    return true;
+  });
 
-  if (existingMore && uniqueOverflow.length) {
-    mainItems.push({ ...existingMore, children: uniqueOverflow });
-  } else if (uniqueOverflow.length) {
-    mainItems.push({
+  // Four first destinations are main items; all remaining items stay
+  // accessible in Lainnya without changing their role-priority order.
+  const mainItems = orderedItems.slice(0, 4);
+  const overflowItems = orderedItems.slice(4);
+  return [
+    ...mainItems,
+    {
       href: '/more',
       label: 'Lainnya',
       icon: 'more',
-      children: uniqueOverflow,
-    });
-  }
-
-  return mainItems;
+      children: overflowItems,
+    },
+  ];
 }
 
 export function getNotificationAccess(roles: string[] = []): NotificationAccess {

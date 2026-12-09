@@ -1,3 +1,10 @@
+## 2026-12-09 — Urutan gabungan menu navbar multi-role
+
+- Navbar menyusun seluruh menu role dari prioritas tertinggi ke terendah, lalu menambahkan menu global di bagian paling akhir.
+- Empat menu pertama menjadi menu utama; seluruh menu sisanya tetap tersedia berurutan di Lainnya.
+- Duplikasi tujuan halaman lintas role dan menu global disaring dengan mempertahankan kemunculan dari role berprioritas tertinggi.
+- Preferensi navbar lama dinormalisasi terhadap daftar gabungan terbaru agar menu role tambahan tidak hilang.
+
 ## 2026-12-09 — Pemulihan jumlah item navbar multi-role
 
 - Preferensi navigasi lama yang hanya menyimpan Beranda sebagai menu utama kini dinormalisasi dengan melengkapi slot dari menu utama default role prioritas tertinggi. Navbar kembali menampilkan empat menu utama dan satu Lainnya, sementara menu role tambahan tetap berada di Lainnya.

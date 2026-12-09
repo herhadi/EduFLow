@@ -49,11 +49,11 @@ apps/frontend/components/ui/
 - Susunan bottom navigation disimpan per akun pada kolom `User.mobileNavigationPreference`, sehingga preferensi mengikuti pengguna saat berpindah perangkat.
 - Pengguna membuka menu **Lainnya > Atur Navigasi** untuk memindahkan menu antara Menu Utama dan Lainnya.
 - Navbar bawah memiliki lima slot tetap: maksimal empat menu utama dan satu menu **Lainnya**. Jumlah slot ini tidak berubah pada akun satu role maupun multi-role.
-- Pada akun multi-role, menu utama bawaan berasal dari role dengan prioritas tertinggi. Menu role berikutnya tetap tersedia berurutan di **Lainnya**; tujuan yang sama tidak boleh ditampilkan berulang.
+- Pada akun multi-role, daftar menu menggabungkan seluruh menu role menurut urutan prioritas role, dari yang tertinggi hingga terendah. Menu global ditempatkan paling akhir dan tujuan halaman yang sama hanya ditampilkan satu kali.
 - Item pertama dipertahankan sebagai halaman awal role prioritas tertinggi agar akses Beranda/Sistem tidak hilang.
 - Urutan dapat diubah dengan drag-and-drop atau tombol Naik/Turun yang ramah layar sentuh.
 - Daftar yang dapat dipilih selalu dibatasi pada menu yang tersedia untuk seluruh role aktif. Item yang tidak lagi tersedia tidak ditampilkan; menu baru ditambahkan ke Lainnya.
-- Saat preferensi lama hanya menyimpan Beranda sebagai menu utama, pemuatan preferensi melengkapi slot yang kosong dari menu utama default role prioritas tertinggi. Ini mencegah navbar multi-role menyusut menjadi hanya Beranda dan Lainnya.
+- Empat item pertama dari daftar gabungan menjadi menu utama; seluruh item setelahnya masuk **Lainnya** tanpa mengubah urutan role. Preferensi lama dinormalisasi terhadap daftar gabungan terbaru agar menu role tambahan dan menu global tidak hilang.
 - Pengaturan disimpan ke backend, bukan hanya local storage, sehingga konsisten lintas perangkat dan sesi.
 
 
