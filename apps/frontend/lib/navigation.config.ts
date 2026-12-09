@@ -341,8 +341,8 @@ function uniqueNavigationItems(items: NavigationItem[]) {
 
 /**
  * Build one compact navigation for multi-role accounts.
- * The highest-priority role supplies the main destinations; destinations
- * from additional roles are collected under a single "Lainnya" entry.
+ * All role destinations are appended role-by-role in priority order; the
+ * first four become main navigation and the remainder stay under Lainnya.
  */
 export interface NavigationRoleGroup {
   role: UserRole | 'shared';
@@ -430,13 +430,13 @@ export function getPrimaryNavigation(roles: string[] = []) {
     href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
   }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] : [];
 
-  // Deduplicate by canonical destination, retaining the first occurrence
-  // from the highest-priority role. Global destinations are considered last.
-  const seenDestinations = new Set<string>();
+  // Keep role sections intact: a role-specific page must not disappear just
+  // because another role has a similar shared alias (e.g. inbox or profile).
+  // Only repeated exact routes are removed; global features remain last.
+  const seenHrefs = new Set<string>();
   const orderedItems = [...roleOrderedItems, ...globalItems].filter((item) => {
-    const destination = getNavigationDestinationKey(item);
-    if (seenDestinations.has(destination)) return false;
-    seenDestinations.add(destination);
+    if (seenHrefs.has(item.href)) return false;
+    seenHrefs.add(item.href);
     return true;
   });
 

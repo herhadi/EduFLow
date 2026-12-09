@@ -2,8 +2,8 @@
 
 - Navbar menyusun seluruh menu role dari prioritas tertinggi ke terendah, lalu menambahkan menu global di bagian paling akhir.
 - Empat menu pertama menjadi menu utama; seluruh menu sisanya tetap tersedia berurutan di Lainnya.
-- Duplikasi tujuan halaman lintas role dan menu global disaring dengan mempertahankan kemunculan dari role berprioritas tertinggi.
-- Preferensi navbar lama dinormalisasi terhadap daftar gabungan terbaru agar menu role tambahan tidak hilang.
+- Hanya rute yang benar-benar identik yang dideduplikasi; halaman khusus tiap role tetap dipertahankan walaupun memiliki alias umum yang mirip.
+- Preferensi lama tidak lagi mengacak urutan blok menu pada akun multi-role; urutan role dan menu global mengikuti prioritas sistem. Preferensi personal tetap berlaku pada akun satu role.
 
 ## 2026-12-09 — Pemulihan jumlah item navbar multi-role
 

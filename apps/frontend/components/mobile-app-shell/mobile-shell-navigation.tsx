@@ -204,6 +204,16 @@ export function BottomNavigation({
       .getMyNavigation()
       .then(({ data }) => {
         if (!active || !data) return;
+        // Multi-role navigation has a strict role-block order: all menus from
+        // the highest-priority role, then the next role, then global features.
+        // A legacy personal preference must not interleave or reorder those blocks.
+        const assignedRoleCount = roleGroups.filter(
+          (group) => group.role !== "shared"
+        ).length;
+        if (assignedRoleCount > 1) {
+          setLayout({ primary: defaultPrimary, more: defaultMore });
+          return;
+        }
         const byHref = new Map(allAllowed.map((item) => [item.href, item]));
         const savedPrimary = data.primary
           .map((href) => byHref.get(href))
