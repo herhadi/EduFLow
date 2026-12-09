@@ -37,11 +37,11 @@ export function Dialog({
           </div>
           <button
             aria-label="Tutup dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-[var(--border)] dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 font-black text-red-700 transition-colors hover:border-red-400 hover:bg-red-100 hover:text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:border-red-500/70 dark:bg-red-950/60 dark:text-red-300 dark:hover:border-red-400 dark:hover:bg-red-900/70 dark:hover:text-red-100"
             onClick={onClose}
             type="button"
           >
-            <X aria-hidden="true" size={18} />
+            <X aria-hidden="true" size={19} strokeWidth={3} />
           </button>
         </div>
         {children}

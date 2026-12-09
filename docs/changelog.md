@@ -1,3 +1,10 @@
+## 2026-12-09 — Standar kontras tombol global
+
+- Variant tombol sekunder outline dan ghost memakai latar netral, border tegas, dan teks yang mudah dibaca pada light mode maupun dark mode.
+- Tombol tutup dialog bersama memakai ikon X merah tegas dengan kontras yang jelas pada kedua tema.
+- Tombol aksi utama/simpan tetap memakai warna utama atau hijau sesuai konteks; tombol danger tetap merah untuk aksi destruktif.
+- State hover, focus, dan disabled tetap memiliki pembeda visual yang jelas.
+
 
 ## 2026-12-09
 - Mempertegas tombol tutup (X merah tebal) dan tombol Batal pada modal pengaturan navigasi, termasuk peningkatan kontras di dark mode.

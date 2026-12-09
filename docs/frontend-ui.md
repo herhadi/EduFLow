@@ -66,3 +66,9 @@ apps/frontend/components/ui/
 - Pengurutan tetap menyediakan tombol Naik/Turun sebagai cara utama yang kompatibel dengan layar sentuh; drag-and-drop menjadi opsi tambahan.
 
 - Modal pengaturan navigasi: tombol tutup memakai ikon X merah tebal dengan kontras yang jelas pada light/dark mode; tombol Batal memakai latar dan border netral yang lebih tegas agar mudah dibedakan.
+
+## Standar kontras tombol global
+
+- Variant outline dan ghost memakai latar netral, border tegas, serta teks kontras pada light mode dan dark mode.
+- Tombol tutup dialog bersama memakai ikon X merah tegas dengan kontras yang jelas pada kedua tema.
+- Tombol Simpan tetap hijau sesuai konteks; aksi destruktif tetap merah.
