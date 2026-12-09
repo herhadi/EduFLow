@@ -64,3 +64,5 @@ apps/frontend/components/ui/
 - Aksi Atur Navigasi dipindahkan ke bagian atas dropdown agar mudah ditemukan.
 - Memindahkan menu ke Menu Utama saat empat slot penuh otomatis menggantikan menu terakhir dan mengembalikannya ke Lainnya.
 - Pengurutan tetap menyediakan tombol Naik/Turun sebagai cara utama yang kompatibel dengan layar sentuh; drag-and-drop menjadi opsi tambahan.
+
+- Modal pengaturan navigasi: tombol tutup memakai ikon X merah tebal dengan kontras yang jelas pada light/dark mode; tombol Batal memakai latar dan border netral yang lebih tegas agar mudah dibedakan.

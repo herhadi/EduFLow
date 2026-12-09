@@ -366,7 +366,7 @@ export function BottomNavigation({
                 <h2 id="mobile-nav-editor-title" className="text-base font-black text-ink">Atur Navigasi per Role</h2>
                 <p className="text-xs text-muted">Urutan menu disimpan terpisah untuk setiap role. Beranda tiap role tetap di posisi pertama.</p>
               </div>
-              <button aria-label="Tutup pengaturan navigasi" title="Tutup" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] text-muted transition hover:bg-[var(--surface)] hover:text-ink" onClick={() => setEditing(false)} type="button"><X size={18} aria-hidden="true" /></button>
+              <button aria-label="Tutup pengaturan navigasi" title="Tutup" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-300 bg-red-50 text-red-700 transition hover:border-red-400 hover:bg-red-100 dark:border-red-500/70 dark:bg-red-950/60 dark:text-red-300 dark:hover:border-red-400 dark:hover:bg-red-900/70" onClick={() => setEditing(false)} type="button"><X size={19} strokeWidth={3} aria-hidden="true" /></button>
             </div>
             <div className="grid gap-3">
               {roleGroups.map((group) => {
@@ -409,7 +409,7 @@ export function BottomNavigation({
             <p className="mt-3 text-xs text-muted">Navbar menggabungkan menu berdasarkan prioritas role. Empat menu pertama tampil langsung; sisanya berada di Lainnya.</p>
             {saveError ? <p className="mt-2 text-sm font-semibold text-red-600">{saveError}</p> : null}
             <div className="mt-4 flex justify-end gap-2">
-              <button className="rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" onClick={() => setEditing(false)} type="button">Batal</button>
+              <button className="rounded-lg border-2 border-slate-400 bg-slate-200 px-4 py-2 text-sm font-bold text-slate-900 transition hover:border-slate-500 hover:bg-slate-300 dark:border-slate-400 dark:bg-slate-600 dark:text-white dark:hover:border-slate-300 dark:hover:bg-slate-500" onClick={() => setEditing(false)} type="button">Batal</button>
               <button className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-green-700 dark:hover:bg-green-600" disabled={saving || roleGroups.length === 0} onClick={() => void saveLayout()} type="button">{saving ? 'Menyimpan...' : 'Simpan'}</button>
             </div>
           </section>

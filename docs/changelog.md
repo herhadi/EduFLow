@@ -1,3 +1,6 @@
+
+## 2026-12-09
+- Mempertegas tombol tutup (X merah tebal) dan tombol Batal pada modal pengaturan navigasi, termasuk peningkatan kontras di dark mode.
 ## 2026-12-09 — Urutan gabungan menu navbar multi-role
 
 - Navbar menyusun seluruh menu role dari prioritas tertinggi ke terendah, lalu menambahkan menu global di bagian paling akhir.
