@@ -1,3 +1,9 @@
+## 2026-12-10 - Riwayat Aktivitas Terpadu
+
+- Riwayat aktivitas, notifikasi, dan login ditampilkan dalam satu daftar kronologis berdasarkan waktu terbaru.
+- Pencarian berlaku untuk seluruh jenis aktivitas dalam daftar terpadu.
+- Ringkasan tanggal menampilkan jumlah aktivitas total, tanpa memisahkan daftar berdasarkan kategori.
+
 ## 2026-12-10 - Penyajian Riwayat Aktivitas yang Ramah Pengguna
 
 - Riwayat aktivitas menampilkan nama pelaku, bukan UUID akun, untuk pengguna non-Root. Akun yang sudah tidak tersedia ditampilkan sebagai Akun tidak ditemukan; aktivitas otomatis ditandai sebagai Sistem.
