@@ -142,34 +142,11 @@ export function AuditTrail() {
     );
   }, [activities, query]);
 
-  const filteredLoginAudits = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return loginAudits.filter((audit) => {
-      const haystack = [
-        audit.email, audit.status, audit.ipAddress, audit.userAgent,
-        audit.reason, audit.user?.name, audit.user?.username,
-        ...(audit.user?.roles ?? []),
-      ].filter(Boolean).join(' ').toLowerCase();
-      return !normalizedQuery || haystack.includes(normalizedQuery);
-    });
-  }, [loginAudits, query]);
-
-  const timelineItems = useMemo(
-    () => [
-      ...filteredActivities.map((activity) => ({
-        kind: 'activity' as const,
-        id: `activity-${activity.id}`,
-        timestamp: new Date(activity.time).getTime(),
-        activity,
-      })),
-      ...filteredLoginAudits.map((audit) => ({
-        kind: 'login' as const,
-        id: `login-${audit.id}`,
-        timestamp: new Date(audit.createdAt).getTime(),
-        audit,
-      })),
-    ].sort((a, b) => b.timestamp - a.timestamp),
-    [filteredActivities, filteredLoginAudits]
+  const auditLogs = filteredActivities.filter(
+    (activity) => activity.source !== 'notification'
+  );
+  const notificationLogs = filteredActivities.filter(
+    (activity) => activity.source === 'notification'
   );
 
   const daysInMonth = new Date(
@@ -384,7 +361,9 @@ export function AuditTrail() {
           <span>{formatSchoolDate(selectedDate)}</span>
           {selectedCalendarDay ? (
             <span className="mt-0.5 text-[11px] font-medium text-muted">
-              {selectedCalendarDay.count.toLocaleString('id-ID')} aktivitas tercatat
+              Kalender: Audit {selectedCalendarDay.auditCount} · Login{' '}
+              {selectedCalendarDay.loginCount} · Notifikasi{' '}
+              {selectedCalendarDay.notificationCount}
             </span>
           ) : null}
         </div>
@@ -409,22 +388,103 @@ export function AuditTrail() {
           >
             Riwayat Aktivitas
           </h3>
-          <Badge tone="muted">{timelineItems.length}</Badge>
+          <Badge tone="muted">{auditLogs.length}</Badge>
         </div>
-        <div className="max-h-[min(38rem,65vh)] space-y-3 overflow-y-auto pr-1">
-          {timelineItems.map((item) =>
-            item.kind === 'activity' ? (
-              <ActivityCard activity={item.activity} key={item.id} />
-            ) : (
-              <LoginAuditCard audit={item.audit} key={item.id} />
-            )
-          )}
-          {loadState === 'success' && timelineItems.length === 0 ? (
+        <div className="max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+          {auditLogs.map((activity) => (
+            <ActivityCard activity={activity} key={activity.id} />
+          ))}
+          {loadState === 'success' && auditLogs.length === 0 ? (
             <EmptyState title="Belum ada aktivitas pada tanggal ini." />
           ) : null}
         </div>
       </section>
+
+      <LoginAuditPanel
+        audits={loginAudits}
+        query={query}
+        loadState={loadState}
+      />
+
+      <section
+        className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700"
+        aria-labelledby="notification-log-heading"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3
+            id="notification-log-heading"
+            className="text-base font-bold text-slate-900 dark:text-white"
+          >
+            Riwayat Notifikasi
+          </h3>
+          <Badge tone="muted">{notificationLogs.length}</Badge>
+        </div>
+        <div className="max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+          {notificationLogs.map((activity) => (
+            <ActivityCard activity={activity} key={activity.id} />
+          ))}
+          {loadState === 'success' && notificationLogs.length === 0 ? (
+            <EmptyState title="Belum ada notifikasi pada tanggal ini." />
+          ) : null}
+        </div>
+      </section>
     </SurfaceCard>
+  );
+}
+
+function LoginAuditPanel({
+  audits,
+  query,
+  loadState,
+}: {
+  audits: LoginAuditItem[];
+  query: string;
+  loadState: LoadState;
+}) {
+  const normalizedQuery = query.trim().toLowerCase();
+  const filtered = audits.filter((audit) => {
+    const haystack = [
+      audit.email,
+      audit.status,
+      audit.ipAddress,
+      audit.userAgent,
+      audit.reason,
+      audit.user?.name,
+      audit.user?.username,
+      ...(audit.user?.roles ?? []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return !normalizedQuery || haystack.includes(normalizedQuery);
+  });
+  return (
+    <section
+      className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700"
+      aria-labelledby="login-audit-heading"
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3
+          id="login-audit-heading"
+          className="text-base font-bold text-slate-900 dark:text-white"
+        >
+          Riwayat Login
+        </h3>
+        <Badge tone="muted">{filtered.length}</Badge>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        Siapa yang login, dari IP mana, menggunakan browser/perangkat apa, dan
+        kapan.
+      </p>
+      <div className="mt-4 max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+        {filtered.map((audit) => (
+          <LoginAuditCard audit={audit} key={audit.id} />
+        ))}
+        {loadState === 'success' && filtered.length === 0 ? (
+          <EmptyState title="Belum ada riwayat login pada tanggal ini." />
+        ) : null}
+      </div>
+    </section>
   );
 }
 
