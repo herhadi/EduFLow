@@ -893,3 +893,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10 — Perbaikan penggabungan jam pada Monitoring Jurnal KS
 - Agenda dengan mapel dan guru yang sama digabung jika nomor jam berurutan; untuk agenda normal tanpa nomor jam efektif, kesinambungan waktu digunakan sebagai fallback.
 - Penggabungan berhenti saat ada jeda waktu atau berganti tanggal.
+
+## 2026-12-10 — Perapian tabel Monitoring Jurnal KS
+- Menghilangkan satuan “JP” dari isi kolom Jumlah Jam.
+- Memadatkan kolom waktu, jumlah jam, mapel/guru, jurnal, dan presensi agar kolom Materi lebih lebar.
