@@ -9,16 +9,35 @@ function localDate() { return getSchoolDateKey(); }
 function label(status:string){return status==='SUBMITTED'?'Terkirim':status==='LOCKED'?'Terkunci':status==='DRAFT'?'Draft':'Belum diisi';}
 
 type JournalAgenda = ClassJournal['agendas'][number];
+function timeToMinutes(value?:string|null) {
+ const match=value?.match(/^(\d{1,2}):(\d{2})/);
+ return match ? Number(match[1])*60+Number(match[2]) : null;
+}
+function agendaStart(agenda:JournalAgenda) {
+ return agenda.effectiveStartsAt??agenda.schedule?.startsAt??null;
+}
+function agendaEnd(agenda:JournalAgenda) {
+ return agenda.effectiveEndsAt??agenda.schedule?.endsAt??null;
+}
 function groupConsecutiveAgendas(agendas:JournalAgenda[]) {
- const groups:Array<{agendas:JournalAgenda[]}>=[];
+ const groups:Array<{agendas:JournalAgenda[]}>= [];
  for(const agenda of agendas){
   const current=groups[groups.length-1];
   const previous=current?.agendas[current.agendas.length-1];
   const sameTeacher=previous && previous.teacher.id===agenda.teacher.id
    && (previous.substituteTeacher?.id??'')===(agenda.substituteTeacher?.id??'');
-  const consecutive=previous?.effectivePeriodNumber!=null && agenda.effectivePeriodNumber!=null
-   && agenda.effectivePeriodNumber===previous.effectivePeriodNumber+1;
-  if(current && previous && previous.subject.id===agenda.subject.id && sameTeacher && consecutive){
+  const sameDate=previous?.date.slice(0,10)===agenda.date.slice(0,10);
+  const previousPeriod=previous?.effectivePeriodNumber;
+  const currentPeriod=agenda.effectivePeriodNumber;
+  const consecutiveByPeriod=previousPeriod!=null && currentPeriod!=null
+   && currentPeriod===previousPeriod+1;
+  const previousEnd=timeToMinutes(previous ? agendaEnd(previous) : null);
+  const currentStart=timeToMinutes(agendaStart(agenda));
+  const consecutiveByTime=previousEnd!=null && currentStart!=null && previousEnd===currentStart;
+  // Agenda normal may not have effectivePeriodNumber; use contiguous times as fallback.
+  const consecutive=previousPeriod!=null && currentPeriod!=null
+   ? consecutiveByPeriod : consecutiveByTime;
+  if(current && previous && sameDate && previous.subject.id===agenda.subject.id && sameTeacher && consecutive){
    current.agendas.push(agenda);
   }else groups.push({agendas:[agenda]});
  }

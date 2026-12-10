@@ -889,3 +889,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menghapus entri rombel yang hanya berisi nama tingkat (misalnya “VII”) serta menggabungkan label rombel duplikat.
 - Membatasi pilihan rombel Monitoring Jurnal KS pada tahun ajaran yang sedang berlaku agar kelas dengan nama sama dari tahun ajaran sebelumnya tidak muncul sebagai duplikat.
 - Menampilkan informasi tahun ajaran aktif pada filter Monitoring Jurnal KS agar pengguna mengetahui periode kelas yang sedang dipantau.
+
+## 2026-12-10 — Perbaikan penggabungan jam pada Monitoring Jurnal KS
+- Agenda dengan mapel dan guru yang sama digabung jika nomor jam berurutan; untuk agenda normal tanpa nomor jam efektif, kesinambungan waktu digunakan sebagai fallback.
+- Penggabungan berhenti saat ada jeda waktu atau berganti tanggal.
