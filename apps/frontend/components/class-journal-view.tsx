@@ -40,7 +40,19 @@ export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWrit
  useEffect(()=>{let active=true;
    const load=async()=>{try{
      if(canWriteNotes){const response=await api.getMyHomeroom(); const assigned=response.data.class ? [response.data.class] : []; if(!active)return; setClasses(assigned); if(assigned[0]){setGrade(gradeOf(assigned[0]));setClassId(assigned[0].id);}}
-     else {const response=await api.getClasses(); if(!active)return; setClasses(response.data);}
+     else {
+       const response=await api.getClasses(); if(!active)return;
+       const today=localDate();
+       const schoolYears=Array.from(new Map(response.data
+         .filter((schoolClass)=>schoolClass.schoolYear?.id)
+         .map((schoolClass)=>[schoolClass.schoolYear!.id,schoolClass.schoolYear!])).values());
+       const currentSchoolYear=schoolYears.find((schoolYear)=>
+         schoolYear.startsAt.slice(0,10)<=today && schoolYear.endsAt.slice(0,10)>=today
+       ) ?? schoolYears.sort((a,b)=>b.startsAt.localeCompare(a.startsAt))[0];
+       setClasses(currentSchoolYear
+         ? response.data.filter((schoolClass)=>schoolClass.schoolYearId===currentSchoolYear.id)
+         : response.data);
+     }
    }catch(e){if(active)setError(e instanceof Error?e.message:'Gagal memuat kelas.');}finally{if(active)setLoading(false);}};
    void load(); return()=>{active=false;};
  },[canWriteNotes]);

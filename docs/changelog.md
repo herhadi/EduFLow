@@ -882,3 +882,4 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menormalkan penulisan tingkat (termasuk awalan “Kelas” dan angka/romawi) agar tingkat yang sama tidak muncul sebagai opsi ganda.
 
 - Menghapus entri rombel yang hanya berisi nama tingkat (misalnya “VII”) serta menggabungkan label rombel duplikat.
+- Membatasi pilihan rombel Monitoring Jurnal KS pada tahun ajaran yang sedang berlaku agar kelas dengan nama sama dari tahun ajaran sebelumnya tidak muncul sebagai duplikat.
