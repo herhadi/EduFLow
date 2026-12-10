@@ -1,3 +1,8 @@
+## 2026-12-10 - Timeline Semua Kategori Riwayat
+
+- Riwayat Login dan Riwayat Notifikasi mengikuti tampilan timeline tanpa kartu, konsisten dengan Riwayat Aktivitas.
+- Penanda waktu dan garis timeline disatukan secara visual; informasi status dan detail tetap tersedia.
+
 ## 2026-12-10 - Riwayat Lebih Ringkas
 
 - Menghapus label aksi dan badge status yang berulang pada seluruh kategori riwayat; status tetap ditampilkan sebagai teks ringkas.

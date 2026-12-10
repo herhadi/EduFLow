@@ -396,7 +396,7 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{notificationLogs.length}</Badge>
         </div>
-        <div className="max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
           {notificationLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
@@ -453,7 +453,7 @@ function LoginAuditPanel({
         Siapa yang login, dari IP mana, menggunakan browser/perangkat apa, dan
         kapan.
       </p>
-      <div className="mt-4 max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+      <div className="relative mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
         {filtered.map((audit) => (
           <LoginAuditCard audit={audit} key={audit.id} />
         ))}
@@ -467,36 +467,33 @@ function LoginAuditPanel({
 
 function LoginAuditCard({ audit }: { audit: LoginAuditItem }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white/80 p-3 dark:bg-[var(--surface-soft)]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
+    <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
+      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+        {formatTime(audit.createdAt)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
             {audit.user?.name ?? audit.email}
           </p>
-          <p className="break-all text-xs text-muted">
-            Login dengan: {audit.email}
-          </p>
-          <p className="text-xs text-muted">
-            {audit.user?.username ? `@${audit.user.username} · ` : ''}
-            {audit.user?.roles.join(', ') || 'User tidak ditemukan'}
-          </p>
-        </div>
-        <span className={`shrink-0 text-xs font-medium ${audit.status === 'SUCCESS' ? 'text-emerald-700' : 'text-red-700'}`}>
-          {audit.status === 'SUCCESS' ? 'Berhasil' : 'Gagal'}
-        </span>
-      </div>
-      <div className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
-        <p>Waktu: {formatSchoolDateTime(audit.createdAt)}</p>
-        <p>IP: {audit.ipAddress ?? '-'}</p>
-        <p className="sm:col-span-2">
-          Browser/Perangkat: {getDeviceLabel(audit.userAgent)}{' '}
-          <span className="break-all">
-            ({audit.userAgent ?? 'tidak tersedia'})
+          <span className={`shrink-0 text-xs font-medium ${audit.status === 'SUCCESS' ? 'text-emerald-700' : 'text-red-700'}`}>
+            {audit.status === 'SUCCESS' ? 'Berhasil' : 'Gagal'}
           </span>
+        </div>
+        <p className="mt-1 break-all text-xs text-muted">{audit.email}</p>
+        <p className="text-xs text-muted">
+          {audit.user?.username ? `@${audit.user.username} · ` : ''}
+          {audit.user?.roles.join(', ') || 'User tidak ditemukan'}
         </p>
-        {audit.reason ? (
-          <p className="sm:col-span-2">Keterangan: {audit.reason}</p>
-        ) : null}
+        <div className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
+          <p>{formatSchoolDateTime(audit.createdAt)}</p>
+          <p>IP: {audit.ipAddress ?? '-'}</p>
+          <p className="sm:col-span-2">
+            {getDeviceLabel(audit.userAgent)}{' '}
+            <span className="break-all">({audit.userAgent ?? 'tidak tersedia'})</span>
+          </p>
+          {audit.reason ? <p className="sm:col-span-2">{audit.reason}</p> : null}
+        </div>
       </div>
     </article>
   );
@@ -574,41 +571,38 @@ function NotificationActivityCard({
         ? 'Gagal'
         : 'Menunggu';
   return (
-    <article className="rounded-lg border border-slate-200 bg-white/80 p-3 dark:bg-[var(--surface-soft)]">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200">
-            <span className="text-xs font-bold">
-              {formatTime(activity.time)}
-            </span>
-          </div>
+    <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
+      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+        {formatTime(activity.time)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
               {notification.subject || friendlyAction(notification.templateKey || 'notification.sent')}
             </p>
             <p className="mt-0.5 text-xs text-muted">
-              {friendlyChannel(notification.channel)} ·{' '}
-              {notification.recipientName || notification.recipient}
+              {friendlyChannel(notification.channel)} · {notification.recipientName || notification.recipient}
             </p>
           </div>
+          <span className={`shrink-0 text-xs font-medium ${notification.status === 'SENT' ? 'text-emerald-700 dark:text-emerald-300' : notification.status === 'FAILED' ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
+            {statusLabel}
+          </span>
         </div>
-        <span className={`shrink-0 text-xs font-medium ${notification.status === 'SENT' ? 'text-emerald-700 dark:text-emerald-300' : notification.status === 'FAILED' ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
-          {statusLabel}
-        </span>
-      </div>
-      <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600 dark:text-slate-300">
-        {notification.message}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-xs text-muted dark:border-slate-700">
-        <span>Penerima: {notification.recipient}</span>
-        <span>Percobaan: {notification.attempts}</span>
-        <span>Waktu: {formatSchoolDateTime(activity.time)}</span>
-      </div>
-      {notification.lastError ? (
-        <p className="mt-2 break-words rounded-lg bg-red-50 p-2 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-200">
-          Keterangan gagal: {notification.lastError}
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600 dark:text-slate-300">
+          {notification.message}
         </p>
-      ) : null}
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-xs text-muted dark:border-slate-700">
+          <span>Penerima: {notification.recipient}</span>
+          <span>Percobaan: {notification.attempts}</span>
+          <span>{formatSchoolDateTime(activity.time)}</span>
+        </div>
+        {notification.lastError ? (
+          <p className="mt-2 break-words text-xs text-red-700 dark:text-red-300">
+            Keterangan gagal: {notification.lastError}
+          </p>
+        ) : null}
+      </div>
     </article>
   );
 }
