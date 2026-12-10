@@ -246,7 +246,7 @@ export interface ClassJournal {
   range: { from: string; to: string };
   summary: { totalAgendas: number; submittedJournals: number; draftJournals: number; journalsNotStarted: number; cancelledAgendas: number; completedAgendas: number };
   agendas: Array<{
-    id: string; date: string; status: string; effectiveStartsAt?: string | null; effectiveEndsAt?: string | null;
+    id: string; date: string; status: string; effectivePeriodNumber?: number | null; effectiveStartsAt?: string | null; effectiveEndsAt?: string | null;
     subject: Pick<Subject, 'id' | 'name'>; teacher: Pick<Teacher, 'id' | 'name'>;
     substituteTeacher?: Pick<Teacher, 'id' | 'name'> | null; schedule?: Pick<Schedule, 'startsAt' | 'endsAt'> | null;
     teachingJournal?: TeachingJournal | null; journalStatus: 'NOT_STARTED' | TeachingJournalStatus; attendanceState: string;

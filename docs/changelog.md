@@ -1,3 +1,8 @@
+## 2026-12-10 - Penggabungan Jam Mata Pelajaran pada Monitoring Jurnal KS
+
+- Agenda mata pelajaran dan guru yang sama pada jam pelajaran berturut-turut digabung menjadi satu baris dengan rentang waktu dan jumlah JP.
+- Materi, status jurnal, dan presensi dari seluruh jam yang digabung tetap dirangkum pada baris tersebut.
+
 ## 2026-12-10 - Penyempurnaan Ukuran dan Garis Timeline
 
 - Ukuran penanda waktu Riwayat Aktivitas disamakan dengan Riwayat Login dan Notifikasi.
