@@ -383,23 +383,34 @@ export class ReportingService {
   async exportReport({
     date,
     month,
+    from,
+    to,
+    paper,
+    orientation,
     format,
     reportType,
   }: {
     date?: string;
     month?: string;
+    from?: string;
+    to?: string;
+    paper?: string;
+    orientation?: string;
     format: ExportFormat;
     reportType: string;
   }) {
     const normalizedReportType = this.normalizeReportType(reportType);
     const reportDate = date ? this.toDateOnly(date) : this.getTodayRange().startOfDay;
-    const rows = await this.getReportRows(normalizedReportType, reportDate, month);
+    const rows = await this.getReportRows(normalizedReportType, reportDate, month, from, to);
     const reportName = this.getReportName(normalizedReportType);
-    const dateLabel = month ?? this.formatDateOnly(reportDate);
+    const dateLabel = month ?? (from && to ? from + '_' + to : this.formatDateOnly(reportDate));
 
     if (format === 'pdf') {
       return {
-        buffer: await this.reportExportService.toPdf(`${reportName} ${dateLabel}`, rows),
+        buffer: await this.reportExportService.toPdf(`${reportName} ${dateLabel}`, rows, {
+          paper: paper === 'F4' ? [595.28, 935.43] : (['A4', 'A3', 'Letter'].includes(paper ?? '') ? paper : 'A4'),
+          orientation: orientation === 'portrait' ? 'portrait' : 'landscape',
+        }),
         contentType: 'application/pdf',
         filename: `${normalizedReportType}-${dateLabel}.pdf`,
       };
@@ -557,6 +568,28 @@ export class ReportingService {
         teachers,
       },
     };
+  }
+
+  async getReportPeriodOptions(schoolYearId?: string) {
+    const schoolYears = await this.prisma.schoolYear.findMany({
+      where: { deletedAt: null },
+      orderBy: { startsAt: 'desc' },
+      select: { id: true, name: true, startsAt: true, endsAt: true },
+    });
+    const yearId = schoolYearId && schoolYears.some((item) => item.id === schoolYearId)
+      ? schoolYearId
+      : schoolYears[0]?.id;
+    const semesters = yearId ? await this.prisma.semester.findMany({
+      where: { schoolYearId: yearId, deletedAt: null },
+      orderBy: { startsAt: 'asc' },
+      select: { id: true, type: true, startsAt: true, endsAt: true },
+    }) : [];
+    return { data: {
+      schoolYears,
+      semesters,
+      selectedSchoolYearId: yearId ?? null,
+      selectedSemesterId: semesters[0]?.id ?? null,
+    } };
   }
 
   async getAcademicEvaluation(schoolYearId?: string, semesterId?: string) {
@@ -909,13 +942,13 @@ export class ReportingService {
     };
   }
 
-  private async getReportRows(reportType: ReportType, date: Date, month?: string) {
+  private async getReportRows(reportType: ReportType, date: Date, month?: string, from?: string, to?: string) {
     let rows: ReportRow[];
-    if (reportType === 'attendance-summary') rows = await this.getAttendanceSummaryRows(date, month);
-    else if (reportType === 'teacher-teaching') rows = await this.getTeacherTeachingRows(date, month);
-    else if (reportType === 'empty-classes') rows = await this.getEmptyClassRows(date, month);
-    else if (reportType === 'supervision-notes') rows = await this.getSupervisionReportRows(date, month);
-    else rows = await this.getStudentAttendanceRows(date, month);
+    if (reportType === 'attendance-summary') rows = await this.getAttendanceSummaryRows(date, month, from, to);
+    else if (reportType === 'teacher-teaching') rows = await this.getTeacherTeachingRows(date, month, from, to);
+    else if (reportType === 'empty-classes') rows = await this.getEmptyClassRows(date, month, from, to);
+    else if (reportType === 'supervision-notes') rows = await this.getSupervisionReportRows(date, month, from, to);
+    else rows = await this.getStudentAttendanceRows(date, month, from, to);
     return month ? this.aggregateMonthlyRows(reportType, rows) : rows;
   }
 
@@ -952,8 +985,8 @@ export class ReportingService {
     });
   }
 
-  private async getSupervisionReportRows(date: Date, month?: string): Promise<ReportRow[]> {
-    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+  private async getSupervisionReportRows(date: Date, month?: string, from?: string, to?: string): Promise<ReportRow[]> {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month, from, to);
     const records = await this.prisma.supervisionRecord.findMany({
       where: { observationDate: { gte: startOfDay, lt: endOfDay } },
       include: { teacher: { select: { name: true } } },
@@ -972,8 +1005,8 @@ export class ReportingService {
     }));
   }
 
-  private async getAttendanceSummaryRows(date: Date, month?: string) {
-    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+  private async getAttendanceSummaryRows(date: Date, month?: string, from?: string, to?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month, from, to);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: { date: { gte: startOfDay, lt: endOfDay } },
       include: {
@@ -1003,8 +1036,8 @@ export class ReportingService {
     });
   }
 
-  private async getTeacherTeachingRows(date: Date, month?: string) {
-    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+  private async getTeacherTeachingRows(date: Date, month?: string, from?: string, to?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month, from, to);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: { date: { gte: startOfDay, lt: endOfDay } },
       include: {
@@ -1029,8 +1062,8 @@ export class ReportingService {
     }));
   }
 
-  private async getEmptyClassRows(date: Date, month?: string) {
-    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+  private async getEmptyClassRows(date: Date, month?: string, from?: string, to?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month, from, to);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: {
         date: { gte: startOfDay, lt: endOfDay },
@@ -1053,8 +1086,8 @@ export class ReportingService {
     }));
   }
 
-  private async getStudentAttendanceRows(date: Date, month?: string) {
-    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+  private async getStudentAttendanceRows(date: Date, month?: string, from?: string, to?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month, from, to);
     const items = await this.prisma.attendanceItem.findMany({
       where: {
         attendance: {
@@ -1207,7 +1240,16 @@ export class ReportingService {
     return Number.isFinite(configuredOffset) ? configuredOffset : 420;
   }
 
-  private getDateRange(date: Date, month?: string) {
+  private getDateRange(date: Date, month?: string, from?: string, to?: string) {
+    if (from || to) {
+      if (!from || !to || !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) {
+        throw new BadRequestException('Rentang tanggal tidak valid');
+      }
+      const startOfDay = new Date(from + 'T00:00:00.000Z');
+      const endOfDay = new Date(to + 'T00:00:00.000Z');
+      endOfDay.setUTCDate(endOfDay.getUTCDate() + 1);
+      return { startOfDay, endOfDay };
+    }
     if (month) {
       if (!/^\d{4}-\d{2}$/.test(month)) throw new BadRequestException('Periode bulan tidak valid');
       const [year, monthNumber] = month.split('-').map(Number);

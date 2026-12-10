@@ -13,7 +13,11 @@ export class ReportExportService {
   toExcelWorkbook(sheets: ExcelSheet[]) {
     const workbook = XLSX.utils.book_new();
     for (const [index, sheet] of sheets.entries()) {
-      const rows = sheet.rows.length ? sheet.rows : [{ Informasi: 'Tidak ada data' }];
+      const sourceRows = sheet.rows.length ? sheet.rows : [{ Informasi: 'Tidak ada data' }];
+      const rows = sourceRows.map((row, rowIndex) => Object.fromEntries([
+        ['No.', rowIndex + 1],
+        ...Object.entries(row).map(([key, value]) => [key.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()), value]),
+      ]));
       const worksheet = XLSX.utils.json_to_sheet(rows);
       worksheet['!cols'] = this.getColumnWidths(rows);
       worksheet['!autofilter'] = { ref: worksheet['!ref'] ?? 'A1:A1' };
@@ -22,15 +26,17 @@ export class ReportExportService {
     return XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' }) as Buffer;
   }
 
-  async toPdf(reportName: string, rows: ReportRow[]) {
+  async toPdf(reportName: string, rows: ReportRow[], options: { paper?: string | [number, number]; orientation?: 'landscape' | 'portrait' } = {}) {
     const PDFDocumentModule = await import('pdfkit');
     const PDFDocument = PDFDocumentModule.default ?? PDFDocumentModule;
-    const document = new PDFDocument({ margin: 32, size: 'A4', layout: 'landscape', bufferPages: true });
+    const document = new PDFDocument({ margin: 32, size: options.paper ?? 'A4', layout: options.orientation ?? 'landscape', bufferPages: true });
     const chunks: Buffer[] = [];
     document.on('data', (chunk: Buffer) => chunks.push(chunk));
 
     const pageWidth = document.page.width - document.page.margins.left - document.page.margins.right;
-    const columns = Object.keys(rows[0] ?? { Informasi: '' });
+    const sourceColumns = Object.keys(rows[0] ?? { Informasi: '' });
+    const columns = ['No.', ...sourceColumns];
+    rows = rows.map((row, index) => ({ 'No.': index + 1, ...row }));
     const widths = this.getPdfColumnWidths(columns, rows, pageWidth);
     const cellPadding = 5;
     const headerHeight = 25;
@@ -38,9 +44,7 @@ export class ReportExportService {
 
     const drawHeader = () => {
       document.font('Helvetica-Bold').fontSize(15).fillColor('#0f172a').text(reportName, document.page.margins.left, 28, { width: pageWidth });
-      document.font('Helvetica').fontSize(8).fillColor('#64748b')
-        .text('Dicetak: ' + new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), document.page.margins.left, 49);
-      y = 68;
+      y = 52;
       let x = document.page.margins.left;
       document.font('Helvetica-Bold').fontSize(8).fillColor('#f1f5f9');
       for (let i = 0; i < columns.length; i++) {
@@ -83,6 +87,17 @@ export class ReportExportService {
       }
     }
 
+    const printedAt = 'Dicetak pada: ' + new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+    const pageRange = document.bufferedPageRange();
+    for (let page = pageRange.start; page < pageRange.start + pageRange.count; page++) {
+      document.switchToPage(page);
+      const footerY = document.page.height - 23;
+      document.font('Helvetica').fontSize(7).fillColor('#64748b')
+        .text(printedAt, document.page.margins.left, footerY, { lineBreak: false });
+      document.text('Halaman ' + (page + 1) + ' dari ' + pageRange.count, document.page.margins.left, footerY, {
+        width: pageWidth, align: 'right', lineBreak: false,
+      });
+    }
     document.end();
     return new Promise<Buffer>((resolve, reject) => {
       document.on('end', () => resolve(Buffer.concat(chunks)));

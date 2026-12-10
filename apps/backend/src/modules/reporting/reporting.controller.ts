@@ -44,6 +44,11 @@ export class ReportingController {
     status?: string; followUpNote?: string; followUpOwner?: string; dueDate?: string | null;
   }) { return this.reportingService.updateSupervisionRecord(request.user.id, id, body); }
 
+  @Get('report-period-options')
+  getReportPeriodOptions(@Query('schoolYearId') schoolYearId?: string) {
+    return this.reportingService.getReportPeriodOptions(schoolYearId);
+  }
+
   @Get('academic-evaluation')
   getAcademicEvaluation(@Req() request: RequestWithUser, @Query('schoolYearId') schoolYearId?: string, @Query('semesterId') semesterId?: string) {
     if (!(request.user.roles ?? []).includes('kepala_sekolah')) throw new ForbiddenException('Laporan evaluasi akademik hanya tersedia untuk Kepala Sekolah.');
@@ -66,6 +71,10 @@ export class ReportingController {
     @Query('format') format: 'excel' | 'pdf' = 'excel',
     @Query('date') date: string | undefined,
     @Query('month') month: string | undefined,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Query('paper') paper: string | undefined,
+    @Query('orientation') orientation: string | undefined,
     @Query('inline') inline: string | undefined,
     @Res() response: Response,
   ) {
@@ -74,6 +83,10 @@ export class ReportingController {
       format,
       date,
       month,
+      from,
+      to,
+      paper,
+      orientation,
     });
 
     response.setHeader('Content-Type', exportedReport.contentType);

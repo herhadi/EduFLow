@@ -1,12 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { requestBlob } from '../lib/api-client';
+import { request, requestBlob } from '../lib/api-client';
 import { type ReportFormat, type ReportType } from '../lib/api';
 import { Button } from './ui/button';
 import { SurfaceCard } from './ui/card';
 import { fieldClass, FormField } from './ui/form';
 import { getSchoolDateKey } from '../lib/school-time';
+
+type Period = 'daily' | 'monthly' | 'range' | 'semester';
+type SchoolYear = { id: string; name: string };
+type Semester = { id: string; type: string; startsAt: string; endsAt: string };
+type AcademicOptions = { data: { schoolYears: SchoolYear[]; semesters: Semester[]; selectedSchoolYearId: string | null; selectedSemesterId: string | null } };
 
 const reports: Array<{ type: ReportType; title: string; description: string }> = [
   { type: 'attendance-summary', title: 'Rekap Kehadiran', description: 'Ringkasan hadir, sakit, izin, dan alpha per kelas/mapel.' },
@@ -18,16 +23,50 @@ const reports: Array<{ type: ReportType; title: string; description: string }> =
 
 export function ExportReportingCenter() {
   const [date, setDate] = useState(getSchoolDateKey());
-  const [period, setPeriod] = useState<'daily' | 'monthly'>('daily');
+  const [period, setPeriod] = useState<Period>('daily');
+  const [from, setFrom] = useState(getSchoolDateKey());
+  const [to, setTo] = useState(getSchoolDateKey());
+  const [paper, setPaper] = useState<'A4' | 'F4' | 'A3' | 'Letter'>('A4');
+  const [orientation, setOrientation] = useState<'landscape' | 'portrait'>('landscape');
+  const [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]);
+  const [semesters, setSemesters] = useState<Semester[]>([]);
+  const [schoolYearId, setSchoolYearId] = useState('');
+  const [semesterId, setSemesterId] = useState('');
+  const [optionsLoading, setOptionsLoading] = useState(false);
   const [month, setMonth] = useState(getSchoolDateKey().slice(0, 7));
   const [reportType, setReportType] = useState<ReportType>('attendance-summary');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(true);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const selectedReport = reports.find((report) => report.type === reportType) ?? reports[0];
-  const periodQuery = period === 'monthly' ? 'month=' + encodeURIComponent(month) : 'date=' + encodeURIComponent(date);
-  const periodLabel = period === 'monthly' ? month : date;
-  const reportPath = '/reporting/exports/' + reportType + '?format=pdf&' + periodQuery;
+  useEffect(() => {
+    let active = true;
+    setOptionsLoading(true);
+    request<AcademicOptions>('/reporting/report-period-options' + (schoolYearId ? '?schoolYearId=' + encodeURIComponent(schoolYearId) : ''))
+      .then((result) => {
+        if (!active) return;
+        setSchoolYears(result.data.schoolYears ?? []);
+        setSemesters(result.data.semesters ?? []);
+        if (!schoolYearId && result.data.selectedSchoolYearId) setSchoolYearId(result.data.selectedSchoolYearId);
+        if (result.data.selectedSemesterId && !semesterId) setSemesterId(result.data.selectedSemesterId);
+        if (semesterId && !result.data.semesters.some((item) => item.id === semesterId)) setSemesterId(result.data.selectedSemesterId ?? '');
+      })
+      .catch(() => { if (active) { setSchoolYears([]); setSemesters([]); } })
+      .finally(() => { if (active) setOptionsLoading(false); });
+    return () => { active = false; };
+  }, [schoolYearId]);
+
+  const selectedSemester = semesters.find((item) => item.id === semesterId);
+  const periodQuery = period === 'monthly'
+    ? 'month=' + encodeURIComponent(month)
+    : period === 'range'
+      ? 'from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to)
+      : period === 'semester' && selectedSemester
+        ? 'from=' + encodeURIComponent(selectedSemester.startsAt.slice(0, 10)) + '&to=' + encodeURIComponent(selectedSemester.endsAt.slice(0, 10))
+        : 'date=' + encodeURIComponent(date);
+  const periodLabel = period === 'monthly' ? month : period === 'range' ? from + '_' + to : period === 'semester' ? (selectedSemester?.type ?? 'semester') : date;
+  const layoutQuery = '&paper=' + paper + '&orientation=' + orientation;
+  const reportPath = '/reporting/exports/' + reportType + '?format=pdf&inline=true&' + periodQuery + layoutQuery;
 
   useEffect(() => {
     let active = true;
@@ -56,7 +95,9 @@ export function ExportReportingCenter() {
   }, [reportPath]);
 
   async function download(format: ReportFormat) {
-    const path = '/reporting/exports/' + reportType + '?format=' + format + '&' + periodQuery;
+    if (period === 'range' && (!from || !to || from > to)) { window.alert('Rentang tanggal tidak valid.'); return; }
+    if (period === 'semester' && !selectedSemester) { window.alert('Pilih semester terlebih dahulu.'); return; }
+    const path = '/reporting/exports/' + reportType + '?format=' + format + '&' + periodQuery + (format === 'pdf' ? layoutQuery : '');
     try {
       const blob = await requestBlob(path);
       const objectUrl = URL.createObjectURL(blob);
@@ -75,22 +116,56 @@ export function ExportReportingCenter() {
   return (
     <section className="mt-6 space-y-5">
       <SurfaceCard className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px_220px] sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-end">
           <FormField label="Jenis Laporan">
             <select className={fieldClass} onChange={(event) => setReportType(event.target.value as ReportType)} value={reportType}>
               {reports.map((report) => <option key={report.type} value={report.type}>{report.title}</option>)}
             </select>
           </FormField>
           <FormField label="Periode">
-            <select className={fieldClass} onChange={(event) => setPeriod(event.target.value as 'daily' | 'monthly')} value={period}>
-              <option value="daily">Harian</option>
-              <option value="monthly">Bulanan</option>
+            <select className={fieldClass} onChange={(event) => setPeriod(event.target.value as Period)} value={period}>
+              <option value="daily">Harian</option><option value="monthly">Bulanan</option>
+              <option value="range">Rentang tanggal</option><option value="semester">Semester</option>
             </select>
           </FormField>
-          <FormField label={period === 'monthly' ? 'Bulan Laporan' : 'Tanggal Laporan'}>
-            {period === 'monthly'
-              ? <input className={fieldClass} onChange={(event) => setMonth(event.target.value)} type="month" value={month} />
-              : <input className={fieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />}
+        </div>
+        {period === 'daily' || period === 'monthly' ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={period === 'monthly' ? 'Bulan Laporan' : 'Tanggal Laporan'}>
+              {period === 'monthly'
+                ? <input className={fieldClass} onChange={(event) => setMonth(event.target.value)} type="month" value={month} />
+                : <input className={fieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />}
+            </FormField>
+          </div>
+        ) : period === 'range' ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Dari tanggal"><input className={fieldClass} onChange={(event) => setFrom(event.target.value)} type="date" value={from} /></FormField>
+            <FormField label="Sampai tanggal"><input className={fieldClass} onChange={(event) => setTo(event.target.value)} type="date" value={to} min={from} /></FormField>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Tahun Ajaran">
+              <select className={fieldClass} disabled={optionsLoading} onChange={(event) => { setSchoolYearId(event.target.value); setSemesterId(''); }} value={schoolYearId}>
+                {schoolYears.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </FormField>
+            <FormField label="Semester">
+              <select className={fieldClass} disabled={optionsLoading || !semesters.length} onChange={(event) => setSemesterId(event.target.value)} value={semesterId}>
+                {semesters.map((item) => <option key={item.id} value={item.id}>{item.type} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
+              </select>
+            </FormField>
+          </div>
+        )}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Ukuran Kertas">
+            <select className={fieldClass} onChange={(event) => setPaper(event.target.value as typeof paper)} value={paper}>
+              <option value="A4">A4</option><option value="F4">F4</option><option value="A3">A3</option><option value="Letter">Letter</option>
+            </select>
+          </FormField>
+          <FormField label="Orientasi">
+            <select className={fieldClass} onChange={(event) => setOrientation(event.target.value as typeof orientation)} value={orientation}>
+              <option value="landscape">Landscape</option><option value="portrait">Portrait</option>
+            </select>
           </FormField>
         </div>
         <div className="flex flex-col gap-1">
@@ -103,10 +178,9 @@ export function ExportReportingCenter() {
         <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-bold">Preview Laporan</h2>
-            <p className="text-xs text-muted">Periode {period === 'monthly' ? 'bulanan' : 'harian'}: {periodLabel}. Data disajikan dalam tabel.</p>
+            <p className="text-xs text-muted">Periode: {periodLabel}. Kertas {paper}, {orientation === 'landscape' ? 'Landscape' : 'Portrait'}. Data disajikan dalam tabel.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex">
-            <Button onClick={() => void download('pdf')} size="sm" variant="outline">Unduh PDF</Button>
             <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
           </div>
         </div>

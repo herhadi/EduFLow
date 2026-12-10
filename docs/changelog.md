@@ -906,3 +906,4 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10
 - Laporan Sekolah KS mendukung periode harian dan bulanan. Rekap bulanan mengelompokkan kehadiran per kelas, aktivitas mengajar per guru, kelas kosong, serta presensi siswa. Preview PDF dan ekspor Excel disajikan dalam format tabel.
 - Menambahkan laporan catatan supervisi dalam tabel untuk memantau temuan dan tindak lanjut KS.
+- Penyempurnaan Laporan Sekolah: tombol kembali, filter rentang tanggal dan semester, pilihan ukuran/orientasi kertas, nomor urut tabel, serta waktu cetak di kiri bawah setiap halaman PDF.
