@@ -936,7 +936,7 @@ export class ReportingService {
           persentase_kehadiran: totalPresensi ? Number((hadir / totalPresensi * 100).toFixed(1)) : 0 };
       }
       if (reportType === 'teacher-teaching') {
-        const submitted = entries.filter((row) => row.status_presensi !== 'BELUM_DIBUAT').length;
+        const submitted = entries.filter((row) => row.status_jurnal === 'SUBMITTED' || row.status_jurnal === 'LOCKED').length;
         return { guru: key, jumlah_sesi_mengajar: entries.length, jurnal_terisi: submitted,
           jurnal_belum_terisi: entries.length - submitted };
       }
@@ -1012,6 +1012,7 @@ export class ReportingService {
         subject: true,
         teacher: true,
         attendance: true,
+        teachingJournal: true,
       },
       orderBy: [{ teacher: { name: 'asc' } }, { createdAt: 'asc' }],
     });
@@ -1022,8 +1023,9 @@ export class ReportingService {
       kelas: agenda.class.name,
       mapel: agenda.subject.name,
       status_agenda: agenda.status,
+      status_jurnal: agenda.teachingJournal?.status ?? 'NOT_STARTED',
+      submit_jurnal_pada: agenda.teachingJournal?.submittedAt?.toISOString() ?? null,
       status_presensi: agenda.attendance?.state ?? 'BELUM_DIBUAT',
-      submit_pada: agenda.attendance?.submittedAt?.toISOString() ?? null,
     }));
   }
 
