@@ -216,7 +216,7 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                     ['safe', 'Aman', riskSummary.safe],
                   ].map(([value, label, count]) => (
                     <button
-                      className={`grid min-h-16 rounded-xl border p-2.5 text-left transition hover:-translate-y-0.5 sm:rounded-2xl sm:p-3 ${
+                      className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition hover:-translate-y-0.5 sm:rounded-xl ${
                         riskFilter === value
                           ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
                           : 'border-blue-100 bg-white text-brand-700 dark:border-blue-400/20 dark:bg-slate-950 dark:text-blue-100'
@@ -228,26 +228,10 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                       }}
                       type="button"
                     >
-                      <span className="block min-h-7 text-[0.66rem] font-black leading-3.5 sm:min-h-8 sm:text-[0.68rem] sm:leading-4">{label}</span>
-                      <span className="mt-1 block self-end text-lg font-black leading-none sm:text-xl">{count}</span>
+                      <span className="min-w-0 text-xs font-black leading-4">{label}</span>
+                      <span className="shrink-0 text-lg font-black tabular-nums leading-none">{count}</span>
                     </button>
                   ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                  Fokus Bacaan KS
-                </p>
-                <div className="mt-3 space-y-2 text-sm">
-                  <InsightRow label="Perlu keputusan" value={`${riskSummary.attention} guru`} />
-                  <InsightRow label="Ada catatan" value={`${riskSummary.note} guru`} />
-                  <InsightRow label="Kondisi aman" value={`${riskSummary.safe} guru`} />
-                </div>
-                <div className="mt-3 space-y-1.5 text-xs leading-5 text-muted">
-                  <p><strong className="text-slate-700 dark:text-slate-200">Perlu perhatian:</strong> ada kelas kosong atau sedikitnya 5 submit terlambat.</p>
-                  <p><strong className="text-slate-700 dark:text-slate-200">Ada catatan:</strong> ada minimal satu submit terlambat atau sesi yang belum disubmit.</p>
-                  <p><strong className="text-slate-700 dark:text-slate-200">Aman:</strong> tidak ada kelas kosong, submit terlambat, maupun sesi yang belum disubmit.</p>
                 </div>
               </div>
             </div>

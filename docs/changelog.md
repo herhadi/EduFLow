@@ -859,3 +859,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Mengganti label ringkasan “Ada catatan submit” menjadi “Ada catatan” agar lebih netral dan konsisten dengan filter.
 - Menambahkan penjelasan kriteria kategori Perlu perhatian, Ada catatan, dan Aman pada panel Fokus Bacaan KS.
 - Mempertahankan aturan klasifikasi dan perhitungan jumlah guru yang sudah berjalan.
+
+
+## 2026-12-10 — Perapian filter Performa Guru KS
+- Menghapus panel Fokus Bacaan KS karena ringkasan kategori sudah tersedia pada kartu filter di atasnya.
+- Memadatkan kartu filter kategori; label berada di kiri dan jumlah guru di kanan agar tinggi kartu lebih ringkas.
