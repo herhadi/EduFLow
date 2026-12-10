@@ -875,3 +875,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Memperjelas tampilan filter Tingkat, Rombel, dan Tanggal dengan border, latar, indikator dropdown, serta fokus yang konsisten.
 - Merapikan hierarki filter, ringkasan kelas, tabel agenda, dan panel catatan agar lebih mudah dipindai serta tetap responsif.
 - Mempertahankan alur pemilihan rombel, pemantauan jurnal/presensi, dan pencatatan wali kelas.
+
+
+## 2026-12-10 — Penyederhanaan pilihan rombel Monitoring Jurnal
+- Pilihan rombel menampilkan label singkat seperti A, B, dan C tanpa awalan tingkat.
+- Menormalkan penulisan tingkat (termasuk awalan “Kelas” dan angka/romawi) agar tingkat yang sama tidak muncul sebagai opsi ganda.
