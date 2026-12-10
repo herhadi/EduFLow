@@ -233,6 +233,21 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                     </button>
                   ))}
                 </div>
+
+                <div className="mt-3 grid gap-2 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs dark:border-slate-700 dark:bg-slate-900/50 sm:grid-cols-3">
+                  <div>
+                    <p className="font-black text-amber-700 dark:text-amber-300">Perlu perhatian</p>
+                    <p className="mt-1 leading-5 text-muted">Ada kelas kosong atau sedikitnya 5 submit terlambat.</p>
+                  </div>
+                  <div>
+                    <p className="font-black text-blue-700 dark:text-blue-300">Ada catatan</p>
+                    <p className="mt-1 leading-5 text-muted">Ada minimal satu submit terlambat atau sesi belum disubmit.</p>
+                  </div>
+                  <div>
+                    <p className="font-black text-emerald-700 dark:text-emerald-300">Aman</p>
+                    <p className="mt-1 leading-5 text-muted">Tidak ada kelas kosong, keterlambatan, maupun sesi belum disubmit.</p>
+                  </div>
+                </div>
               </div>
             </div>
 

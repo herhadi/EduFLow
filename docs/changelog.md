@@ -864,3 +864,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10 — Perapian filter Performa Guru KS
 - Menghapus panel Fokus Bacaan KS karena ringkasan kategori sudah tersedia pada kartu filter di atasnya.
 - Memadatkan kartu filter kategori; label berada di kiri dan jumlah guru di kanan agar tinggi kartu lebih ringkas.
+
+
+## 2026-12-10 — Mengembalikan kriteria kategori Performa Guru KS
+- Mengembalikan penjelasan kriteria Perlu perhatian, Ada catatan, dan Aman di bawah kartu filter.
+- Tetap menghapus panel ringkasan Fokus Bacaan KS yang menduplikasi jumlah kategori; kartu filter tetap ringkas.
