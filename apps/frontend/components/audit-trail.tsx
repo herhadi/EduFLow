@@ -23,29 +23,6 @@ type CalendarDay = {
   notificationCount: number;
 };
 
-const actionTone: Record<string, string> = {
-  'attendance.submitted':
-    'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-500/15 dark:text-blue-200 dark:border-blue-400/20',
-  'attendance.opened':
-    'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-500/15 dark:text-blue-200 dark:border-blue-400/20',
-  'attendance.approved':
-    'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/20',
-  'notification.sent':
-    'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/20',
-  'notification.failed':
-    'bg-red-50 text-red-700 border-red-100 dark:bg-red-500/15 dark:text-red-200 dark:border-red-400/20',
-  'notification.retry':
-    'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/20',
-  'schedule.updated':
-    'bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-500/15 dark:text-violet-200 dark:border-violet-400/20',
-  'schedule.created':
-    'bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-500/15 dark:text-violet-200 dark:border-violet-400/20',
-  'schedule.deleted':
-    'bg-red-50 text-red-700 border-red-100 dark:bg-red-500/15 dark:text-red-200 dark:border-red-400/20',
-  'agenda.generated':
-    'bg-sky-50 text-sky-700 border-sky-100 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/20',
-};
-
 const weekdays = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const monthLabel = (value: Date) =>
   new Intl.DateTimeFormat('id-ID', {
@@ -489,15 +466,11 @@ function LoginAuditPanel({
 }
 
 function LoginAuditCard({ audit }: { audit: LoginAuditItem }) {
-  const statusClass =
-    audit.status === 'SUCCESS'
-      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-      : 'text-red-700 bg-red-50 border-red-200';
   return (
-    <article className="rounded-xl border border-slate-200 bg-white/80 p-4 dark:bg-[var(--surface-soft)]">
+    <article className="rounded-lg border border-slate-200 bg-white/80 p-3 dark:bg-[var(--surface-soft)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-bold text-slate-900 dark:text-white">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
             {audit.user?.name ?? audit.email}
           </p>
           <p className="break-all text-xs text-muted">
@@ -508,11 +481,11 @@ function LoginAuditCard({ audit }: { audit: LoginAuditItem }) {
             {audit.user?.roles.join(', ') || 'User tidak ditemukan'}
           </p>
         </div>
-        <Badge className={statusClass} tone="muted">
+        <span className={`shrink-0 text-xs font-medium ${audit.status === 'SUCCESS' ? 'text-emerald-700' : 'text-red-700'}`}>
           {audit.status === 'SUCCESS' ? 'Berhasil' : 'Gagal'}
-        </Badge>
+        </span>
       </div>
-      <div className="mt-3 grid gap-1 text-xs text-muted sm:grid-cols-2">
+      <div className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
         <p>Waktu: {formatSchoolDateTime(audit.createdAt)}</p>
         <p>IP: {audit.ipAddress ?? '-'}</p>
         <p className="sm:col-span-2">
@@ -568,27 +541,16 @@ function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              className={
-                actionTone[activity.action] ??
-                'border-slate-200 bg-white text-slate-700 dark:bg-[var(--surface-solid)]'
-              }
-              tone="muted"
-            >
-              {friendlyAction(activity.action)}
-            </Badge>
-          </div>
-          <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
+          <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">
             {activity.description || friendlyAction(activity.action)}
           </h3>
           <p className="mt-1 text-sm text-muted">
             {friendlyEntity(activity.entityType)}
           </p>
           {activity.actor ? (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500">
               Dilakukan oleh{' '}
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
+              <span className="font-medium text-slate-700 dark:text-slate-200">
                 {activity.actor}
               </span>
             </p>
@@ -611,15 +573,8 @@ function NotificationActivityCard({
       : notification.status === 'FAILED'
         ? 'Gagal'
         : 'Menunggu';
-  const statusClass =
-    notification.status === 'SENT'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/15 dark:text-emerald-200'
-      : notification.status === 'FAILED'
-        ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-400/20 dark:bg-red-500/15 dark:text-red-200'
-        : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-500/15 dark:text-amber-200';
-
   return (
-    <article className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:bg-[var(--surface-soft)] dark:shadow-black/20 sm:p-5">
+    <article className="rounded-lg border border-slate-200 bg-white/80 p-3 dark:bg-[var(--surface-soft)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200">
@@ -628,7 +583,7 @@ function NotificationActivityCard({
             </span>
           </div>
           <div className="min-w-0">
-            <p className="font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
               {notification.subject || friendlyAction(notification.templateKey || 'notification.sent')}
             </p>
             <p className="mt-0.5 text-xs text-muted">
@@ -637,14 +592,14 @@ function NotificationActivityCard({
             </p>
           </div>
         </div>
-        <Badge className={statusClass} tone="muted">
+        <span className={`shrink-0 text-xs font-medium ${notification.status === 'SENT' ? 'text-emerald-700 dark:text-emerald-300' : notification.status === 'FAILED' ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
           {statusLabel}
-        </Badge>
+        </span>
       </div>
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">
+      <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600 dark:text-slate-300">
         {notification.message}
       </p>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-muted dark:border-slate-700">
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-xs text-muted dark:border-slate-700">
         <span>Penerima: {notification.recipient}</span>
         <span>Percobaan: {notification.attempts}</span>
         <span>Waktu: {formatSchoolDateTime(activity.time)}</span>

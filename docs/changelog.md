@@ -1,3 +1,8 @@
+## 2026-12-10 - Riwayat Lebih Ringkas
+
+- Menghapus label aksi dan badge status yang berulang pada seluruh kategori riwayat; status tetap ditampilkan sebagai teks ringkas.
+- Mengurangi ketebalan huruf, ukuran teks judul, jarak, dan padding agar informasi riwayat lebih padat dibaca.
+
 ## 2026-12-10 - Tampilan Timeline Riwayat Aktivitas
 
 - Item riwayat aktivitas ditampilkan tanpa kartu terpisah, dengan satu garis timeline vertikal yang menyambung antaraktivitas.
