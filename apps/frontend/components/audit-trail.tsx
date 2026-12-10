@@ -367,7 +367,7 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{auditLogs.length}</Badge>
         </div>
-        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
+        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-200 dark:before:bg-blue-500/40">
           {auditLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
@@ -396,7 +396,7 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{notificationLogs.length}</Badge>
         </div>
-        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
+        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-orange-200 dark:before:bg-orange-500/40">
           {notificationLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
@@ -453,7 +453,7 @@ function LoginAuditPanel({
         Siapa yang login, dari IP mana, menggunakan browser/perangkat apa, dan
         kapan.
       </p>
-      <div className="relative mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
+      <div className="relative mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-violet-200 dark:before:bg-violet-500/40">
         {filtered.map((audit) => (
           <LoginAuditCard audit={audit} key={audit.id} />
         ))}
@@ -468,7 +468,7 @@ function LoginAuditPanel({
 function LoginAuditCard({ audit }: { audit: LoginAuditItem }) {
   return (
     <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
-      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
         {formatTime(audit.createdAt)}
       </div>
       <div className="min-w-0 flex-1">
@@ -533,7 +533,7 @@ function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
     <article className="relative py-4 first:pt-2 last:pb-2">
       <div className="flex gap-4">
         <div className="relative z-10 flex shrink-0 flex-col items-center">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+          <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-600 text-sm font-bold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
             {formatTime(activity.time)}
           </div>
         </div>
@@ -572,7 +572,7 @@ function NotificationActivityCard({
         : 'Menunggu';
   return (
     <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
-      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+      <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-500 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
         {formatTime(activity.time)}
       </div>
       <div className="min-w-0 flex-1">

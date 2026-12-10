@@ -1,3 +1,8 @@
+## 2026-12-10 - Warna Timeline per Kategori Riwayat
+
+- Timeline Riwayat Aktivitas menggunakan warna biru, Riwayat Login ungu, dan Riwayat Notifikasi jingga.
+- Warna diterapkan konsisten pada garis timeline dan penanda waktu tanpa menambahkan card.
+
 ## 2026-12-10 - Timeline Semua Kategori Riwayat
 
 - Riwayat Login dan Riwayat Notifikasi mengikuti tampilan timeline tanpa kartu, konsisten dengan Riwayat Aktivitas.
