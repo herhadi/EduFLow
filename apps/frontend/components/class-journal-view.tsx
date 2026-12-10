@@ -17,14 +17,26 @@ function gradeOrder(value:string){const roman:Record<string,number>={I:1,II:2,II
 function rombelLabel(schoolClass:SchoolClass){
  const name=schoolClass.name.trim().replace(/^kelas\s+/i,'');
  const grade=gradeOf(schoolClass);
- return name.replace(new RegExp('^'+grade+'(?:\\s+|-)+','i'),'').trim();
+ const match=name.match(/^([^-\s]+)(?:[-\s]+(.*))?$/);
+ if(match && normalizeGrade(match[1])===grade) return (match[2] ?? '').trim();
+ return name;
 }
 
 export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWriteNotes?:boolean;schoolWide?:boolean}) {
  const [classes,setClasses]=useState<SchoolClass[]>([]); const [grade,setGrade]=useState(''); const [classId,setClassId]=useState(''); const [date,setDate]=useState(localDate());
  const [journal,setJournal]=useState<ClassJournal|null>(null); const [note,setNote]=useState(''); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [message,setMessage]=useState('');
  const gradeOptions=useMemo(()=>Array.from(new Set(classes.map(gradeOf))).sort((a,b)=>gradeOrder(a)-gradeOrder(b)),[classes]);
- const rombelOptions=useMemo(()=>classes.filter(c=>gradeOf(c)===grade && rombelLabel(c)!=='' ).sort((a,b)=>rombelLabel(a).localeCompare(rombelLabel(b),'id',{numeric:true})),[classes,grade]);
+ const rombelOptions=useMemo(()=>{
+  const unique=new Map<string,SchoolClass>();
+  for(const schoolClass of classes){
+   if(gradeOf(schoolClass)!==grade) continue;
+   const label=rombelLabel(schoolClass);
+   if(!label) continue;
+   const key=label.toLocaleUpperCase('id');
+   if(!unique.has(key)) unique.set(key,schoolClass);
+  }
+  return Array.from(unique.values()).sort((a,b)=>rombelLabel(a).localeCompare(rombelLabel(b),'id',{numeric:true}));
+ },[classes,grade]);
  useEffect(()=>{let active=true;
    const load=async()=>{try{
      if(canWriteNotes){const response=await api.getMyHomeroom(); const assigned=response.data.class ? [response.data.class] : []; if(!active)return; setClasses(assigned); if(assigned[0]){setGrade(gradeOf(assigned[0]));setClassId(assigned[0].id);}}
