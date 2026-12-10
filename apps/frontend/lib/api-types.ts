@@ -702,7 +702,8 @@ export type ReportType =
   | 'attendance-summary'
   | 'teacher-teaching'
   | 'empty-classes'
-  | 'student-attendance';
+  | 'student-attendance'
+  | 'supervision-notes';
 export type ReportFormat = 'excel' | 'pdf';
 
 export interface ParentAttendanceSummary {

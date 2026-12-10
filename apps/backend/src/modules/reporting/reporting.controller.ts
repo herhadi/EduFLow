@@ -65,6 +65,7 @@ export class ReportingController {
     @Param('reportType') reportType: string,
     @Query('format') format: 'excel' | 'pdf' = 'excel',
     @Query('date') date: string | undefined,
+    @Query('month') month: string | undefined,
     @Query('inline') inline: string | undefined,
     @Res() response: Response,
   ) {
@@ -72,6 +73,7 @@ export class ReportingController {
       reportType,
       format,
       date,
+      month,
     });
 
     response.setHeader('Content-Type', exportedReport.contentType);

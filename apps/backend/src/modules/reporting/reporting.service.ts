@@ -2,14 +2,15 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { AgendaStatus, AssessmentStatus, AttendanceState, AttendanceStatus } from '@prisma/client';
 import { STORAGE_PROVIDER, StorageProvider } from '../../infrastructure/storage/storage-provider';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ReportExportService } from './report-export.service';
+import { ReportExportService, type ReportRow } from './report-export.service';
 
 type ExportFormat = 'excel' | 'pdf';
 type ReportType =
   | 'attendance-summary'
   | 'teacher-teaching'
   | 'empty-classes'
-  | 'student-attendance';
+  | 'student-attendance'
+  | 'supervision-notes';
 type AttendanceSummaryReport = {
   total: number;
   present: number;
@@ -381,18 +382,20 @@ export class ReportingService {
 
   async exportReport({
     date,
+    month,
     format,
     reportType,
   }: {
     date?: string;
+    month?: string;
     format: ExportFormat;
     reportType: string;
   }) {
     const normalizedReportType = this.normalizeReportType(reportType);
     const reportDate = date ? this.toDateOnly(date) : this.getTodayRange().startOfDay;
-    const rows = await this.getReportRows(normalizedReportType, reportDate);
+    const rows = await this.getReportRows(normalizedReportType, reportDate, month);
     const reportName = this.getReportName(normalizedReportType);
-    const dateLabel = this.formatDateOnly(reportDate);
+    const dateLabel = month ?? this.formatDateOnly(reportDate);
 
     if (format === 'pdf') {
       return {
@@ -906,24 +909,71 @@ export class ReportingService {
     };
   }
 
-  private async getReportRows(reportType: ReportType, date: Date) {
-    if (reportType === 'attendance-summary') {
-      return this.getAttendanceSummaryRows(date);
-    }
-
-    if (reportType === 'teacher-teaching') {
-      return this.getTeacherTeachingRows(date);
-    }
-
-    if (reportType === 'empty-classes') {
-      return this.getEmptyClassRows(date);
-    }
-
-    return this.getStudentAttendanceRows(date);
+  private async getReportRows(reportType: ReportType, date: Date, month?: string) {
+    let rows: ReportRow[];
+    if (reportType === 'attendance-summary') rows = await this.getAttendanceSummaryRows(date, month);
+    else if (reportType === 'teacher-teaching') rows = await this.getTeacherTeachingRows(date, month);
+    else if (reportType === 'empty-classes') rows = await this.getEmptyClassRows(date, month);
+    else if (reportType === 'supervision-notes') rows = await this.getSupervisionReportRows(date, month);
+    else rows = await this.getStudentAttendanceRows(date, month);
+    return month ? this.aggregateMonthlyRows(reportType, rows) : rows;
   }
 
-  private async getAttendanceSummaryRows(date: Date) {
-    const { startOfDay, endOfDay } = this.getDateRange(date);
+  private aggregateMonthlyRows(reportType: ReportType, rows: ReportRow[]): ReportRow[] {
+    const groups = new Map<string, ReportRow[]>();
+    for (const row of rows) {
+      const key = reportType === 'teacher-teaching' ? String(row.guru ?? '') :
+        reportType === 'student-attendance' ? String(row.siswa ?? '') + '|' + String(row.kelas ?? '') :
+        String(row.kelas ?? '');
+      groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    return [...groups.entries()].map(([key, entries]): ReportRow => {
+      if (reportType === 'attendance-summary') {
+        const total = (field: string) => entries.reduce((sum, row) => sum + Number(row[field] ?? 0), 0);
+        const hadir = total('hadir'), sakit = total('sakit'), izin = total('izin'), alpha = total('alpha');
+        const totalPresensi = hadir + sakit + izin + alpha;
+        return { kelas: key, jumlah_sesi: entries.length, total_presensi: totalPresensi, hadir, sakit, izin, alpha,
+          persentase_kehadiran: totalPresensi ? Number((hadir / totalPresensi * 100).toFixed(1)) : 0 };
+      }
+      if (reportType === 'teacher-teaching') {
+        const submitted = entries.filter((row) => row.status_presensi !== 'BELUM_DIBUAT').length;
+        return { guru: key, jumlah_sesi_mengajar: entries.length, jurnal_terisi: submitted,
+          jurnal_belum_terisi: entries.length - submitted };
+      }
+      if (reportType === 'empty-classes') {
+        return { kelas: key, jumlah_sesi_kosong: entries.length,
+          tanggal_terdeteksi: [...new Set(entries.map((row) => String(row.tanggal ?? '')))].join(', ') };
+      }
+      const first = entries[0];
+      const count = (status: string) => entries.filter((row) => String(row.status) === status).length;
+      return { siswa: String(first.siswa ?? ''), nis: first.nis, nisn: first.nisn, kelas: first.kelas,
+        hadir: count('PRESENT'), sakit: count('SICK'), izin: count('EXCUSED'), alpha: count('ABSENT'),
+        total_pertemuan: entries.length };
+    });
+  }
+
+  private async getSupervisionReportRows(date: Date, month?: string): Promise<ReportRow[]> {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month);
+    const records = await this.prisma.supervisionRecord.findMany({
+      where: { observationDate: { gte: startOfDay, lt: endOfDay } },
+      include: { teacher: { select: { name: true } } },
+      orderBy: [{ observationDate: 'asc' }, { teacher: { name: 'asc' } }],
+    });
+    return records.map((record) => ({
+      tanggal: this.formatDateOnly(record.observationDate),
+      guru: record.teacher.name,
+      fokus: record.focus,
+      temuan: record.findings,
+      rekomendasi: record.recommendation,
+      penanggung_jawab: record.followUpOwner,
+      tenggat: record.dueDate ? this.formatDateOnly(record.dueDate) : null,
+      status: record.status,
+      catatan_tindak_lanjut: record.followUpNote,
+    }));
+  }
+
+  private async getAttendanceSummaryRows(date: Date, month?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: { date: { gte: startOfDay, lt: endOfDay } },
       include: {
@@ -953,8 +1003,8 @@ export class ReportingService {
     });
   }
 
-  private async getTeacherTeachingRows(date: Date) {
-    const { startOfDay, endOfDay } = this.getDateRange(date);
+  private async getTeacherTeachingRows(date: Date, month?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: { date: { gte: startOfDay, lt: endOfDay } },
       include: {
@@ -977,8 +1027,8 @@ export class ReportingService {
     }));
   }
 
-  private async getEmptyClassRows(date: Date) {
-    const { startOfDay, endOfDay } = this.getDateRange(date);
+  private async getEmptyClassRows(date: Date, month?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month);
     const agendas = await this.prisma.dailyAgenda.findMany({
       where: {
         date: { gte: startOfDay, lt: endOfDay },
@@ -1001,8 +1051,8 @@ export class ReportingService {
     }));
   }
 
-  private async getStudentAttendanceRows(date: Date) {
-    const { startOfDay, endOfDay } = this.getDateRange(date);
+  private async getStudentAttendanceRows(date: Date, month?: string) {
+    const { startOfDay, endOfDay } = this.getDateRange(date, month);
     const items = await this.prisma.attendanceItem.findMany({
       where: {
         attendance: {
@@ -1155,14 +1205,19 @@ export class ReportingService {
     return Number.isFinite(configuredOffset) ? configuredOffset : 420;
   }
 
-  private getDateRange(date: Date) {
-    const startOfDay = new Date(date);
-    startOfDay.setHours(0, 0, 0, 0);
-
-    const endOfDay = new Date(startOfDay);
-    endOfDay.setDate(endOfDay.getDate() + 1);
-
-    return { startOfDay, endOfDay };
+  private getDateRange(date: Date, month?: string) {
+    if (month) {
+      if (!/^\d{4}-\d{2}$/.test(month)) throw new BadRequestException('Periode bulan tidak valid');
+      const [year, monthNumber] = month.split('-').map(Number);
+      if (monthNumber < 1 || monthNumber > 12) throw new BadRequestException('Periode bulan tidak valid');
+      const startOfDay = new Date(Date.UTC(year, monthNumber - 1, 1));
+      const endOfDay = new Date(Date.UTC(year, monthNumber, 1));
+      return { startOfDay, endOfDay };
+    }
+    const local = new Date(date);
+    const year = local.getFullYear(), monthIndex = local.getMonth(), day = local.getDate();
+    const startOfDay = new Date(Date.UTC(year, monthIndex, day));
+    return { startOfDay, endOfDay: new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000) };
   }
 
   private toDateOnly(value: string) {
@@ -1233,6 +1288,7 @@ export class ReportingService {
       'teacher-teaching',
       'empty-classes',
       'student-attendance',
+      'supervision-notes',
     ];
 
     if (!allowedReportTypes.includes(reportType as ReportType)) {
@@ -1248,6 +1304,7 @@ export class ReportingService {
       'teacher-teaching': 'Rekap Guru Mengajar',
       'empty-classes': 'Kelas Kosong',
       'student-attendance': 'Presensi Siswa',
+      'supervision-notes': 'Catatan Supervisi',
     };
 
     return names[reportType];

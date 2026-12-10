@@ -12,17 +12,22 @@ const reports: Array<{ type: ReportType; title: string; description: string }> =
   { type: 'attendance-summary', title: 'Rekap Kehadiran', description: 'Ringkasan hadir, sakit, izin, dan alpha per kelas/mapel.' },
   { type: 'teacher-teaching', title: 'Rekap Guru Mengajar', description: 'Daftar guru mengajar, kelas, mapel, dan status submit.' },
   { type: 'empty-classes', title: 'Kelas Kosong', description: 'Agenda kelas yang terdeteksi kosong.' },
-  { type: 'student-attendance', title: 'Presensi Siswa', description: 'Detail presensi per siswa dan mata pelajaran.' },
+  { type: 'student-attendance', title: 'Presensi Siswa', description: 'Rekap kehadiran per siswa selama periode laporan.' },
+  { type: 'supervision-notes', title: 'Catatan Supervisi', description: 'Temuan, rekomendasi, penanggung jawab, dan tindak lanjut supervisi.' },
 ];
 
 export function ExportReportingCenter() {
   const [date, setDate] = useState(getSchoolDateKey());
+  const [period, setPeriod] = useState<'daily' | 'monthly'>('daily');
+  const [month, setMonth] = useState(getSchoolDateKey().slice(0, 7));
   const [reportType, setReportType] = useState<ReportType>('attendance-summary');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(true);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const selectedReport = reports.find((report) => report.type === reportType) ?? reports[0];
-  const reportPath = '/reporting/exports/' + reportType + '?format=pdf&date=' + encodeURIComponent(date);
+  const periodQuery = period === 'monthly' ? 'month=' + encodeURIComponent(month) : 'date=' + encodeURIComponent(date);
+  const periodLabel = period === 'monthly' ? month : date;
+  const reportPath = '/reporting/exports/' + reportType + '?format=pdf&' + periodQuery;
 
   useEffect(() => {
     let active = true;
@@ -51,13 +56,13 @@ export function ExportReportingCenter() {
   }, [reportPath]);
 
   async function download(format: ReportFormat) {
-    const path = '/reporting/exports/' + reportType + '?format=' + format + '&date=' + encodeURIComponent(date);
+    const path = '/reporting/exports/' + reportType + '?format=' + format + '&' + periodQuery;
     try {
       const blob = await requestBlob(path);
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = reportType + '-' + date + (format === 'pdf' ? '.pdf' : '.xlsx');
+      link.download = reportType + '-' + periodLabel + (format === 'pdf' ? '.pdf' : '.xlsx');
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -70,14 +75,22 @@ export function ExportReportingCenter() {
   return (
     <section className="mt-6 space-y-5">
       <SurfaceCard className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px_220px] sm:items-end">
           <FormField label="Jenis Laporan">
             <select className={fieldClass} onChange={(event) => setReportType(event.target.value as ReportType)} value={reportType}>
               {reports.map((report) => <option key={report.type} value={report.type}>{report.title}</option>)}
             </select>
           </FormField>
-          <FormField label="Tanggal Laporan">
-            <input className={fieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />
+          <FormField label="Periode">
+            <select className={fieldClass} onChange={(event) => setPeriod(event.target.value as 'daily' | 'monthly')} value={period}>
+              <option value="daily">Harian</option>
+              <option value="monthly">Bulanan</option>
+            </select>
+          </FormField>
+          <FormField label={period === 'monthly' ? 'Bulan Laporan' : 'Tanggal Laporan'}>
+            {period === 'monthly'
+              ? <input className={fieldClass} onChange={(event) => setMonth(event.target.value)} type="month" value={month} />
+              : <input className={fieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />}
           </FormField>
         </div>
         <div className="flex flex-col gap-1">
@@ -90,7 +103,7 @@ export function ExportReportingCenter() {
         <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-bold">Preview Laporan</h2>
-            <p className="text-xs text-muted">Periksa isi laporan sebelum dicetak atau diunduh.</p>
+            <p className="text-xs text-muted">Periode {period === 'monthly' ? 'bulanan' : 'harian'}: {periodLabel}. Data disajikan dalam tabel.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button onClick={() => void download('pdf')} size="sm" variant="outline">Unduh PDF</Button>

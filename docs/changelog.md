@@ -902,3 +902,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Mengubah halaman Laporan dan Export menjadi Laporan Sekolah dengan preview PDF langsung berdasarkan jenis dan tanggal laporan.
 - Mempertahankan unduhan PDF dan Excel sebagai tindakan lanjutan setelah laporan ditinjau.
 - Menjadikan /principal/reports sebagai alamat utama dan mengarahkan alamat /principal/exports lama ke halaman baru.
+
+## 2026-12-10
+- Laporan Sekolah KS mendukung periode harian dan bulanan. Rekap bulanan mengelompokkan kehadiran per kelas, aktivitas mengajar per guru, kelas kosong, serta presensi siswa. Preview PDF dan ekspor Excel disajikan dalam format tabel.
+- Menambahkan laporan catatan supervisi dalam tabel untuk memantau temuan dan tindak lanjut KS.
