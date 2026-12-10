@@ -23,7 +23,7 @@ function rombelLabel(schoolClass:SchoolClass){
 }
 
 export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWriteNotes?:boolean;schoolWide?:boolean}) {
- const [classes,setClasses]=useState<SchoolClass[]>([]); const [grade,setGrade]=useState(''); const [classId,setClassId]=useState(''); const [date,setDate]=useState(localDate());
+ const [classes,setClasses]=useState<SchoolClass[]>([]); const [schoolYearName,setSchoolYearName]=useState(''); const [grade,setGrade]=useState(''); const [classId,setClassId]=useState(''); const [date,setDate]=useState(localDate());
  const [journal,setJournal]=useState<ClassJournal|null>(null); const [note,setNote]=useState(''); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [message,setMessage]=useState('');
  const gradeOptions=useMemo(()=>Array.from(new Set(classes.map(gradeOf))).sort((a,b)=>gradeOrder(a)-gradeOrder(b)),[classes]);
  const rombelOptions=useMemo(()=>{
@@ -39,7 +39,7 @@ export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWrit
  },[classes,grade]);
  useEffect(()=>{let active=true;
    const load=async()=>{try{
-     if(canWriteNotes){const response=await api.getMyHomeroom(); const assigned=response.data.class ? [response.data.class] : []; if(!active)return; setClasses(assigned); if(assigned[0]){setGrade(gradeOf(assigned[0]));setClassId(assigned[0].id);}}
+     if(canWriteNotes){const response=await api.getMyHomeroom(); const assigned=response.data.class ? [response.data.class] : []; if(!active)return; setClasses(assigned); setSchoolYearName(assigned[0]?.schoolYear?.name ?? ''); if(assigned[0]){setGrade(gradeOf(assigned[0]));setClassId(assigned[0].id);}}
      else {
        const response=await api.getClasses(); if(!active)return;
        const today=localDate();
@@ -49,6 +49,7 @@ export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWrit
        const currentSchoolYear=schoolYears.find((schoolYear)=>
          schoolYear.startsAt.slice(0,10)<=today && schoolYear.endsAt.slice(0,10)>=today
        ) ?? schoolYears.sort((a,b)=>b.startsAt.localeCompare(a.startsAt))[0];
+       setSchoolYearName(currentSchoolYear?.name ?? '');
        setClasses(currentSchoolYear
          ? response.data.filter((schoolClass)=>schoolClass.schoolYearId===currentSchoolYear.id)
          : response.data);
@@ -71,7 +72,7 @@ export function ClassJournalView({canWriteNotes=false,schoolWide=false}:{canWrit
   />
   <div className="surface-card mt-5 rounded-2xl p-4 sm:p-5">
    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-    <div><h2 className="text-sm font-black text-ink">Filter monitoring</h2><p className="mt-0.5 text-xs text-muted">Pilih rombel dan tanggal untuk melihat jurnal kelas.</p></div>
+    <div><h2 className="text-sm font-black text-ink">Filter monitoring</h2><p className="mt-0.5 text-xs text-muted">Pilih rombel dan tanggal untuk melihat jurnal kelas.</p>{schoolYearName&&<p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-800"><span aria-hidden="true">▣</span>Tahun Ajaran: {schoolYearName}</p>}</div>
     {schoolWide && <span className="rounded-full border border-[var(--border)] bg-[var(--surface-soft)] px-2.5 py-1 text-[11px] font-bold text-muted">Mode pantau</span>}
    </div>
    <div className="grid gap-3 sm:grid-cols-3">
