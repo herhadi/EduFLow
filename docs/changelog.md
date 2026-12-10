@@ -853,3 +853,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10 — Pagination Performa Guru
 - Mengganti tombol muat lebih banyak menjadi pagination enam guru per halaman agar daftar lebih ringkas, terutama di perangkat mobile.
 - Memprioritaskan urutan berdasarkan submit terlambat, kelas kosong, belum submit, dan tingkat submit; alfabet hanya pemecah seri terakhir.
+
+
+## 2026-12-10 — Penjelasan kategori Performa Guru KS
+- Mengganti label ringkasan “Ada catatan submit” menjadi “Ada catatan” agar lebih netral dan konsisten dengan filter.
+- Menambahkan penjelasan kriteria kategori Perlu perhatian, Ada catatan, dan Aman pada panel Fokus Bacaan KS.
+- Mempertahankan aturan klasifikasi dan perhitungan jumlah guru yang sudah berjalan.

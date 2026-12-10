@@ -241,12 +241,14 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                 </p>
                 <div className="mt-3 space-y-2 text-sm">
                   <InsightRow label="Perlu keputusan" value={`${riskSummary.attention} guru`} />
-                  <InsightRow label="Ada catatan submit" value={`${riskSummary.note} guru`} />
+                  <InsightRow label="Ada catatan" value={`${riskSummary.note} guru`} />
                   <InsightRow label="Kondisi aman" value={`${riskSummary.safe} guru`} />
                 </div>
-                <p className="mt-3 text-xs font-semibold leading-5 text-muted">
-                  Pakai filter untuk menelusuri kelas kosong, submit terlambat, dan presensi yang belum masuk tanpa membaca semua guru satu per satu.
-                </p>
+                <div className="mt-3 space-y-1.5 text-xs leading-5 text-muted">
+                  <p><strong className="text-slate-700 dark:text-slate-200">Perlu perhatian:</strong> ada kelas kosong atau sedikitnya 5 submit terlambat.</p>
+                  <p><strong className="text-slate-700 dark:text-slate-200">Ada catatan:</strong> ada minimal satu submit terlambat atau sesi yang belum disubmit.</p>
+                  <p><strong className="text-slate-700 dark:text-slate-200">Aman:</strong> tidak ada kelas kosong, submit terlambat, maupun sesi yang belum disubmit.</p>
+                </div>
               </div>
             </div>
 
