@@ -869,3 +869,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10 — Mengembalikan kriteria kategori Performa Guru KS
 - Mengembalikan penjelasan kriteria Perlu perhatian, Ada catatan, dan Aman di bawah kartu filter.
 - Tetap menghapus panel ringkasan Fokus Bacaan KS yang menduplikasi jumlah kategori; kartu filter tetap ringkas.
+
+
+## 2026-12-10 — Penyempurnaan layout Monitoring Jurnal KS
+- Memperjelas tampilan filter Tingkat, Rombel, dan Tanggal dengan border, latar, indikator dropdown, serta fokus yang konsisten.
+- Merapikan hierarki filter, ringkasan kelas, tabel agenda, dan panel catatan agar lebih mudah dipindai serta tetap responsif.
+- Mempertahankan alur pemilihan rombel, pemantauan jurnal/presensi, dan pencatatan wali kelas.
