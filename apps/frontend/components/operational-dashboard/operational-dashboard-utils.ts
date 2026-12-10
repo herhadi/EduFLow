@@ -90,7 +90,10 @@ export function matchesPriority(
 
   if (priority === 'all') return true;
   if (priority === 'empty') return item.status === 'EMPTY';
-  if (priority === 'notSubmitted') return !submittedStates.includes(item.attendanceState ?? '');
+  if (priority === 'notSubmitted') {
+    const isSubmitted = Boolean(item.submittedAt) || submittedStates.includes(item.attendanceState ?? '');
+    return item.hasAttendance ? !isSubmitted : item.status !== 'COMPLETED';
+  }
   if (priority === 'issues') return Boolean(item.issueNotes);
   if (priority === 'substitutes') return Boolean(item.substituteTeacherName);
 

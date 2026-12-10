@@ -445,6 +445,8 @@ export interface OperationalDashboardSummary {
       endsAt?: string | null;
       status: string;
       attendanceState?: string | null;
+      submittedAt?: string | null;
+      hasAttendance?: boolean;
       issueNotes?: string | null;
     }>;
     todayItems: Array<{

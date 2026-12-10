@@ -844,3 +844,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menghapus tautan antrean KBM/kendala yang berulang pada panel antrean; detail tetap tersedia di panel prioritas dan menu KBM.
 - Memperjelas label menu menjadi Performa Guru, Monitoring Siswa, Review Perangkat Ajar, Laporan dan Export, serta Jejak Aktivitas.
 - Menata panduan KS agar hanya mendokumentasikan alur yang sudah tersedia; menghapus petunjuk approval nilai semester yang belum diimplementasikan.
+
+## 2026-12-10 — Sinkronisasi daftar prioritas KBM KS
+- Menghapus batas tampilan enam agenda pada daftar perhatian agar seluruh tujuh agenda belum submit dapat ditampilkan.
+- Menyamakan filter belum submit dengan perhitungan backend, termasuk status submit dan keberadaan data presensi.
+- Mempertahankan susunan kartu dan grid responsif yang sudah ada; tidak mengubah layout desktop maupun mobile.

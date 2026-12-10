@@ -247,6 +247,7 @@ export class ReportingService {
         endsAt: agenda.schedule?.endsAt ?? null,
         status: agenda.status,
         attendanceState: agenda.attendance?.state ?? null,
+        hasAttendance: Boolean(agenda.attendance),
         isLateSubmitted: this.isLateSubmit(agenda.date, agenda.schedule?.endsAt, agenda.attendance?.submittedAt ?? null),
         isPastDue: this.isPastDue(agenda.date, agenda.schedule?.endsAt, agenda.attendance?.submittedAt ?? null),
         submittedAt: agenda.attendance?.submittedAt?.toISOString() ?? null,

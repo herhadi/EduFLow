@@ -68,8 +68,7 @@ export function PrincipalPriorityPanel({
     value: number;
   }>;
   const filteredFollowUpItems = kbm.followUpItems
-    .filter((item) => matchesPriority(item, activeDetail))
-    .slice(0, 6);
+    .filter((item) => matchesPriority(item, activeDetail));
   const activeLabel = activeDetail === 'all'
     ? 'Semua perhatian'
     : urgentItems.find((item) => item.key === activeDetail)?.label ?? 'Detail';
