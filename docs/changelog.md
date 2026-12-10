@@ -897,3 +897,8 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10 — Perapian tabel Monitoring Jurnal KS
 - Menghilangkan satuan “JP” dari isi kolom Jumlah Jam.
 - Memadatkan kolom waktu, jumlah jam, mapel/guru, jurnal, dan presensi agar kolom Materi lebih lebar.
+
+## 2026-12-10 — Preview Laporan Sekolah KS
+- Mengubah halaman Laporan dan Export menjadi Laporan Sekolah dengan preview PDF langsung berdasarkan jenis dan tanggal laporan.
+- Mempertahankan unduhan PDF dan Excel sebagai tindakan lanjutan setelah laporan ditinjau.
+- Menjadikan /principal/reports sebagai alamat utama dan mengarahkan alamat /principal/exports lama ke halaman baru.

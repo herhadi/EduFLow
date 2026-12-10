@@ -65,6 +65,7 @@ export class ReportingController {
     @Param('reportType') reportType: string,
     @Query('format') format: 'excel' | 'pdf' = 'excel',
     @Query('date') date: string | undefined,
+    @Query('inline') inline: string | undefined,
     @Res() response: Response,
   ) {
     const exportedReport = await this.reportingService.exportReport({
@@ -76,7 +77,7 @@ export class ReportingController {
     response.setHeader('Content-Type', exportedReport.contentType);
     response.setHeader(
       'Content-Disposition',
-      `attachment; filename="${exportedReport.filename}"`,
+      (format === 'pdf' && inline === 'true' ? 'inline; filename="' : 'attachment; filename="') + exportedReport.filename + '"',
     );
     response.send(exportedReport.buffer);
   }
