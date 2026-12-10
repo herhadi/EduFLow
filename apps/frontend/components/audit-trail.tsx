@@ -367,13 +367,15 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{auditLogs.length}</Badge>
         </div>
-        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-200 dark:before:bg-blue-500/40">
+        <div className="max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
+          <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-200 dark:before:bg-blue-500/40">
           {auditLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
           {loadState === 'success' && auditLogs.length === 0 ? (
             <EmptyState title="Belum ada aktivitas pada tanggal ini." />
           ) : null}
+          </div>
         </div>
       </section>
 
@@ -396,13 +398,15 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{notificationLogs.length}</Badge>
         </div>
-        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-orange-200 dark:before:bg-orange-500/40">
+        <div className="max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
+          <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-orange-200 dark:before:bg-orange-500/40">
           {notificationLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
           {loadState === 'success' && notificationLogs.length === 0 ? (
             <EmptyState title="Belum ada notifikasi pada tanggal ini." />
           ) : null}
+          </div>
         </div>
       </section>
     </SurfaceCard>
@@ -453,13 +457,15 @@ function LoginAuditPanel({
         Siapa yang login, dari IP mana, menggunakan browser/perangkat apa, dan
         kapan.
       </p>
-      <div className="relative mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-violet-200 dark:before:bg-violet-500/40">
+      <div className="mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
+        <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-violet-200 dark:before:bg-violet-500/40">
         {filtered.map((audit) => (
           <LoginAuditCard audit={audit} key={audit.id} />
         ))}
         {loadState === 'success' && filtered.length === 0 ? (
           <EmptyState title="Belum ada riwayat login pada tanggal ini." />
         ) : null}
+        </div>
       </div>
     </section>
   );
@@ -533,7 +539,7 @@ function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
     <article className="relative py-4 first:pt-2 last:pb-2">
       <div className="flex gap-4">
         <div className="relative z-10 flex shrink-0 flex-col items-center">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-600 text-sm font-bold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
+          <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
             {formatTime(activity.time)}
           </div>
         </div>

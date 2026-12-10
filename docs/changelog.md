@@ -1,3 +1,8 @@
+## 2026-12-10 - Penyempurnaan Ukuran dan Garis Timeline
+
+- Ukuran penanda waktu Riwayat Aktivitas disamakan dengan Riwayat Login dan Notifikasi.
+- Garis timeline dirender pada wadah isi yang mengikuti tinggi seluruh daftar, sehingga tetap tersambung hingga entri paling bawah saat daftar dapat digulir.
+
 ## 2026-12-10 - Warna Timeline per Kategori Riwayat
 
 - Timeline Riwayat Aktivitas menggunakan warna biru, Riwayat Login ungu, dan Riwayat Notifikasi jingga.
