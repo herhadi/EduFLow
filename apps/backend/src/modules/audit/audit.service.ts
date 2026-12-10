@@ -94,7 +94,7 @@ export class AuditService {
     }));
   }
 
-  async getActivityTrail(date?: string) {
+  async getActivityTrail(date?: string, isRoot = false) {
     const dateRange = this.getDateRange(date);
     const [auditLogs, notifications] = await Promise.all([
       this.prisma.auditLog.findMany({
@@ -117,6 +117,10 @@ export class AuditService {
       }),
     ]);
 
+    const actorIds = [...new Set(auditLogs.map((log) => log.userId).filter((id): id is string => Boolean(id)))];
+    const actors = actorIds.length ? await this.prisma.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true } }) : [];
+    const actorById = new Map(actors.map((actor) => [actor.id, actor]));
+
     const activities: ActivityItem[] = [
       ...auditLogs.map((log) => ({
         id: `audit:${log.id}`,
@@ -126,7 +130,7 @@ export class AuditService {
         entityId: log.entityId,
         description: this.describeAudit(log.action, log.entityType),
         source: 'audit' as const,
-        actor: log.userId,
+        actor: log.userId ? (isRoot ? log.userId : actorById.get(log.userId)?.name ?? 'Akun tidak ditemukan') : 'Sistem',
         metadata: { before: log.before, after: log.after },
       })),
       ...notifications.map((notification) => ({
@@ -136,10 +140,10 @@ export class AuditService {
         entityType: notification.entityType ?? 'Notification',
         entityId: notification.entityId ?? notification.id,
         description: notification.status === 'SENT'
-          ? `${notification.templateKey ?? 'Notifikasi'} dikirim ke ${notification.recipientName ?? notification.recipient}`
+          ? `${this.friendlyTemplate(notification.templateKey)} dikirim ke ${notification.recipientName ?? notification.recipient}`
           : notification.status === 'FAILED'
-            ? `${notification.templateKey ?? 'Notifikasi'} gagal dikirim ke ${notification.recipientName ?? notification.recipient}`
-            : `${notification.templateKey ?? 'Notifikasi'} menunggu diproses`,
+            ? `${this.friendlyTemplate(notification.templateKey)} gagal dikirim ke ${notification.recipientName ?? notification.recipient}`
+            : `${this.friendlyTemplate(notification.templateKey)} menunggu diproses`,
         source: 'notification' as const,
         actor: null,
         metadata: { channel: notification.channel, status: notification.status, attempts: notification.attempts, lastError: notification.lastError },
@@ -230,12 +234,61 @@ export class AuditService {
   }
 
   private describeAudit(action: string, entityType: string) {
-    const descriptions: Record<string, string> = {
-      'attendance.submitted': 'Guru submit presensi', 'attendance.opened': 'Guru membuka kelas',
-      'attendance.approved': 'Operator approve presensi', 'schedule.created': 'Jadwal dibuat',
-      'schedule.updated': 'Jadwal diubah', 'schedule.deleted': 'Jadwal dinonaktifkan',
-      'agenda.generated': 'Agenda harian digenerate', 'user.username.updated': 'Username akun diperbarui', 'notification.retry': 'Notifikasi gagal dikirim ulang ke queue',
+    const entity = this.friendlyEntity(entityType);
+    const known: Record<string, string> = {
+      'attendance.submitted': 'Presensi dikirim',
+      'attendance.opened': 'Presensi dibuka',
+      'attendance.approved': 'Presensi disetujui',
+      'schedule.created': 'Jadwal ditambahkan',
+      'schedule.updated': 'Jadwal diperbarui',
+      'schedule.deleted': 'Jadwal dihapus',
+      'agenda.generated': 'Agenda harian dibuat',
+      'user.username.updated': 'Nama pengguna akun diperbarui',
+      'notification.retry': 'Pengiriman notifikasi dicoba ulang',
+      'teaching-plan.approved': 'Rencana Mengajar disetujui',
+      'teaching-plan.revision-requested': 'Rencana Mengajar diminta untuk diperbaiki',
     };
-    return descriptions[action] ?? `${entityType} mengalami aktivitas ${action}`;
+    if (known[action]) return known[action];
+    const verb = action.split('.').pop() ?? action;
+    const verbs: Record<string, string> = {
+      created: 'ditambahkan', updated: 'diperbarui', deleted: 'dihapus', removed: 'dihapus',
+      submitted: 'dikirim untuk diperiksa', approved: 'disetujui', rejected: 'ditolak',
+      'revision-requested': 'diminta untuk diperbaiki', 'attachment-uploaded': 'lampiran diunggah',
+      uploaded: 'diunggah', downloaded: 'diunduh', generated: 'dibuat', saved: 'disimpan',
+      restored: 'dipulihkan', started: 'dimulai', completed: 'diselesaikan',
+      assigned: 'ditetapkan', imported: 'diimpor', exported: 'diekspor', registered: 'didaftarkan',
+      finalized: 'ditetapkan', locked: 'dikunci', unlocked: 'dibuka kembali',
+    };
+    return entity + ' ' + (verbs[verb] ?? this.humanize(verb));
+  }
+
+  private friendlyEntity(value: string) {
+    const labels: Record<string, string> = {
+      TeachingPlan: 'Rencana Mengajar', TeachingJournal: 'Jurnal Mengajar',
+      ClassJournalNote: 'Catatan Jurnal Kelas', Attendance: 'Presensi',
+      Schedule: 'Jadwal Pelajaran', Student: 'Peserta Didik', Teacher: 'Guru',
+      User: 'Akun Pengguna', SchoolYear: 'Tahun Ajaran', Semester: 'Semester',
+      AcademicCalendarWeek: 'Kalender Pendidikan', AcademicCalendar: 'Kalender Pendidikan',
+      Assessment: 'Penilaian', Quiz: 'Kuis', Class: 'Rombongan Belajar',
+      Subject: 'Mata Pelajaran', OutgoingLetter: 'Surat Keluar', IncomingLetter: 'Surat Masuk',
+      SystemSetting: 'Pengaturan Sistem', Backup: 'Cadangan Data', Notification: 'Notifikasi',
+      TeacherAssignment: 'Penugasan Guru', StudentLeave: 'Izin Peserta Didik',
+      Promotion: 'Kenaikan Kelas', SchoolOrganization: 'Struktur Organisasi',
+    };
+    return labels[value] ?? this.humanize(value);
+  }
+
+  private friendlyTemplate(value?: string | null) {
+    if (!value) return 'Notifikasi';
+    const labels: Record<string, string> = {
+      'teaching-plan.approved': 'Persetujuan Rencana Mengajar',
+      'teaching-plan.revision-requested': 'Permintaan Perbaikan Rencana Mengajar',
+      'attendance.reminder': 'Pengingat Presensi',
+    };
+    return labels[value] ?? this.humanize(value);
+  }
+
+  private humanize(value: string) {
+    return value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ').trim().toLowerCase().replace(/^./, (letter) => letter.toUpperCase());
   }
 }

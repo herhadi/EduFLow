@@ -630,10 +630,10 @@ function NotificationActivityCard({
           </div>
           <div className="min-w-0">
             <p className="font-bold text-slate-900 dark:text-white">
-              {notification.subject || notification.templateKey || 'Notifikasi'}
+              {notification.subject || friendlyAction(notification.templateKey || 'notification.sent')}
             </p>
             <p className="mt-0.5 text-xs text-muted">
-              {notification.channel.replace('_', ' ')} ·{' '}
+              {friendlyChannel(notification.channel)} ·{' '}
               {notification.recipientName || notification.recipient}
             </p>
           </div>
@@ -659,6 +659,10 @@ function NotificationActivityCard({
   );
 }
 
+function friendlyChannel(channel: string) {
+  const labels: Record<string, string> = { WHATSAPP: 'WhatsApp', TELEGRAM: 'Telegram', EMAIL: 'Email', IN_APP: 'Notifikasi aplikasi' };
+  return labels[channel] ?? channel.replace(/[_-]+/g, ' ');
+}
 function friendlyAction(action: string) {
   const labels: Record<string, string> = {
     'attendance.submitted': 'Presensi dikirim',
@@ -671,32 +675,29 @@ function friendlyAction(action: string) {
     'schedule.created': 'Jadwal ditambahkan',
     'schedule.deleted': 'Jadwal dihapus',
     'agenda.generated': 'Agenda dibuat',
+    'teaching-plan.approved': 'Rencana Mengajar disetujui',
+    'teaching-plan.revision-requested': 'Rencana Mengajar perlu diperbaiki',
   };
   if (labels[action]) return labels[action];
   const words = action.replace(/[._-]+/g, ' ').trim();
-  return words
-    ? words.charAt(0).toUpperCase() + words.slice(1)
-    : 'Perubahan data';
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Perubahan data';
 }
 function friendlyEntity(entityType: string) {
   const labels: Record<string, string> = {
-    attendance: 'Data presensi',
-    schedule: 'Data jadwal',
-    teacher: 'Data guru',
-    student: 'Data peserta didik',
-    class: 'Data rombongan belajar',
-    user: 'Data akun',
-    academic_calendar: 'Kalender akademik',
-    school_year: 'Tahun ajaran',
-    notification: 'Pengiriman notifikasi',
+    attendance: 'Presensi', schedule: 'Jadwal Pelajaran', teacher: 'Guru',
+    student: 'Peserta Didik', class: 'Rombongan Belajar', user: 'Akun Pengguna',
+    academic_calendar: 'Kalender Pendidikan', school_year: 'Tahun Ajaran',
+    notification: 'Pengiriman Notifikasi', teachingplan: 'Rencana Mengajar',
+    teaching_plan: 'Rencana Mengajar', teachingjournal: 'Jurnal Mengajar',
+    teaching_journal: 'Jurnal Mengajar', classjournalnote: 'Catatan Jurnal Kelas',
+    class_journal_note: 'Catatan Jurnal Kelas', schoolyear: 'Tahun Ajaran',
+    academiccalendarweek: 'Kalender Pendidikan', academic_calendar_week: 'Kalender Pendidikan',
+    outgoingletter: 'Surat Keluar', incomingletter: 'Surat Masuk',
+    systemsetting: 'Pengaturan Sistem', assessment: 'Penilaian', quiz: 'Kuis',
+    semester: 'Semester', backup: 'Cadangan Data',
   };
   const key = entityType.toLowerCase().replace(/[ -]+/g, '_');
-  return (
-    labels[key] ??
-    (entityType
-      ? 'Bagian: ' + entityType.replace(/[._-]+/g, ' ')
-      : 'Perubahan data')
-  );
+  return labels[key] ?? (entityType ? 'Bagian: ' + entityType.replace(/[._-]+/g, ' ') : 'Perubahan data');
 }
 function formatTime(value: string) {
   return new Intl.DateTimeFormat('id-ID', {

@@ -1,3 +1,10 @@
+## 2026-12-10 - Penyajian Riwayat Aktivitas yang Ramah Pengguna
+
+- Riwayat aktivitas menampilkan nama pelaku, bukan UUID akun, untuk pengguna non-Root. Akun yang sudah tidak tersedia ditampilkan sebagai Akun tidak ditemukan; aktivitas otomatis ditandai sebagai Sistem.
+- Root tetap dapat melihat UUID pelaku untuk kebutuhan pemeriksaan teknis.
+- Nama aktivitas dan jenis data diterjemahkan ke istilah yang mudah dipahami, termasuk persetujuan dan permintaan perbaikan Rencana Mengajar.
+- Nama template notifikasi dan kanal pengiriman ditampilkan dengan label yang lebih jelas.
+
 ## 2026-12-09 - Evaluasi Akademik Kepala Sekolah
 
 - Menambahkan halaman baca-saja Evaluasi Akademik untuk KS dengan filter tahun ajaran dan semester.
