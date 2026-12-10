@@ -519,7 +519,19 @@ export class ReportingService {
           return right.emptyClasses - left.emptyClasses;
         }
 
-        return right.totalSessions - left.totalSessions;
+        if (right.notSubmitted !== left.notSubmitted) {
+          return right.notSubmitted - left.notSubmitted;
+        }
+
+        if (left.submitRate !== right.submitRate) {
+          return left.submitRate - right.submitRate;
+        }
+
+        if (right.totalSessions !== left.totalSessions) {
+          return right.totalSessions - left.totalSessions;
+        }
+
+        return left.teacherName.localeCompare(right.teacherName, 'id');
       });
 
     return {

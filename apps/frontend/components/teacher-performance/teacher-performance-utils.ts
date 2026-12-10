@@ -4,7 +4,7 @@ import { getSchoolMonthRange, getSchoolWeekRange } from '../../lib/school-time';
 export type QuickRange = 'week' | 'month' | 'custom';
 export type RiskFilter = 'all' | 'attention' | 'note' | 'safe';
 
-export const teacherPerformancePageSize = 10;
+export const teacherPerformancePageSize = 6;
 
 export function getDefaultTeacherPerformanceRange() {
   return getSchoolMonthRange();

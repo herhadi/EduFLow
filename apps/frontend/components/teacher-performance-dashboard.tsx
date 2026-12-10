@@ -31,7 +31,7 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
   const [quickRange, setQuickRange] = useState<QuickRange>('month');
   const [riskFilter, setRiskFilter] = useState<RiskFilter>('all');
   const [search, setSearch] = useState('');
-  const [visibleCount, setVisibleCount] = useState(teacherPerformancePageSize);
+  const [currentPage, setCurrentPage] = useState(1);
   const [dashboard, setDashboard] = useState<TeacherPerformanceData | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('idle');
 
@@ -41,7 +41,7 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
     try {
       const response = await api.getTeacherPerformance(from, to);
       setDashboard(response.data);
-      setVisibleCount(teacherPerformancePageSize);
+      setCurrentPage(1);
       setLoadState('success');
     } catch {
       setLoadState('error');
@@ -60,7 +60,10 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
     });
   }, [dashboard?.teachers, riskFilter, search]);
 
-  const visibleTeachers = filteredTeachers.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(filteredTeachers.length / teacherPerformancePageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * teacherPerformancePageSize;
+  const visibleTeachers = filteredTeachers.slice(pageStart, pageStart + teacherPerformancePageSize);
   const riskSummary = useMemo(() => {
     const teachers = dashboard?.teachers ?? [];
     return {
@@ -194,11 +197,11 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                   <SearchInput
                     onChange={(event) => {
                       setSearch(event.target.value);
-                      setVisibleCount(teacherPerformancePageSize);
+                      setCurrentPage(1);
                     }}
                     onClear={() => {
                       setSearch('');
-                      setVisibleCount(teacherPerformancePageSize);
+                      setCurrentPage(1);
                     }}
                     placeholder="Ketik nama guru"
                     value={search}
@@ -221,7 +224,7 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
                       key={value}
                       onClick={() => {
                         setRiskFilter(value as RiskFilter);
-                        setVisibleCount(teacherPerformancePageSize);
+                        setCurrentPage(1);
                       }}
                       type="button"
                     >
@@ -257,14 +260,30 @@ export function TeacherPerformanceDashboard({ enableSupervision = false }: { ena
               )}
             </div>
 
-            {visibleCount < filteredTeachers.length ? (
-              <Button
-                className="mt-4 w-full"
-                onClick={() => setVisibleCount((current) => current + teacherPerformancePageSize)}
-                variant="outline"
-              >
-                Muat {Math.min(teacherPerformancePageSize, filteredTeachers.length - visibleCount)} guru lagi
-              </Button>
+            {filteredTeachers.length > teacherPerformancePageSize ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-700">
+                <p className="text-xs font-semibold text-muted" aria-live="polite">
+                  Halaman {safeCurrentPage} dari {totalPages} · Menampilkan {pageStart + 1}-{Math.min(pageStart + teacherPerformancePageSize, filteredTeachers.length)} dari {filteredTeachers.length} guru
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    disabled={safeCurrentPage <= 1}
+                    onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Sebelumnya
+                  </Button>
+                  <Button
+                    disabled={safeCurrentPage >= totalPages}
+                    onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Berikutnya
+                  </Button>
+                </div>
+              </div>
             ) : null}
           </SurfaceCard>
           {enableSupervision ? <PrincipalSupervisionPanel /> : null}

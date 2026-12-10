@@ -849,3 +849,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menghapus batas tampilan enam agenda pada daftar perhatian agar seluruh tujuh agenda belum submit dapat ditampilkan.
 - Menyamakan filter belum submit dengan perhitungan backend, termasuk status submit dan keberadaan data presensi.
 - Mempertahankan susunan kartu dan grid responsif yang sudah ada; tidak mengubah layout desktop maupun mobile.
+
+## 2026-12-10 — Pagination Performa Guru
+- Mengganti tombol muat lebih banyak menjadi pagination enam guru per halaman agar daftar lebih ringkas, terutama di perangkat mobile.
+- Memprioritaskan urutan berdasarkan submit terlambat, kelas kosong, belum submit, dan tingkat submit; alfabet hanya pemecah seri terakhir.
