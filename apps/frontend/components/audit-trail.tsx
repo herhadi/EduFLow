@@ -368,9 +368,9 @@ export function AuditTrail() {
           <Badge tone="muted">{auditLogs.length}</Badge>
         </div>
         <div className="max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
-          <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-200 dark:before:bg-blue-500/40">
-          {auditLogs.map((activity) => (
-            <ActivityCard activity={activity} key={activity.id} />
+          <div className="relative">
+          {auditLogs.map((activity, index) => (
+            <ActivityCard activity={activity} key={activity.id} showLine={index < auditLogs.length - 1} lineClassName="bg-blue-200 dark:bg-blue-500/40" />
           ))}
           {loadState === 'success' && auditLogs.length === 0 ? (
             <EmptyState title="Belum ada aktivitas pada tanggal ini." />
@@ -399,9 +399,9 @@ export function AuditTrail() {
           <Badge tone="muted">{notificationLogs.length}</Badge>
         </div>
         <div className="max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
-          <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-orange-200 dark:before:bg-orange-500/40">
-          {notificationLogs.map((activity) => (
-            <ActivityCard activity={activity} key={activity.id} />
+          <div className="relative">
+          {notificationLogs.map((activity, index) => (
+            <ActivityCard activity={activity} key={activity.id} showLine={index < notificationLogs.length - 1} lineClassName="bg-orange-200 dark:bg-orange-500/40" />
           ))}
           {loadState === 'success' && notificationLogs.length === 0 ? (
             <EmptyState title="Belum ada notifikasi pada tanggal ini." />
@@ -458,9 +458,9 @@ function LoginAuditPanel({
         kapan.
       </p>
       <div className="mt-4 max-h-[min(24rem,48vh)] overflow-y-auto pr-1">
-        <div className="relative before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-violet-200 dark:before:bg-violet-500/40">
-        {filtered.map((audit) => (
-          <LoginAuditCard audit={audit} key={audit.id} />
+        <div className="relative">
+        {filtered.map((audit, index) => (
+          <LoginAuditCard audit={audit} key={audit.id} showLine={index < filtered.length - 1} />
         ))}
         {loadState === 'success' && filtered.length === 0 ? (
           <EmptyState title="Belum ada riwayat login pada tanggal ini." />
@@ -471,9 +471,10 @@ function LoginAuditPanel({
   );
 }
 
-function LoginAuditCard({ audit }: { audit: LoginAuditItem }) {
+function LoginAuditCard({ audit, showLine }: { audit: LoginAuditItem; showLine: boolean }) {
   return (
     <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
+      {showLine ? <span className="absolute left-[21px] top-[38px] first:top-[30px] bottom-[-38px] z-0 w-px bg-violet-200 dark:bg-violet-500/40" /> : null}
       <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
         {formatTime(audit.createdAt)}
       </div>
@@ -530,13 +531,13 @@ function getDeviceLabel(userAgent?: string | null) {
   return `${browser} · ${device}`;
 }
 
-function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
+function ActivityCard({ activity, showLine, lineClassName }: { activity: ActivityTrailItem; showLine: boolean; lineClassName: string }) {
   if (activity.source === 'notification' && activity.notification) {
-    return <NotificationActivityCard activity={activity} />;
+    return <NotificationActivityCard activity={activity} showLine={showLine} lineClassName={lineClassName} />;
   }
-
   return (
     <article className="relative py-4 first:pt-2 last:pb-2">
+      {showLine ? <span className={"absolute left-[21px] top-[38px] first:top-[30px] bottom-[-38px] z-0 w-px " + lineClassName} /> : null}
       <div className="flex gap-4">
         <div className="relative z-10 flex shrink-0 flex-col items-center">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
@@ -564,11 +565,7 @@ function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
   );
 }
 
-function NotificationActivityCard({
-  activity,
-}: {
-  activity: ActivityTrailItem;
-}) {
+function NotificationActivityCard({ activity, showLine, lineClassName }: { activity: ActivityTrailItem; showLine: boolean; lineClassName: string }) {
   const notification = activity.notification!;
   const statusLabel =
     notification.status === 'SENT'
@@ -578,6 +575,7 @@ function NotificationActivityCard({
         : 'Menunggu';
   return (
     <article className="relative flex gap-4 py-4 first:pt-2 last:pb-2">
+      {showLine ? <span className={"absolute left-[21px] top-[38px] first:top-[30px] bottom-[-38px] z-0 w-px " + lineClassName} /> : null}
       <div className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-500 text-xs font-semibold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
         {formatTime(activity.time)}
       </div>
