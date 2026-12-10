@@ -38,13 +38,16 @@ export class ReportExportService {
     const columns = ['No.', ...sourceColumns];
     rows = rows.map((row, index) => ({ 'No.': index + 1, ...row }));
     const widths = this.getPdfColumnWidths(columns, rows, pageWidth);
-    const cellPadding = 5;
-    const headerHeight = 25;
+    const cellPadding = 4;
+    const headerHeight = 23;
+    const footerReserve = 34;
+    const rowMaxHeight = 96;
+    const pageBodyBottom = () => document.page.height - document.page.margins.bottom - footerReserve;
     let y = 0;
 
     const drawHeader = () => {
       document.font('Helvetica-Bold').fontSize(15).fillColor('#0f172a').text(reportName, document.page.margins.left, 28, { width: pageWidth });
-      y = 52;
+      y = 49;
       let x = document.page.margins.left;
       document.font('Helvetica-Bold').fontSize(8).fillColor('#f1f5f9');
       for (let i = 0; i < columns.length; i++) {
@@ -67,8 +70,10 @@ export class ReportExportService {
         const heights = values.map((value, index) =>
           document.heightOfString(value, { width: Math.max(24, widths[index] - cellPadding * 2), lineBreak: true }),
         );
-        const rowHeight = Math.max(20, ...heights.map((height) => height + cellPadding * 2));
-        if (y + rowHeight > document.page.height - document.page.margins.bottom - 12) {
+        const availableHeight = pageBodyBottom() - y;
+        const naturalHeight = Math.max(20, ...heights.map((height) => height + cellPadding * 2));
+        const rowHeight = Math.min(rowMaxHeight, naturalHeight);
+        if (rowHeight > availableHeight || naturalHeight > availableHeight) {
           document.addPage();
           drawHeader();
         }
@@ -80,6 +85,7 @@ export class ReportExportService {
               width: widths[i] - cellPadding * 2,
               height: rowHeight - cellPadding * 2,
               lineBreak: true,
+              ellipsis: true,
             });
           x += widths[i];
         }

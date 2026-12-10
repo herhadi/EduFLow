@@ -39,6 +39,7 @@ export function ExportReportingCenter() {
   const [previewLoading, setPreviewLoading] = useState(true);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const selectedReport = reports.find((report) => report.type === reportType) ?? reports[0];
+  const compactFieldClass = fieldClass + ' !h-9 !min-h-9 rounded-lg px-2.5 py-1 text-xs';
   useEffect(() => {
     let active = true;
     setOptionsLoading(true);
@@ -114,86 +115,77 @@ export function ExportReportingCenter() {
   }
 
   return (
-    <section className="mt-6 space-y-5">
-      <SurfaceCard className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-end">
+    <section className="mt-3 space-y-3">
+      <SurfaceCard className="space-y-3 p-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           <FormField label="Jenis Laporan">
-            <select className={fieldClass} onChange={(event) => setReportType(event.target.value as ReportType)} value={reportType}>
+            <select className={compactFieldClass} onChange={(event) => setReportType(event.target.value as ReportType)} value={reportType}>
               {reports.map((report) => <option key={report.type} value={report.type}>{report.title}</option>)}
             </select>
           </FormField>
           <FormField label="Periode">
-            <select className={fieldClass} onChange={(event) => setPeriod(event.target.value as Period)} value={period}>
+            <select className={compactFieldClass} onChange={(event) => setPeriod(event.target.value as Period)} value={period}>
               <option value="daily">Harian</option><option value="monthly">Bulanan</option>
               <option value="range">Rentang tanggal</option><option value="semester">Semester</option>
             </select>
           </FormField>
-        </div>
-        {period === 'daily' || period === 'monthly' ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={period === 'monthly' ? 'Bulan Laporan' : 'Tanggal Laporan'}>
+          {period === 'daily' || period === 'monthly' ? (
+            <FormField label={period === 'monthly' ? 'Bulan' : 'Tanggal'}>
               {period === 'monthly'
-                ? <input className={fieldClass} onChange={(event) => setMonth(event.target.value)} type="month" value={month} />
-                : <input className={fieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />}
+                ? <input className={compactFieldClass} onChange={(event) => setMonth(event.target.value)} type="month" value={month} />
+                : <input className={compactFieldClass} onChange={(event) => setDate(event.target.value)} type="date" value={date} />}
             </FormField>
-          </div>
-        ) : period === 'range' ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Dari tanggal"><input className={fieldClass} onChange={(event) => setFrom(event.target.value)} type="date" value={from} /></FormField>
-            <FormField label="Sampai tanggal"><input className={fieldClass} onChange={(event) => setTo(event.target.value)} type="date" value={to} min={from} /></FormField>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Tahun Ajaran">
-              <select className={fieldClass} disabled={optionsLoading} onChange={(event) => { setSchoolYearId(event.target.value); setSemesterId(''); }} value={schoolYearId}>
-                {schoolYears.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-            </FormField>
-            <FormField label="Semester">
-              <select className={fieldClass} disabled={optionsLoading || !semesters.length} onChange={(event) => setSemesterId(event.target.value)} value={semesterId}>
-                {semesters.map((item) => <option key={item.id} value={item.id}>{item.type} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
-              </select>
-            </FormField>
-          </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Ukuran Kertas">
-            <select className={fieldClass} onChange={(event) => setPaper(event.target.value as typeof paper)} value={paper}>
+          ) : period === 'range' ? (
+            <>
+              <FormField label="Dari tanggal"><input className={compactFieldClass} onChange={(event) => setFrom(event.target.value)} type="date" value={from} /></FormField>
+              <FormField label="Sampai tanggal"><input className={compactFieldClass} onChange={(event) => setTo(event.target.value)} type="date" value={to} min={from} /></FormField>
+            </>
+          ) : (
+            <>
+              <FormField label="Tahun Ajaran">
+                <select className={compactFieldClass} disabled={optionsLoading} onChange={(event) => { setSchoolYearId(event.target.value); setSemesterId(''); }} value={schoolYearId}>
+                  {schoolYears.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </FormField>
+              <FormField label="Semester">
+                <select className={compactFieldClass} disabled={optionsLoading || !semesters.length} onChange={(event) => setSemesterId(event.target.value)} value={semesterId}>
+                  {semesters.map((item) => <option key={item.id} value={item.id}>{item.type} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
+                </select>
+              </FormField>
+            </>
+          )}
+          <FormField label="Kertas">
+            <select className={compactFieldClass} onChange={(event) => setPaper(event.target.value as typeof paper)} value={paper}>
               <option value="A4">A4</option><option value="F4">F4</option><option value="A3">A3</option><option value="Letter">Letter</option>
             </select>
           </FormField>
           <FormField label="Orientasi">
-            <select className={fieldClass} onChange={(event) => setOrientation(event.target.value as typeof orientation)} value={orientation}>
+            <select className={compactFieldClass} onChange={(event) => setOrientation(event.target.value as typeof orientation)} value={orientation}>
               <option value="landscape">Landscape</option><option value="portrait">Portrait</option>
             </select>
           </FormField>
         </div>
-        <div className="flex flex-col gap-1">
-          <h2 className="text-base font-bold">{selectedReport.title}</h2>
-          <p className="text-sm leading-6 text-muted">{selectedReport.description}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+          <p className="min-w-0 text-xs text-muted">{selectedReport.title} · {selectedReport.description}</p>
+          <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
         </div>
       </SurfaceCard>
 
       <SurfaceCard className="overflow-hidden p-0">
-        <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-bold">Preview Laporan</h2>
-            <p className="text-xs text-muted">Periode: {periodLabel}. Kertas {paper}, {orientation === 'landscape' ? 'Landscape' : 'Portrait'}. Data disajikan dalam tabel.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+          <h2 className="font-bold">Preview Laporan</h2>
+          <p className="text-xs text-muted">Periode: {periodLabel} · {paper} {orientation === 'landscape' ? 'Landscape' : 'Portrait'}</p>
         </div>
-        <div className="bg-slate-100 p-2 dark:bg-slate-900 sm:p-4">
+        <div className="bg-slate-100 p-1.5 dark:bg-slate-900 sm:p-2">
           {previewLoading ? (
-            <div className="flex min-h-[520px] items-center justify-center rounded-lg bg-white text-sm text-muted">Menyiapkan preview laporan...</div>
+            <div className="flex min-h-[360px] items-center justify-center rounded-lg bg-white text-sm text-muted">Menyiapkan preview laporan...</div>
           ) : previewError ? (
-            <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 text-center">
+            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 text-center">
               <p className="font-semibold text-red-600">Preview tidak dapat dimuat</p>
               <p className="text-sm text-muted">{previewError}</p>
             </div>
           ) : previewUrl ? (
-            <iframe className="h-[70vh] min-h-[520px] w-full rounded-lg border border-border bg-white" src={previewUrl} title={'Preview ' + selectedReport.title} />
+            <iframe className="h-[78vh] min-h-[420px] w-full rounded-lg border border-border bg-white" src={previewUrl} title={'Preview ' + selectedReport.title} />
           ) : null}
         </div>
       </SurfaceCard>
