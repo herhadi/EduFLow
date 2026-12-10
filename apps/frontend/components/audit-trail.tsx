@@ -390,7 +390,7 @@ export function AuditTrail() {
           </h3>
           <Badge tone="muted">{auditLogs.length}</Badge>
         </div>
-        <div className="max-h-[min(24rem,48vh)] space-y-3 overflow-y-auto pr-1">
+        <div className="relative max-h-[min(24rem,48vh)] overflow-y-auto pr-1 before:absolute before:bottom-6 before:left-[22px] before:top-6 before:w-px before:bg-blue-100 dark:before:bg-[var(--border-strong)]">
           {auditLogs.map((activity) => (
             <ActivityCard activity={activity} key={activity.id} />
           ))}
@@ -560,13 +560,12 @@ function ActivityCard({ activity }: { activity: ActivityTrailItem }) {
   }
 
   return (
-    <article className="relative rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:bg-[var(--surface-soft)] dark:shadow-black/20 sm:p-5">
+    <article className="relative py-4 first:pt-2 last:pb-2">
       <div className="flex gap-4">
-        <div className="flex shrink-0 flex-col items-center">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">
+        <div className="relative z-10 flex shrink-0 flex-col items-center">
+          <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white ring-4 ring-white dark:ring-[var(--surface-solid)]">
             {formatTime(activity.time)}
           </div>
-          <div className="mt-3 h-full w-px bg-blue-100 dark:bg-[var(--border-strong)]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

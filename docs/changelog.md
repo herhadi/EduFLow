@@ -1,3 +1,8 @@
+## 2026-12-10 - Tampilan Timeline Riwayat Aktivitas
+
+- Item riwayat aktivitas ditampilkan tanpa kartu terpisah, dengan satu garis timeline vertikal yang menyambung antaraktivitas.
+- Kategori Riwayat Login dan Riwayat Notifikasi tetap dipisahkan seperti sebelumnya.
+
 ## 2026-12-10 - Penyajian Riwayat Aktivitas yang Ramah Pengguna
 
 - Riwayat aktivitas menampilkan nama pelaku, bukan UUID akun, untuk pengguna non-Root. Akun yang sudah tidak tersedia ditampilkan sebagai Akun tidak ditemukan; aktivitas otomatis ditandai sebagai Sistem.
