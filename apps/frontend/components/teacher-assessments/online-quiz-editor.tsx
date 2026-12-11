@@ -294,13 +294,17 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
       ) : null}
 
       {quizId ? (
-        <div className="mt-4 border-t border-dashed border-slate-300 pt-3 dark:border-slate-700">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+        <details className="mt-4 border-t border-dashed border-slate-300 pt-3 dark:border-slate-700">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-xl px-1 py-2">
             <div>
-              <h5 className="text-xs font-black">Pengecualian Kesempatan per Siswa</h5>
-              <p className="mt-1 text-xs text-muted">Pilih hanya siswa yang membutuhkan kesempatan atau jadwal khusus. Siswa lain tetap mengikuti pengaturan kuis umum.</p>
+              <h5 className="text-xs font-black">Pengecualian Kesempatan per Siswa <span className="font-semibold text-muted">(opsional)</span></h5>
+              <p className="mt-1 text-xs text-muted">Buka jika ada siswa yang memerlukan kesempatan atau jadwal khusus.</p>
             </div>
-            <Badge>{Object.values(studentOverrides).filter((item) => item.attemptsAllowed !== form.defaultAttempts || item.opensAt || item.closesAt).length} siswa diatur</Badge>
+            <div className="flex items-center gap-2"><Badge>{Object.values(studentOverrides).filter((item) => item.attemptsAllowed !== form.defaultAttempts || item.opensAt || item.closesAt).length} siswa diatur</Badge><span className="text-xs font-bold text-brand-700 dark:text-blue-300">Atur ▾</span></div>
+          </summary>
+          <div className="pt-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="text-xs text-muted">Siswa lain tetap mengikuti pengaturan kuis umum.</p>
           </div>
           <div className="mt-3 max-w-xl">
             <FormField label="Pilih siswa untuk diberi pengecualian">
@@ -336,7 +340,8 @@ export function OnlineQuizEditor({ assessment }: { assessment: Assessment }) {
             );
           })() : <p className="mt-2 rounded-lg bg-slate-100 p-3 text-xs text-muted dark:bg-slate-800">Belum memilih siswa. Daftar siswa baru ditampilkan setelah memilih nama di atas.</p>}
           <div className="mt-3 flex justify-end"><Button onClick={() => void saveOverrides()} size="sm" variant="outline">Simpan Pengecualian</Button></div>
-        </div>
+          </div>
+        </details>
       ) : null}
       {quizId ? <QuizResultsPanel assessmentId={assessment.id} /> : null}
     </Card>

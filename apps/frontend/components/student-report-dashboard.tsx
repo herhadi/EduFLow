@@ -5,6 +5,8 @@ import {
   api,
   type AttendanceStatus,
   type SchoolClass,
+  type SchoolYear,
+  type Semester,
   type StudentReportDashboard as StudentReportData,
   type StudentReportItem,
 } from '../lib/api';
@@ -25,6 +27,9 @@ import { SearchInput } from './ui/search';
 export function StudentReportDashboard() {
   const defaultRange = useMemo(() => getMonthRange(), []);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [schoolYear, setSchoolYear] = useState<SchoolYear | null>(null);
+  const [semesters, setSemesters] = useState<Semester[]>([]);
+  const [semesterId, setSemesterId] = useState('');
   const [classId, setClassId] = useState('');
   const [from, setFrom] = useState(defaultRange.from);
   const [to, setTo] = useState(defaultRange.to);
@@ -39,11 +44,16 @@ export function StudentReportDashboard() {
   } | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'success' | 'error'>('loading');
 
-  async function loadReport() {
+  async function loadReport(filters: { classId?: string; from?: string; to?: string } = {}) {
     setLoadState('loading');
 
     try {
-      const response = await api.getStudentReport({ classId, from, status, to });
+      const response = await api.getStudentReport({
+        classId: filters.classId ?? classId,
+        from: filters.from ?? from,
+        status,
+        to: filters.to ?? to,
+      });
       setReport(response.data);
       setLoadState('success');
     } catch {
@@ -52,19 +62,66 @@ export function StudentReportDashboard() {
   }
 
   useEffect(() => {
+    let active = true;
     async function loadInitialData() {
       try {
-        const classResponse = await api.getClasses();
+        const yearResponse = await api.getSchoolYears();
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const currentYear = yearResponse.data.find((year) => {
+          return todayKey >= year.startsAt.slice(0, 10) && todayKey <= year.endsAt.slice(0, 10);
+        }) ?? yearResponse.data[0] ?? null;
+        if (!active) return;
+        setSchoolYear(currentYear);
+
+        if (!currentYear) {
+          setClasses([]);
+          setSemesters([]);
+          setLoadState('success');
+          return;
+        }
+
+        const [semesterResponse, classResponse] = await Promise.all([
+          api.getSemesters(currentYear.id),
+          api.getClasses(currentYear.id),
+        ]);
+        if (!active) return;
+        const currentSemester = semesterResponse.data.find((semester) => {
+          return todayKey >= semester.startsAt.slice(0, 10) && todayKey <= semester.endsAt.slice(0, 10);
+        }) ?? semesterResponse.data[semesterResponse.data.length - 1] ?? null;
+        setSemesters(semesterResponse.data);
         setClasses(classResponse.data);
+        if (currentSemester) {
+          setSemesterId(currentSemester.id);
+          const nextFrom = currentSemester.startsAt.slice(0, 10);
+          const nextTo = currentSemester.endsAt.slice(0, 10);
+          setFrom(nextFrom);
+          setTo(nextTo);
+          const response = await api.getStudentReport({ from: nextFrom, to: nextTo });
+          if (!active) return;
+          setReport(response.data);
+        }
+        setLoadState('success');
       } catch {
-        setClasses([]);
+        if (active) setLoadState('error');
       }
     }
 
     void loadInitialData();
-    void loadReport();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { active = false; };
   }, []);
+
+  async function handleSemesterChange(nextSemesterId: string) {
+    const semester = semesters.find((item) => item.id === nextSemesterId);
+    if (!semester) return;
+    const nextFrom = semester.startsAt.slice(0, 10);
+    const nextTo = semester.endsAt.slice(0, 10);
+    setSemesterId(nextSemesterId);
+    setClassId('');
+    setFrom(nextFrom);
+    setTo(nextTo);
+    await loadReport({ classId: '', from: nextFrom, to: nextTo });
+  }
 
   const filteredStudents = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -106,16 +163,31 @@ export function StudentReportDashboard() {
   return (
     <section className="mt-8 space-y-5">
       <div className="rounded-[2rem] border border-blue-100 bg-white p-5 shadow-sm dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:shadow-none">
-        <div>
-          <p className="text-xs font-black tracking-[0.12em] text-brand-600 uppercase">
-            Report Siswa
-          </p>
-          <h2 className="mt-1 text-2xl font-black text-slate-900 dark:text-[var(--text)]">
-            Presensi dan Risiko Siswa
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            Nilai harian akan tampil di detail siswa setelah modul penilaian aktif.
-          </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-xs font-black tracking-[0.12em] text-brand-600 uppercase">
+              Report Siswa
+            </p>
+            <h2 className="mt-1 text-2xl font-black text-slate-900 dark:text-[var(--text)]">
+              Presensi dan Risiko Siswa
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {schoolYear ? `Tahun Ajaran ${schoolYear.name}` : 'Memuat tahun ajaran...'} · Nilai harian tampil pada detail siswa.
+            </p>
+          </div>
+          <label className="grid min-w-44 gap-1.5 text-xs font-black text-slate-700 dark:text-[var(--text-soft)] sm:ml-auto">
+            Semester
+            <select
+              className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-brand-600 dark:border-[var(--border)] dark:bg-[var(--surface-soft)] dark:text-[var(--text)]"
+              disabled={!semesters.length}
+              onChange={(event) => void handleSemesterChange(event.target.value)}
+              value={semesterId}
+            >
+              {semesters.map((semester) => (
+                <option key={semester.id} value={semester.id}>{semester.type === 'ODD' ? 'Ganjil' : 'Genap'}</option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="mt-5 grid gap-3 md:grid-cols-[minmax(7rem,0.8fr)_repeat(4,minmax(0,1fr))_minmax(10rem,12rem)]">
@@ -129,7 +201,7 @@ export function StudentReportDashboard() {
               <option value="">Semua kelas</option>
               {classes.map((schoolClass) => (
                 <option key={schoolClass.id} value={schoolClass.id}>
-                  {schoolClass.name} · {schoolClass.schoolYear?.name ?? 'TA aktif'}
+                  {schoolClass.name}
                 </option>
               ))}
             </select>

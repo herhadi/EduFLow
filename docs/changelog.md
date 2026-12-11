@@ -1,3 +1,7 @@
+## 2026-12-11
+- Teacher assessments: collapse optional per-student quiz opportunity exceptions by default so the main quiz editor stays focused.
+- Principal student reports: add a semester filter beside the Report Siswa heading, default to the current school year/semester, load only that school year's classes, and use the selected semester date range for the report.
+
 ## 2026-12-10 - Penggabungan Jam Mata Pelajaran pada Monitoring Jurnal KS
 
 - Agenda mata pelajaran dan guru yang sama pada jam pelajaran berturut-turut digabung menjadi satu baris dengan rentang waktu dan jumlah JP.
