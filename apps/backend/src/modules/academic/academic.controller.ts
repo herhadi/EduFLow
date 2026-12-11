@@ -270,17 +270,20 @@ export class AcademicController {
 
   @Get('promotion/recommendations')
   getPromotionRecommendations(@Query('schoolYearId') schoolYearId: string, @Req() request: RequestWithUser) {
+    this.assertNotSystemOnlyRole(request);
     return this.studentPromotionService.getRecommendations(schoolYearId, request.user.id, request.user.roles ?? []);
   }
 
   @Patch('promotion/recommendations/:enrollmentId')
   savePromotionRecommendation(@Param('enrollmentId') enrollmentId: string, @Body() dto: { recommendation: 'PROMOTE' | 'REVIEW' | 'RETAIN'; note?: string }, @Req() request: RequestWithUser) {
+    this.assertNotSystemOnlyRole(request);
     if (!(request.user.roles ?? []).includes('wali_kelas')) throw new ForbiddenException('Hanya wali kelas yang dapat menyusun rekomendasi.');
     return this.studentPromotionService.saveRecommendation(enrollmentId, request.user.id, dto.recommendation, dto.note);
   }
 
   @Post('promotion/finalize')
   finalizePromotion(@Body() dto: { sourceSchoolYearId: string; targetSchoolYearId: string; meetingDate: string; meetingNotes?: string; decisions: Array<{ enrollmentId: string; decision: 'PROMOTED' | 'RETAINED' | 'GRADUATED'; targetClassId?: string; note?: string }> }, @Req() request: RequestWithUser) {
+    this.assertNotSystemOnlyRole(request);
     if (!(request.user.roles ?? []).includes('operator_sekolah')) throw new ForbiddenException('Hanya Opsek yang dapat memproses keputusan rapat.');
     return this.studentPromotionService.finalize(dto, request.user.id);
   }
@@ -446,5 +449,12 @@ export class AcademicController {
     @Body() dto: AssignSubstituteTeacherDto,
   ) {
     return this.academicService.assignSubstituteTeacher(id, dto.teacherId ?? null);
+  }
+
+  private assertNotSystemOnlyRole(request: RequestWithUser) {
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator', 'super administrator']);
+    if ((request.user.roles ?? []).some((role) => systemOnlyRoles.has(role.trim().toLowerCase()))) {
+      throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan KBM.');
+    }
   }
 }

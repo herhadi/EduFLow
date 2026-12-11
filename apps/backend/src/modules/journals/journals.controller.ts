@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { RequestWithUser } from '../../core/http/request-with-user';
@@ -16,6 +16,7 @@ export class JournalsController {
 
   @Get('teaching-journals/:agendaId')
   getForAgenda(@Param('agendaId') id: string, @Req() req: RequestWithUser) {
+    this.assertNotSystemOnlyRole(req);
     return this.journals.getForAgenda(id, req.user.id, req.user.permissions ?? []);
   }
 
@@ -34,6 +35,7 @@ export class JournalsController {
   @Get('class-journals/:classId')
   getClassJournal(@Param('classId') id: string, @Query('date') date: string | undefined,
     @Query('from') from: string | undefined, @Query('to') to: string | undefined, @Req() req: RequestWithUser) {
+    this.assertNotSystemOnlyRole(req);
     return this.journals.getClassJournal(id, { date, from, to }, req.user.id, req.user.permissions ?? []);
   }
 
@@ -47,5 +49,12 @@ export class JournalsController {
   @RequirePermissions(PERMISSIONS.CLASS_JOURNAL_NOTE_MANAGE_ASSIGNED)
   updateNote(@Param('classId') id: string, @Param('noteId') noteId: string, @Body() body: { content?: string }, @Req() req: RequestWithUser) {
     return this.journals.updateClassNote(id, noteId, req.user.id, body);
+  }
+
+  private assertNotSystemOnlyRole(req: RequestWithUser) {
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator', 'super administrator']);
+    if ((req.user.roles ?? []).some((role) => systemOnlyRoles.has(role.trim().toLowerCase()))) {
+      throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan KBM.');
+    }
   }
 }
