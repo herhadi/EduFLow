@@ -22,6 +22,11 @@ export interface CounselingCaseDetail extends CounselingCase {
   sessionNotes: Array<{ id: string; sessionDate: string; content: string; createdAt: string }>;
 }
 export const counselingApi = {
+  createCounselingReferral: (payload: { studentId: string; reason: string; summary: string }) =>
+    request<{ data: { id: string; status: string; createdAt: string }; message: string }>('/counseling/referrals', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getCounselingReferrals: () => request<{ data: CounselingReferral[] }>('/counseling/referrals'),
   convertCounselingReferral: (id: string) => request<{ data: { id: string } }>(`/counseling/referrals/${id}/convert`, { method: 'POST' }),
   getMyCounselingCases: () => request<{ data: CounselingCase[] }>('/counseling/cases'),
