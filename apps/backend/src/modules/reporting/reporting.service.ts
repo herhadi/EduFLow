@@ -672,7 +672,6 @@ export class ReportingService {
     const [items, enrolledStudents, gradeScores] = await Promise.all([
       this.prisma.attendanceItem.findMany({
         where: {
-          ...(normalizedStatus ? { status: normalizedStatus } : {}),
           attendance: {
             agenda: {
               date: { gte: startOfDay, lt: endOfDay },
@@ -926,7 +925,36 @@ export class ReportingService {
       },
       ...this.getStudentRisk(student.summary),
     }));
-    const summary = students.reduce(
+    const visibleStudents = normalizedStatus
+      ? students.filter((student) => {
+          const countByStatus: Record<AttendanceStatus, number> = {
+            [AttendanceStatus.PRESENT]: student.summary.present,
+            [AttendanceStatus.SICK]: student.summary.sick,
+            [AttendanceStatus.EXCUSED]: student.summary.excused,
+            [AttendanceStatus.ABSENT]: student.summary.absent,
+          };
+          return countByStatus[normalizedStatus] > 0;
+        })
+      : students;
+    const sortedStudents = visibleStudents.sort((left, right) => {
+      const riskPriority = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+      if (riskPriority[left.riskLevel] !== riskPriority[right.riskLevel]) {
+        return riskPriority[left.riskLevel] - riskPriority[right.riskLevel];
+      }
+      if (right.summary.absent !== left.summary.absent) {
+        return right.summary.absent - left.summary.absent;
+      }
+      const leftExcusedOrSick = left.summary.sick + left.summary.excused;
+      const rightExcusedOrSick = right.summary.sick + right.summary.excused;
+      if (rightExcusedOrSick !== leftExcusedOrSick) {
+        return rightExcusedOrSick - leftExcusedOrSick;
+      }
+      if (right.summary.total !== left.summary.total) {
+        return right.summary.total - left.summary.total;
+      }
+      return left.studentName.localeCompare(right.studentName, 'id');
+    });
+    const summary = sortedStudents.reduce(
       (total, student) => {
         total.present += student.summary.present;
         total.sick += student.summary.sick;
@@ -955,13 +983,7 @@ export class ReportingService {
         classId: classId ?? null,
         status: normalizedStatus ?? null,
         summary,
-        students: students.sort((left, right) => {
-          if (right.summary.absent !== left.summary.absent) {
-            return right.summary.absent - left.summary.absent;
-          }
-
-          return left.studentName.localeCompare(right.studentName);
-        }),
+        students: sortedStudents,
       },
     };
   }
