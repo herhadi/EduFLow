@@ -167,9 +167,9 @@ const roleNavigation: Record<UserRole, NavigationItem[]> = {
     },
   ],
   bk: [
-    { href: '/bk/dashboard', label: 'Home', icon: 'home' },
-    { href: '/bk/students', label: 'Siswa', icon: 'students' },
-    { href: '/bk/reports', label: 'Laporan', icon: 'report' },
+    { href: '/bk/dashboard', label: 'Beranda BK', icon: 'home' },
+    { href: '/bk/referrals', label: 'Rujukan Siswa', icon: 'clipboard-list' },
+    { href: '/bk/cases', label: 'Penanganan Konseling', icon: 'heart-handshake' },
     { href: '/bk/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
     { href: '/bk/profile', label: 'Profil', icon: 'profile' },
   ],
@@ -252,8 +252,8 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'tu', href: '/tu/reports', label: 'Laporan' },
   { section: 'tu', href: '/tu/notifications', label: 'Notifikasi' },
   { section: 'bk', href: '/bk/dashboard', label: 'Home' },
-  { section: 'bk', href: '/bk/students', label: 'Siswa' },
-  { section: 'bk', href: '/bk/reports', label: 'Laporan' },
+  { section: 'bk', href: '/bk/referrals', label: 'Rujukan Siswa' },
+  { section: 'bk', href: '/bk/cases', label: 'Penanganan Konseling' },
   { section: 'bk', href: '/bk/notifications', label: 'Notifikasi' },
 ];
 
