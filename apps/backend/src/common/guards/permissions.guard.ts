@@ -46,8 +46,8 @@ export class PermissionsGuard implements CanActivate {
       throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan KBM.');
     }
     if (
-      requiredPermissions.includes('academic-calendar.read') &&
-      (request.user?.roles ?? []).some((role) => role.trim().toLowerCase() === 'root')
+      (request.user?.roles ?? []).some((role) => role.trim().toLowerCase() === 'root') &&
+      requiredPermissions.some((permission) => permission.startsWith('academic-calendar.'))
     ) {
       throw new ForbiddenException('Root tidak memiliki akses Kalender Pendidikan.');
     }
