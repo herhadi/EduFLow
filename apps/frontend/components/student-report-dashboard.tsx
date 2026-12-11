@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   api,
   type AttendanceStatus,
@@ -43,23 +43,8 @@ export function StudentReportDashboard() {
     studentId: string;
   } | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'success' | 'error'>('loading');
-
-  async function loadReport(filters: { classId?: string; from?: string; to?: string } = {}) {
-    setLoadState('loading');
-
-    try {
-      const response = await api.getStudentReport({
-        classId: filters.classId ?? classId,
-        from: filters.from ?? from,
-        status,
-        to: filters.to ?? to,
-      });
-      setReport(response.data);
-      setLoadState('success');
-    } catch {
-      setLoadState('error');
-    }
-  }
+  const [filtersReady, setFiltersReady] = useState(false);
+  const requestSequence = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -68,15 +53,20 @@ export function StudentReportDashboard() {
         const yearResponse = await api.getSchoolYears();
         const today = new Date();
         const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        const currentYear = yearResponse.data.find((year) => {
+        const orderedYears = [...yearResponse.data].sort((left, right) =>
+          right.startsAt.localeCompare(left.startsAt),
+        );
+        const currentYear = orderedYears.find((year) => {
           return todayKey >= year.startsAt.slice(0, 10) && todayKey <= year.endsAt.slice(0, 10);
-        }) ?? yearResponse.data[0] ?? null;
+        }) ?? orderedYears.find((year) => year.startsAt.slice(0, 10) <= todayKey)
+          ?? orderedYears[orderedYears.length - 1] ?? null;
         if (!active) return;
         setSchoolYear(currentYear);
 
         if (!currentYear) {
           setClasses([]);
           setSemesters([]);
+          setFiltersReady(true);
           setLoadState('success');
           return;
         }
@@ -97,10 +87,8 @@ export function StudentReportDashboard() {
           const nextTo = currentSemester.endsAt.slice(0, 10);
           setFrom(nextFrom);
           setTo(nextTo);
-          const response = await api.getStudentReport({ from: nextFrom, to: nextTo });
-          if (!active) return;
-          setReport(response.data);
         }
+        setFiltersReady(true);
         setLoadState('success');
       } catch {
         if (active) setLoadState('error');
@@ -111,17 +99,34 @@ export function StudentReportDashboard() {
     return () => { active = false; };
   }, []);
 
-  async function handleSemesterChange(nextSemesterId: string) {
+  function handleSemesterChange(nextSemesterId: string) {
     const semester = semesters.find((item) => item.id === nextSemesterId);
     if (!semester) return;
-    const nextFrom = semester.startsAt.slice(0, 10);
-    const nextTo = semester.endsAt.slice(0, 10);
     setSemesterId(nextSemesterId);
     setClassId('');
-    setFrom(nextFrom);
-    setTo(nextTo);
-    await loadReport({ classId: '', from: nextFrom, to: nextTo });
+    setFrom(semester.startsAt.slice(0, 10));
+    setTo(semester.endsAt.slice(0, 10));
   }
+
+  useEffect(() => {
+    if (!filtersReady) return;
+    const requestId = ++requestSequence.current;
+    const timeout = window.setTimeout(async () => {
+      setLoadState('loading');
+      try {
+        const response = await api.getStudentReport({ classId, from, status, to });
+        if (requestId !== requestSequence.current) return;
+        setReport(response.data);
+        setLoadState('success');
+      } catch {
+        if (requestId === requestSequence.current) setLoadState('error');
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timeout);
+      requestSequence.current += 1;
+    };
+  }, [classId, filtersReady, from, status, to]);
 
   const filteredStudents = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -251,15 +256,9 @@ export function StudentReportDashboard() {
               <option value="LOW">Rendah</option>
             </select>
           </label>
-          <div className="self-end">
-            <button
-              className="min-h-11 w-full rounded-2xl bg-brand-600 px-4 py-3 text-sm font-black text-white transition hover:bg-brand-700"
-              onClick={() => void loadReport()}
-              type="button"
-            >
-              Terapkan Filter
-            </button>
-          </div>
+          <p className="col-span-full text-xs font-medium text-muted md:text-right">
+            Filter diterapkan otomatis saat pilihan diubah.
+          </p>
         </div>
       </div>
 
@@ -310,6 +309,14 @@ export function StudentReportDashboard() {
               <ReportFilterStat label="Risiko tinggi" tone="danger" value={filteredSummary.highRisk} />
             </div>
 
+            <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 text-xs leading-5 text-muted dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
+              <span className="font-black text-slate-800 dark:text-[var(--text)]">Arti tingkat risiko:</span>{' '}
+              <span className="font-bold text-red-700">Tinggi</span> = alpha 3 kali atau lebih.{' '}
+              <span className="font-bold text-amber-700">Sedang</span> = alpha 1–2 kali atau sakit/izin minimal 4 kali.{' '}
+              <span className="font-bold text-emerald-700">Rendah</span> = belum memenuhi kriteria tersebut. Penilaian dihitung dari seluruh catatan presensi pada rentang tanggal, bukan hanya status yang sedang difilter.
+            </div>
+
+            {loadState === 'loading' ? <p className="mb-2 text-xs font-semibold text-muted">Memperbarui data sesuai filter…</p> : null}
             <div className="mt-4 space-y-2">
               {paginatedStudents.map((student) => (
                 <StudentReportRow
