@@ -1039,7 +1039,7 @@ export class ReportingService {
         teacher: true,
         attendance: { include: { items: true } },
       },
-      orderBy: [{ class: { name: 'asc' } }, { createdAt: 'asc' }],
+      orderBy: [{ class: { name: 'asc' } }, { date: 'asc' }, { effectivePeriodNumber: 'asc' }, { createdAt: 'asc' }],
     });
 
     return agendas.map((agenda) => {
@@ -1050,6 +1050,9 @@ export class ReportingService {
         kelas: agenda.class.name,
         mapel: agenda.subject.name,
         guru: agenda.teacher.name,
+        effective_period_number: agenda.effectivePeriodNumber,
+        effective_starts_at: agenda.effectiveStartsAt,
+        effective_ends_at: agenda.effectiveEndsAt,
         status_agenda: agenda.status,
         status_presensi: agenda.attendance?.state ?? 'BELUM_DIBUAT',
         hadir: summary.present,
@@ -1071,7 +1074,7 @@ export class ReportingService {
         attendance: true,
         teachingJournal: true,
       },
-      orderBy: [{ teacher: { name: 'asc' } }, { createdAt: 'asc' }],
+      orderBy: [{ class: { name: 'asc' } }, { date: 'asc' }, { effectivePeriodNumber: 'asc' }, { createdAt: 'asc' }],
     });
 
     return agendas.map((agenda) => ({
@@ -1079,6 +1082,9 @@ export class ReportingService {
       guru: agenda.teacher.name,
       kelas: agenda.class.name,
       mapel: agenda.subject.name,
+      effective_period_number: agenda.effectivePeriodNumber,
+      effective_starts_at: agenda.effectiveStartsAt,
+      effective_ends_at: agenda.effectiveEndsAt,
       status_agenda: agenda.status,
       status_jurnal: agenda.teachingJournal?.status ?? 'NOT_STARTED',
       submit_jurnal_pada: agenda.teachingJournal?.submittedAt?.toISOString() ?? null,

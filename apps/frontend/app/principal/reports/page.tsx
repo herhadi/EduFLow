@@ -7,7 +7,7 @@ export default function PrincipalReportsPage() {
     <main className="py-8 sm:py-10">
       <Container>
         <PageHeader
-          description="Tinjau laporan operasional sekolah berdasarkan periode harian, bulanan, rentang tanggal, atau semester. Cetak atau unduh setelah memeriksa hasilnya."
+          description="Tinjau laporan operasional sekolah berdasarkan periode harian, bulanan, rentang tanggal, atau semester. Periksa hasil laporan, lalu gunakan pratinjau untuk mencetak atau mengunduh Excel."
           eyebrow="Kepala Sekolah"
           showBackLink
           title="Laporan Sekolah"

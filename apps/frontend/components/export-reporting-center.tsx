@@ -24,6 +24,46 @@ const reports: Array<{ type: ReportType; title: string; description: string }> =
   { type: 'supervision-notes', title: 'Catatan Supervisi', description: 'Temuan, rekomendasi, penanggung jawab, dan tindak lanjut supervisi.' },
 ];
 
+function timeToMinutes(value: unknown) {
+  if (typeof value !== 'string') return null;
+  const match = value.match(/^(\d{1,2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function groupReportRows(rows: ReportRow[], reportType: ReportType): Array<{ row: ReportRow; periods: number }> {
+  if (reportType !== 'attendance-summary' && reportType !== 'teacher-teaching') {
+    return rows.map((row) => ({ row, periods: 1 }));
+  }
+  const groups: Array<{ row: ReportRow; periods: number; last: ReportRow }> = [];
+  for (const row of rows) {
+    const current = groups[groups.length - 1];
+    const previous = current?.last;
+    const sameGroup = previous
+      && previous.tanggal === row.tanggal
+      && previous.kelas === row.kelas
+      && previous.mapel === row.mapel
+      && previous.guru === row.guru;
+    const previousPeriod = Number(previous?.effective_period_number);
+    const currentPeriod = Number(row.effective_period_number);
+    const consecutiveByPeriod = Number.isFinite(previousPeriod) && Number.isFinite(currentPeriod)
+      && previousPeriod > 0 && currentPeriod === previousPeriod + 1;
+    const previousEnd = timeToMinutes(previous?.effective_ends_at);
+    const currentStart = timeToMinutes(row.effective_starts_at);
+    const consecutiveByTime = previousEnd !== null && currentStart !== null && previousEnd === currentStart;
+    const consecutive = previousPeriod > 0 && currentPeriod > 0 ? consecutiveByPeriod : consecutiveByTime;
+    if (current && sameGroup && consecutive) {
+      current.periods += 1;
+      current.last = row;
+      for (const key of ['hadir', 'sakit', 'izin', 'alpha']) {
+        if (typeof row[key] === 'number') current.row[key] = Number(current.row[key] ?? 0) + Number(row[key]);
+      }
+    } else {
+      groups.push({ row: { ...row }, periods: 1, last: row });
+    }
+  }
+  return groups.map(({ row, periods }) => ({ row, periods }));
+}
+
 export function ExportReportingCenter() {
   const [date, setDate] = useState(getSchoolDateKey());
   const [period, setPeriod] = useState<Period>('daily');
@@ -89,7 +129,9 @@ export function ExportReportingCenter() {
     return () => { active = false; };
   }, [reportPath]);
 
-  const columns = useMemo(() => Object.keys(reportRows[0] ?? {}), [reportRows]);
+  const groupedRows = useMemo(() => groupReportRows(reportRows, reportType), [reportRows, reportType]);
+  const columns = useMemo(() => Object.keys(reportRows[0] ?? {}).filter((column) => !['effective_period_number', 'effective_starts_at', 'effective_ends_at'].includes(column)), [reportRows]);
+  const showPeriods = period !== 'monthly' && (reportType === 'attendance-summary' || reportType === 'teacher-teaching');
   const printPaperSize: PrintPaperSize = 'F4_LANDSCAPE';
   const reportTable = (
     <div className="w-full">
@@ -102,6 +144,7 @@ export function ExportReportingCenter() {
           <thead>
             <tr>
               <th className="w-10 border border-slate-400 bg-slate-100 px-2 py-2 text-center">No.</th>
+              {showPeriods ? <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-center">Jumlah JP</th> : null}
               {columns.map((column) => (
                 <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-left font-bold" key={column}>
                   {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
@@ -110,9 +153,10 @@ export function ExportReportingCenter() {
             </tr>
           </thead>
           <tbody>
-            {reportRows.map((row, index) => (
+            {groupedRows.map(({ row, periods }, index) => (
               <tr key={index}>
                 <td className="border border-slate-300 px-2 py-1.5 text-center">{index + 1}</td>
+                {showPeriods ? <td className="border border-slate-300 px-2 py-1.5 text-center">{periods}</td> : null}
                 {columns.map((column) => (
                   <td className="break-words border border-slate-300 px-2 py-1.5 align-top" key={column}>
                     {row[column] === null || row[column] === '' ? '—' : String(row[column])}
@@ -182,7 +226,7 @@ export function ExportReportingCenter() {
               </FormField>
               <FormField label="Semester">
                 <select className={compactFieldClass} disabled={optionsLoading || !semesters.length} onChange={(event) => setSemesterId(event.target.value)} value={semesterId}>
-                  {semesters.map((item) => <option key={item.id} value={item.id}>{item.type} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
+                  {semesters.map((item) => <option key={item.id} value={item.id}>Semester {item.type === 'ODD' ? 'Ganjil' : 'Genap'} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
                 </select>
               </FormField>
             </>
@@ -191,7 +235,6 @@ export function ExportReportingCenter() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
           <p className="text-xs text-muted">{selectedReport.description}</p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
             <Button disabled={reportLoading || Boolean(reportError)} onClick={() => setShowPrintPreview(true)} size="sm">Preview & Cetak</Button>
           </div>
         </div>
@@ -215,6 +258,7 @@ export function ExportReportingCenter() {
               <thead className="sticky top-0 z-[1] bg-slate-100 dark:bg-slate-800">
                 <tr>
                   <th className="w-12 border-b border-border px-3 py-2 text-center">No.</th>
+                  {showPeriods ? <th className="border-b border-border px-3 py-2 text-center">Jumlah JP</th> : null}
                   {columns.map((column) => (
                     <th className="border-b border-border px-3 py-2 text-left font-bold" key={column}>
                       {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
@@ -223,9 +267,10 @@ export function ExportReportingCenter() {
                 </tr>
               </thead>
               <tbody>
-                {reportRows.map((row, index) => (
+                {groupedRows.map(({ row, periods }, index) => (
                   <tr className="border-b border-border last:border-0" key={index}>
                     <td className="px-3 py-2 text-center text-muted">{index + 1}</td>
+                    {showPeriods ? <td className="px-3 py-2 text-center">{periods}</td> : null}
                     {columns.map((column) => (
                       <td className="max-w-[360px] whitespace-normal px-3 py-2 align-top" key={column}>
                         {row[column] === null || row[column] === '' ? '—' : String(row[column])}
@@ -248,6 +293,7 @@ export function ExportReportingCenter() {
           paperId="principal-report-print-preview"
           contentFlows
           onClose={() => setShowPrintPreview(false)}
+          onDownloadExcel={() => void download('excel')}
         />
       ) : null}
     </section>

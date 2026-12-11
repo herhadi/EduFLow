@@ -914,3 +914,11 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Membatasi tinggi baris tabel PDF dan menyediakan ruang footer tetap untuk mencegah luapan konten yang memicu halaman kosong.
 
 - Laporan Sekolah: mengganti preview PDF tertanam dengan tabel HTML langsung di halaman dan memakai komponen PrintPreview standar EduFlow untuk cetak.
+
+
+## 2026-12-11 — Penyempurnaan tabel Laporan Sekolah KS
+- Menggabungkan agenda berurutan dengan tanggal, kelas, mapel, dan guru yang sama; kesinambungan ditentukan dari nomor JP atau waktu mulai/selesai.
+- Menambahkan kolom Jumlah JP pada laporan detail kehadiran dan guru mengajar.
+- Memindahkan akses Unduh Excel ke PrintPreview standar dan menghapus tombol unduh terpisah pada halaman.
+- Mengganti kode semester EVEN/ODD menjadi Semester Genap/Ganjil pada pilihan periode.
+- Menyeragamkan label navigasi menjadi “Kembali ke dashboard”.
