@@ -9,7 +9,6 @@ export default function PrincipalStudentReportsPage() {
         <PageHeader
           description="Pantau presensi, risiko, izin/sakit, alpha, dan nilai harian siswa dengan tampilan ringkas yang bisa dibuka per detail."
           eyebrow="Kepala Sekolah"
-          showBackLink={false}
           title="Report Siswa"
         />
 
