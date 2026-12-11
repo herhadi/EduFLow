@@ -1,12 +1,11 @@
-import { IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class CreateCounselingReferralDto {
   @IsUUID()
   studentId!: string;
 
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
+  @IsIn(['KEHADIRAN', 'AKADEMIK', 'PERILAKU', 'SOSIAL_EMOSIONAL', 'LAINNYA'])
   reason!: string;
 
   @IsString()
