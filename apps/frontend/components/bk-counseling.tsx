@@ -83,13 +83,13 @@ export function BkCases() {
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   if (selected) return <div className="space-y-3">
-    <Button variant="secondary" onClick={() => setSelected(null)}>Kembali ke daftar</Button>
+    <Button variant="outline" onClick={() => setSelected(null)}>Kembali ke daftar</Button>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-lg font-black">{selected.student.name}</h2><p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p></div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => void changeStatus('FOLLOW_UP')}>Tindak lanjut</Button>
-          <Button variant="secondary" onClick={() => void changeStatus('CLOSED')}>Tutup kasus</Button>
+          <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Tindak lanjut</Button>
+          <Button variant="outline" onClick={() => void changeStatus('CLOSED')}>Tutup kasus</Button>
         </div>
       </div>
     </SurfaceCard>
