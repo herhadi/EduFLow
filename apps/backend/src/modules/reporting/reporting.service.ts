@@ -380,6 +380,30 @@ export class ReportingService {
     return Boolean(deadline && !submittedAt && Date.now() > deadline.getTime());
   }
 
+  async getReportData({
+    date,
+    month,
+    from,
+    to,
+    reportType,
+  }: {
+    date?: string;
+    month?: string;
+    from?: string;
+    to?: string;
+    reportType: string;
+  }) {
+    const normalizedReportType = this.normalizeReportType(reportType);
+    const reportDate = date ? this.toDateOnly(date) : this.getTodayRange().startOfDay;
+    const rows = await this.getReportRows(normalizedReportType, reportDate, month, from, to);
+    return {
+      data: rows,
+      reportType: normalizedReportType,
+      reportName: this.getReportName(normalizedReportType),
+      total: rows.length,
+    };
+  }
+
   async exportReport({
     date,
     month,

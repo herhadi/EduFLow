@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { request, requestBlob } from '../lib/api-client';
 import { type ReportFormat, type ReportType } from '../lib/api';
 import { Button } from './ui/button';
+import { PrintPreview, type PrintPaperSize } from './print/print-preview';
 import { SurfaceCard } from './ui/card';
 import { fieldClass, FormField } from './ui/form';
 import { getSchoolDateKey } from '../lib/school-time';
@@ -11,6 +12,8 @@ import { getSchoolDateKey } from '../lib/school-time';
 type Period = 'daily' | 'monthly' | 'range' | 'semester';
 type SchoolYear = { id: string; name: string };
 type Semester = { id: string; type: string; startsAt: string; endsAt: string };
+type ReportRow = Record<string, string | number | null>;
+type ReportData = { data: ReportRow[]; total: number; reportName: string };
 type AcademicOptions = { data: { schoolYears: SchoolYear[]; semesters: Semester[]; selectedSchoolYearId: string | null; selectedSemesterId: string | null } };
 
 const reports: Array<{ type: ReportType; title: string; description: string }> = [
@@ -26,8 +29,10 @@ export function ExportReportingCenter() {
   const [period, setPeriod] = useState<Period>('daily');
   const [from, setFrom] = useState(getSchoolDateKey());
   const [to, setTo] = useState(getSchoolDateKey());
-  const [paper, setPaper] = useState<'A4' | 'F4' | 'A3' | 'Letter'>('A4');
-  const [orientation, setOrientation] = useState<'landscape' | 'portrait'>('landscape');
+  const [reportRows, setReportRows] = useState<ReportRow[]>([]);
+  const [reportLoading, setReportLoading] = useState(true);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]);
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [schoolYearId, setSchoolYearId] = useState('');
@@ -35,9 +40,6 @@ export function ExportReportingCenter() {
   const [optionsLoading, setOptionsLoading] = useState(false);
   const [month, setMonth] = useState(getSchoolDateKey().slice(0, 7));
   const [reportType, setReportType] = useState<ReportType>('attendance-summary');
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(true);
-  const [previewError, setPreviewError] = useState<string | null>(null);
   const selectedReport = reports.find((report) => report.type === reportType) ?? reports[0];
   const compactFieldClass = fieldClass + ' !h-9 !min-h-9 rounded-lg px-2.5 py-1 text-xs';
   useEffect(() => {
@@ -66,39 +68,70 @@ export function ExportReportingCenter() {
         ? 'from=' + encodeURIComponent(selectedSemester.startsAt.slice(0, 10)) + '&to=' + encodeURIComponent(selectedSemester.endsAt.slice(0, 10))
         : 'date=' + encodeURIComponent(date);
   const periodLabel = period === 'monthly' ? month : period === 'range' ? from + '_' + to : period === 'semester' ? (selectedSemester?.type ?? 'semester') : date;
-  const layoutQuery = '&paper=' + paper + '&orientation=' + orientation;
-  const reportPath = '/reporting/exports/' + reportType + '?format=pdf&inline=true&' + periodQuery + layoutQuery;
+  const reportPath = '/reporting/exports/' + reportType + '/data?' + periodQuery;
 
   useEffect(() => {
     let active = true;
-    let objectUrl: string | null = null;
-    setPreviewLoading(true);
-    setPreviewError(null);
-    setPreviewUrl(null);
-
-    requestBlob(reportPath)
-      .then((blob) => {
+    setReportLoading(true);
+    setReportError(null);
+    request<ReportData>(reportPath)
+      .then((result) => {
         if (!active) return;
-        objectUrl = URL.createObjectURL(blob);
-        setPreviewUrl(objectUrl);
+        setReportRows(result.data ?? []);
       })
       .catch((error: unknown) => {
-        if (active) setPreviewError(error instanceof Error ? error.message : 'Preview laporan gagal dimuat.');
+        if (active) {
+          setReportRows([]);
+          setReportError(error instanceof Error ? error.message : 'Data laporan gagal dimuat.');
+        }
       })
-      .finally(() => {
-        if (active) setPreviewLoading(false);
-      });
-
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
+      .finally(() => { if (active) setReportLoading(false); });
+    return () => { active = false; };
   }, [reportPath]);
 
+  const columns = useMemo(() => Object.keys(reportRows[0] ?? {}), [reportRows]);
+  const printPaperSize: PrintPaperSize = 'F4_LANDSCAPE';
+  const reportTable = (
+    <div className="w-full">
+      <div className="mb-3 text-center">
+        <h2 className="text-base font-black">{selectedReport.title}</h2>
+        <p className="text-xs">Periode: {periodLabel}</p>
+      </div>
+      {reportRows.length ? (
+        <table className="w-full border-collapse text-[10px] leading-tight">
+          <thead>
+            <tr>
+              <th className="w-10 border border-slate-400 bg-slate-100 px-2 py-2 text-center">No.</th>
+              {columns.map((column) => (
+                <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-left font-bold" key={column}>
+                  {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {reportRows.map((row, index) => (
+              <tr key={index}>
+                <td className="border border-slate-300 px-2 py-1.5 text-center">{index + 1}</td>
+                {columns.map((column) => (
+                  <td className="break-words border border-slate-300 px-2 py-1.5 align-top" key={column}>
+                    {row[column] === null || row[column] === '' ? '—' : String(row[column])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="border border-slate-300 px-4 py-8 text-center text-sm">Tidak ada data pada periode ini.</p>
+      )}
+      <p className="mt-3 text-right text-[9px] text-slate-500">Jumlah data: {reportRows.length}</p>
+    </div>
+  );
   async function download(format: ReportFormat) {
     if (period === 'range' && (!from || !to || from > to)) { window.alert('Rentang tanggal tidak valid.'); return; }
     if (period === 'semester' && !selectedSemester) { window.alert('Pilih semester terlebih dahulu.'); return; }
-    const path = '/reporting/exports/' + reportType + '?format=' + format + '&' + periodQuery + (format === 'pdf' ? layoutQuery : '');
+    const path = '/reporting/exports/' + reportType + '?format=' + format + '&' + periodQuery;
     try {
       const blob = await requestBlob(path);
       const objectUrl = URL.createObjectURL(blob);
@@ -154,41 +187,69 @@ export function ExportReportingCenter() {
               </FormField>
             </>
           )}
-          <FormField label="Kertas">
-            <select className={compactFieldClass} onChange={(event) => setPaper(event.target.value as typeof paper)} value={paper}>
-              <option value="A4">A4</option><option value="F4">F4</option><option value="A3">A3</option><option value="Letter">Letter</option>
-            </select>
-          </FormField>
-          <FormField label="Orientasi">
-            <select className={compactFieldClass} onChange={(event) => setOrientation(event.target.value as typeof orientation)} value={orientation}>
-              <option value="landscape">Landscape</option><option value="portrait">Portrait</option>
-            </select>
-          </FormField>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
-          <p className="min-w-0 text-xs text-muted">{selectedReport.title} · {selectedReport.description}</p>
-          <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
+          <p className="text-xs text-muted">{selectedReport.description}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void download('excel')} size="sm">Unduh Excel</Button>
+            <Button disabled={reportLoading || Boolean(reportError)} onClick={() => setShowPrintPreview(true)} size="sm">Preview & Cetak</Button>
+          </div>
         </div>
       </SurfaceCard>
 
       <SurfaceCard className="overflow-hidden p-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
-          <h2 className="font-bold">Preview Laporan</h2>
-          <p className="text-xs text-muted">Periode: {periodLabel} · {paper} {orientation === 'landscape' ? 'Landscape' : 'Portrait'}</p>
+          <div>
+            <h2 className="font-bold">{selectedReport.title}</h2>
+            <p className="text-xs text-muted">Periode: {periodLabel} · {reportRows.length} data</p>
+          </div>
+          {reportLoading ? <span className="text-xs text-muted">Memuat data…</span> : null}
         </div>
-        <div className="bg-slate-100 p-1.5 dark:bg-slate-900 sm:p-2">
-          {previewLoading ? (
-            <div className="flex min-h-[360px] items-center justify-center rounded-lg bg-white text-sm text-muted">Menyiapkan preview laporan...</div>
-          ) : previewError ? (
-            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 text-center">
-              <p className="font-semibold text-red-600">Preview tidak dapat dimuat</p>
-              <p className="text-sm text-muted">{previewError}</p>
-            </div>
-          ) : previewUrl ? (
-            <iframe className="h-[78vh] min-h-[420px] w-full rounded-lg border border-border bg-white" src={previewUrl} title={'Preview ' + selectedReport.title} />
-          ) : null}
-        </div>
+        {reportError ? (
+          <p className="p-5 text-sm text-rose-600">{reportError}</p>
+        ) : reportLoading ? (
+          <p className="p-5 text-sm text-muted">Menyiapkan data laporan…</p>
+        ) : reportRows.length ? (
+          <div className="max-h-[65vh] overflow-auto">
+            <table className="w-full min-w-[760px] border-collapse text-xs">
+              <thead className="sticky top-0 z-[1] bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th className="w-12 border-b border-border px-3 py-2 text-center">No.</th>
+                  {columns.map((column) => (
+                    <th className="border-b border-border px-3 py-2 text-left font-bold" key={column}>
+                      {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {reportRows.map((row, index) => (
+                  <tr className="border-b border-border last:border-0" key={index}>
+                    <td className="px-3 py-2 text-center text-muted">{index + 1}</td>
+                    {columns.map((column) => (
+                      <td className="max-w-[360px] whitespace-normal px-3 py-2 align-top" key={column}>
+                        {row[column] === null || row[column] === '' ? '—' : String(row[column])}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="p-8 text-center text-sm text-muted">Tidak ada data pada periode ini.</p>
+        )}
       </SurfaceCard>
+      {showPrintPreview ? (
+        <PrintPreview
+          title={selectedReport.title}
+          pages={[reportTable]}
+          paperSize={printPaperSize}
+          paperId="principal-report-print-preview"
+          contentFlows
+          onClose={() => setShowPrintPreview(false)}
+        />
+      ) : null}
     </section>
   );
 }

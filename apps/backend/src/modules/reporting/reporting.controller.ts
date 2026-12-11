@@ -65,6 +65,17 @@ export class ReportingController {
     return this.reportingService.getStudentReport({ classId, from, status, to });
   }
 
+  @Get('exports/:reportType/data')
+  async getReportData(
+    @Param('reportType') reportType: string,
+    @Query('date') date: string | undefined,
+    @Query('month') month: string | undefined,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+  ) {
+    return this.reportingService.getReportData({ reportType, date, month, from, to });
+  }
+
   @Get('exports/:reportType')
   async exportReport(
     @Param('reportType') reportType: string,

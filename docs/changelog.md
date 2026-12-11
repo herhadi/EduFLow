@@ -912,3 +912,5 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 ## 2026-12-10
 - Merapikan filter Laporan Sekolah menjadi toolbar ringkas dan responsif agar area preview lebih cepat terlihat.
 - Membatasi tinggi baris tabel PDF dan menyediakan ruang footer tetap untuk mencegah luapan konten yang memicu halaman kosong.
+
+- Laporan Sekolah: mengganti preview PDF tertanam dengan tabel HTML langsung di halaman dan memakai komponen PrintPreview standar EduFlow untuk cetak.
