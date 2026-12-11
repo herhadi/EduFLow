@@ -27,6 +27,9 @@ export class CounselingService {
   }
 
   async createReferral(userId: string, roles: string[], dto: CreateCounselingReferralDto) {
+    if (!roles.includes('wali_kelas')) {
+      throw new ForbiddenException('Rujukan BK hanya dapat dibuat oleh wali kelas.');
+    }
     const student = await this.prisma.student.findFirst({
       where: { id: dto.studentId, deletedAt: null, isActive: true, academicStatus: 'ACTIVE' },
       select: { id: true },
