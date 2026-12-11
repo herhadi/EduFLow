@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { getDayOfWeek, getScheduleSnapshotAtDate } from '../schedules/schedule-utils';
@@ -174,13 +174,31 @@ export class TeacherPortalService {
 
   async getMySubjects(userId: string) {
     const teacher = await this.getTeacherAccount(userId);
+    const today = this.getTodayDateOnly();
 
     return {
       data: await this.prisma.subject.findMany({
         where: {
           deletedAt: null,
           isActive: true,
-          teachers: { some: { teacherId: teacher.id } },
+          OR: [
+            { teachers: { some: { teacherId: teacher.id } } },
+            {
+              yearAssignments: {
+                some: {
+                  assignment: {
+                    teacherId: teacher.id,
+                    status: 'ACTIVE',
+                    schoolYear: {
+                      deletedAt: null,
+                      startsAt: { lte: today },
+                      endsAt: { gte: today },
+                    },
+                  },
+                },
+              },
+            },
+          ],
         },
         orderBy: { name: 'asc' },
       }),
@@ -316,6 +334,15 @@ export class TeacherPortalService {
   }
 
   private async getTeacherAccount(userId: string) {
+    const account = await this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null },
+      select: { roles: { select: { role: { select: { name: true } } } } },
+    });
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator']);
+    if ((account?.roles ?? []).some(({ role }) => systemOnlyRoles.has(role.name.trim().toLowerCase()))) {
+      throw new ForbiddenException('Root dan Super Administrator tidak dapat menggunakan layanan KBM.');
+    }
+
     const teacher = await this.prisma.teacher.findFirst({
       where: { userId, deletedAt: null, isActive: true },
       select: { id: true },

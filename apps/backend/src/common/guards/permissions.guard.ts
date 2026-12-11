@@ -26,7 +26,25 @@ export class PermissionsGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
     const grantedPermissions = new Set(request.user?.permissions ?? []);
 
-    // Root is a system-only role and must never enter the school calendar domain.
+    // Root and Super Admin are system/technical roles, not KBM actors.
+    // Enforce this at the API boundary so broad Root grants cannot bypass the separation.
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator']);
+    const isSystemOnly = (request.user?.roles ?? []).some((role) => systemOnlyRoles.has(role.trim().toLowerCase()));
+    const kbmPermissions = new Set([
+      'academic.read', 'academic.manage',
+      'schedule.read', 'schedule.manage',
+      'agenda.read', 'agenda.generate',
+      'attendance.read', 'attendance.manage',
+      'teaching-plan.read', 'teaching-plan.manage', 'teaching-plan.review',
+      'teaching_journal.read_own', 'teaching_journal.manage_own', 'teaching_journal.read_school',
+      'class_journal.read_assigned', 'class_journal.read_school', 'class_journal_note.manage_assigned',
+      'student-grade.read', 'student-grade.manage', 'student-grade.approve',
+      'student-leave.read', 'student-leave.manage', 'student-leave.review',
+      'class-status.read', 'class-status.manage',
+    ]);
+    if (isSystemOnly && requiredPermissions.some((permission) => kbmPermissions.has(permission))) {
+      throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan KBM.');
+    }
     if (requiredPermissions.includes('academic-calendar.read') && (request.user?.roles ?? []).includes('root')) {
       throw new ForbiddenException('Root tidak memiliki akses Kalender Pendidikan.');
     }
