@@ -43,6 +43,10 @@ export function StudentReportRow({
           {riskLabels[student.riskLevel]}
         </Badge>
       </div>
+      <p className="mt-2 rounded-lg border border-slate-100 bg-white/80 px-2.5 py-2 text-xs leading-5 text-slate-600 dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:text-[var(--text-soft)]">
+        <span className="font-black text-slate-800 dark:text-[var(--text)]">Alasan risiko:</span>{' '}
+        {student.riskReason}
+      </p>
 
       <div className="mt-3 flex flex-col gap-2 border-t border-blue-50 pt-3 dark:border-[var(--border)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs font-semibold text-muted">
@@ -69,9 +73,6 @@ export function StudentReportRow({
           ) : (
             <GradeDetail student={student} />
           )}
-          <p className="mt-3 rounded-lg bg-blue-50 p-2 text-xs font-black text-brand-700 dark:bg-blue-400/10 dark:text-blue-100">
-            {student.riskReason}
-          </p>
         </div>
       ) : null}
     </article>
