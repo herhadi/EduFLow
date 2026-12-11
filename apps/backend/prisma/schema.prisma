@@ -309,6 +309,9 @@ model User {
   approvedOutgoingLetters OutgoingLetter[] @relation("OutgoingLetterApprover")
   receivedIncomingLetters IncomingLetter[] @relation("IncomingLetterReceiver")
   createdSupervisionRecords SupervisionRecord[] @relation("SupervisionRecordCreator")
+  counselingReferralsCreated CounselingReferral[] @relation("CounselingReferralCreator")
+  counselingCasesAsCounselor CounselingCase[] @relation("CounselingCaseCounselor")
+  counselingNotesAuthored CounselingSessionNote[] @relation("CounselingSessionNoteAuthor")
 
   @@index([lockedUntil])
 }
@@ -876,6 +879,8 @@ model Student {
   leaveRequests    StudentLeaveRequest[]
   extracurricularEnrollments ExtracurricularEnrollment[]
   extracurricularAttendances ExtracurricularAttendance[]
+  counselingReferrals CounselingReferral[]
+  counselingCases CounselingCase[]
   createdAt        DateTime              @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime? @db.Timestamptz(3)
@@ -1530,4 +1535,70 @@ model StudentPromotionRecommendation {
   updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
   @@index([recommendation])
   @@index([decision])
+}
+
+
+enum CounselingReferralStatus {
+  OPEN
+  REVIEWED
+  CONVERTED
+  CLOSED
+}
+
+enum CounselingCaseStatus {
+  ACTIVE
+  FOLLOW_UP
+  CLOSED
+}
+
+model CounselingReferral {
+  id          String                  @id @default(uuid()) @db.Uuid
+  studentId   String                  @db.Uuid
+  createdById String                  @db.Uuid
+  reason      String
+  summary     String
+  status      CounselingReferralStatus @default(OPEN)
+  student     Student                 @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  createdBy   User                    @relation("CounselingReferralCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  case        CounselingCase?
+  createdAt   DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([studentId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdById, createdAt])
+}
+
+model CounselingCase {
+  id             String                @id @default(uuid()) @db.Uuid
+  studentId      String                @db.Uuid
+  referralId     String?               @unique @db.Uuid
+  counselorId    String                @db.Uuid
+  status         CounselingCaseStatus  @default(ACTIVE)
+  openedAt       DateTime              @default(now()) @db.Timestamptz(3)
+  closedAt       DateTime?             @db.Timestamptz(3)
+  student        Student               @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  referral       CounselingReferral?   @relation(fields: [referralId], references: [id], onDelete: SetNull)
+  counselor      User                  @relation("CounselingCaseCounselor", fields: [counselorId], references: [id], onDelete: Restrict)
+  sessionNotes   CounselingSessionNote[]
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@index([counselorId, status, updatedAt])
+  @@index([studentId, status])
+}
+
+model CounselingSessionNote {
+  id          String         @id @default(uuid()) @db.Uuid
+  caseId      String         @db.Uuid
+  authorId    String         @db.Uuid
+  sessionDate DateTime       @db.Date
+  content     String
+  case        CounselingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author      User           @relation("CounselingSessionNoteAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([caseId, sessionDate])
+  @@index([authorId, createdAt])
 }
