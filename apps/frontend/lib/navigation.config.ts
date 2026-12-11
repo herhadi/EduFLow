@@ -123,6 +123,7 @@ const homeroomNavigation: NavigationItem[] = [
     badge: 'notifications',
     children: [
       { href: '/homeroom/students', label: 'Kelas Binaan', icon: 'students' },
+      { href: '/homeroom/counseling-referrals', label: 'Rujukan BK', icon: 'heart-handshake' },
       { href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan', icon: 'grades' },
       { href: '/homeroom/journals', label: 'Jurnal Kelas', icon: 'document' },
       { href: '/homeroom/leave-requests', label: 'Izin/Sakit', icon: 'permit' },
@@ -227,6 +228,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'homeroom', href: '/homeroom/schedules', label: 'Jadwal Saya' },
   { section: 'homeroom', href: '/homeroom/attendance', label: 'Presensi' },
   { section: 'homeroom', href: '/homeroom/students', label: 'Kelas Binaan' },
+  { section: 'homeroom', href: '/homeroom/counseling-referrals', label: 'Rujukan BK' },
   { section: 'homeroom', href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan' },
   { section: 'homeroom', href: '/homeroom/journals', label: 'Jurnal Kelas' },
   { section: 'homeroom', href: '/homeroom/leave-requests', label: 'Izin/Sakit' },
