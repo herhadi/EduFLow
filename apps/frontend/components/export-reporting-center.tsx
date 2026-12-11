@@ -30,9 +30,15 @@ function timeToMinutes(value: unknown) {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-function groupReportRows(rows: ReportRow[], reportType: ReportType): Array<{ row: ReportRow; periods: number }> {
+function formatClock(value: unknown) {
+  if (typeof value !== 'string') return null;
+  const match = value.match(/^(\d{1,2}):(\d{2})/);
+  return match ? match[1].padStart(2, '0') + '.' + match[2] : null;
+}
+
+function groupReportRows(rows: ReportRow[], reportType: ReportType): Array<{ row: ReportRow; periods: number; jamMengajar: string | null }> {
   if (reportType !== 'attendance-summary' && reportType !== 'teacher-teaching') {
-    return rows.map((row) => ({ row, periods: 1 }));
+    return rows.map((row) => ({ row, periods: 1, jamMengajar: null }));
   }
   const groups: Array<{ row: ReportRow; periods: number; last: ReportRow }> = [];
   for (const row of rows) {
@@ -61,7 +67,11 @@ function groupReportRows(rows: ReportRow[], reportType: ReportType): Array<{ row
       groups.push({ row: { ...row }, periods: 1, last: row });
     }
   }
-  return groups.map(({ row, periods }) => ({ row, periods }));
+  return groups.map(({ row, periods, last }) => {
+    const start = formatClock(row.effective_starts_at);
+    const end = formatClock(last.effective_ends_at);
+    return { row, periods, jamMengajar: start && end ? start + ' - ' + end : '—' };
+  });
 }
 
 export function ExportReportingCenter() {
@@ -130,7 +140,15 @@ export function ExportReportingCenter() {
   }, [reportPath]);
 
   const groupedRows = useMemo(() => groupReportRows(reportRows, reportType), [reportRows, reportType]);
-  const columns = useMemo(() => Object.keys(reportRows[0] ?? {}).filter((column) => !['effective_period_number', 'effective_starts_at', 'effective_ends_at'].includes(column)), [reportRows]);
+  const columns = useMemo(() => {
+    const keys = Object.keys(reportRows[0] ?? {}).filter((column) =>
+      !['effective_period_number', 'effective_starts_at', 'effective_ends_at'].includes(column)
+      && !(period === 'daily' && column === 'tanggal'));
+    if (period === 'daily' && (reportType === 'attendance-summary' || reportType === 'teacher-teaching')) {
+      return ['jam_mengajar', ...keys];
+    }
+    return keys;
+  }, [reportRows, period, reportType]);
   const showPeriods = period !== 'monthly' && (reportType === 'attendance-summary' || reportType === 'teacher-teaching');
   const printPaperSize: PrintPaperSize = 'F4_LANDSCAPE';
   const reportTable = (
@@ -144,7 +162,7 @@ export function ExportReportingCenter() {
           <thead>
             <tr>
               <th className="w-10 border border-slate-400 bg-slate-100 px-2 py-2 text-center">No.</th>
-              {showPeriods ? <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-center">Jumlah JP</th> : null}
+              {showPeriods ? <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-center">Jml JP</th> : null}
               {columns.map((column) => (
                 <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-left font-bold" key={column}>
                   {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
@@ -153,13 +171,13 @@ export function ExportReportingCenter() {
             </tr>
           </thead>
           <tbody>
-            {groupedRows.map(({ row, periods }, index) => (
+            {groupedRows.map(({ row, periods, jamMengajar }, index) => (
               <tr key={index}>
                 <td className="border border-slate-300 px-2 py-1.5 text-center">{index + 1}</td>
                 {showPeriods ? <td className="border border-slate-300 px-2 py-1.5 text-center">{periods}</td> : null}
                 {columns.map((column) => (
                   <td className="break-words border border-slate-300 px-2 py-1.5 align-top" key={column}>
-                    {row[column] === null || row[column] === '' ? '—' : String(row[column])}
+                    {column === 'jam_mengajar' ? (jamMengajar ?? '—') : row[column] === null || row[column] === '' ? '—' : String(row[column])}
                   </td>
                 ))}
               </tr>
@@ -226,7 +244,7 @@ export function ExportReportingCenter() {
               </FormField>
               <FormField label="Semester">
                 <select className={compactFieldClass} disabled={optionsLoading || !semesters.length} onChange={(event) => setSemesterId(event.target.value)} value={semesterId}>
-                  {semesters.map((item) => <option key={item.id} value={item.id}>Semester {item.type === 'ODD' ? 'Ganjil' : 'Genap'} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
+                  {semesters.map((item) => <option key={item.id} value={item.id}>{item.type === 'ODD' ? 'Ganjil' : 'Genap'} ({item.startsAt.slice(0, 10)} – {item.endsAt.slice(0, 10)})</option>)}
                 </select>
               </FormField>
             </>
@@ -258,7 +276,7 @@ export function ExportReportingCenter() {
               <thead className="sticky top-0 z-[1] bg-slate-100 dark:bg-slate-800">
                 <tr>
                   <th className="w-12 border-b border-border px-3 py-2 text-center">No.</th>
-                  {showPeriods ? <th className="border-b border-border px-3 py-2 text-center">Jumlah JP</th> : null}
+                  {showPeriods ? <th className="border-b border-border px-3 py-2 text-center">Jml JP</th> : null}
                   {columns.map((column) => (
                     <th className="border-b border-border px-3 py-2 text-left font-bold" key={column}>
                       {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
@@ -267,13 +285,13 @@ export function ExportReportingCenter() {
                 </tr>
               </thead>
               <tbody>
-                {groupedRows.map(({ row, periods }, index) => (
+                {groupedRows.map(({ row, periods, jamMengajar }, index) => (
                   <tr className="border-b border-border last:border-0" key={index}>
                     <td className="px-3 py-2 text-center text-muted">{index + 1}</td>
                     {showPeriods ? <td className="px-3 py-2 text-center">{periods}</td> : null}
                     {columns.map((column) => (
                       <td className="max-w-[360px] whitespace-normal px-3 py-2 align-top" key={column}>
-                        {row[column] === null || row[column] === '' ? '—' : String(row[column])}
+                        {column === 'jam_mengajar' ? (jamMengajar ?? '—') : row[column] === null || row[column] === '' ? '—' : String(row[column])}
                       </td>
                     ))}
                   </tr>

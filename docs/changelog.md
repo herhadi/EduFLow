@@ -922,3 +922,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Memindahkan akses Unduh Excel ke PrintPreview standar dan menghapus tombol unduh terpisah pada halaman.
 - Mengganti kode semester EVEN/ODD menjadi Semester Genap/Ganjil pada pilihan periode.
 - Menyeragamkan label navigasi menjadi “Kembali ke dashboard”.
+
+- Pilihan semester cukup menampilkan label Ganjil/Genap tanpa prefix “Semester”.
+- Memperpendek judul kolom menjadi “Jml JP”.
+- Pada periode harian, menyembunyikan kolom tanggal dan menampilkan rentang jam mengajar (HH.mm - HH.mm) untuk laporan agenda.
