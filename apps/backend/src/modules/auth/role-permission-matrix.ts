@@ -17,6 +17,7 @@ export const ROLE_PERMISSION_MODULES = [
   { key: 'notifications', label: 'Notifikasi', view: ['notification.read'], write: ['notification.manage'] },
   { key: 'reporting', label: 'Pelaporan', view: ['reporting.read'], write: ['reporting.manage'] },
   { key: 'principal-supervision', label: 'Supervisi Kepala Sekolah', view: ['principal.supervision.read'], write: ['principal.supervision.manage'] },
+  { key: 'counseling', label: 'Layanan Bimbingan Konseling', view: ['counseling.referral.read_assigned', 'counseling.report.read_aggregate'], write: ['counseling.referral.create', 'counseling.case.manage_assigned'] },
   { key: 'audit', label: 'Audit', view: ['audit.read'], write: [] },
   { key: 'approvals', label: 'Persetujuan', view: [], write: ['teaching-plan.review', 'student-grade.approve', 'student-leave.review', 'correspondence.approve'] },
   { key: 'system-recovery', label: 'Pemulihan Sistem', view: [], write: ['system.recovery.manage'] },
