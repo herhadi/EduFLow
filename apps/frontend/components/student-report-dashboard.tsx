@@ -275,7 +275,7 @@ export function StudentReportDashboard() {
       {report ? (
         <>
           <div className="grid grid-cols-4 gap-2 lg:grid-cols-7">
-            <CompactSummaryStat label="Total" value={report.summary.total} />
+            <CompactSummaryStat label="Total Presensi" shortLabel="Presensi" value={report.summary.total} />
             <CompactSummaryStat label="Hadir" tone="good" value={report.summary.present} />
             <CompactSummaryStat label="Sakit" tone="warning" value={report.summary.sick} />
             <CompactSummaryStat label="Izin" value={report.summary.excused} />
