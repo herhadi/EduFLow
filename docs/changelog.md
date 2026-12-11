@@ -928,3 +928,5 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Pada periode harian, menyembunyikan kolom tanggal dan menampilkan rentang jam mengajar (HH:mm - HH:mm) untuk laporan agenda.
 
 - Standarisasi tampilan waktu menggunakan format 24 jam `HH:mm` (contoh `07:00 - 08:45`) pada laporan dan ringkasan agenda; label jumlah jam pelajaran pada tabel laporan disingkat konsisten menjadi `Jml. JP`.
+
+- Menyeragamkan tabel pemantauan jurnal KS (/principal/journals): judul kolom menjadi Jml. JP dan rentang waktu mengikuti format HH:mm - HH:mm.
