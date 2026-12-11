@@ -8,14 +8,16 @@ import { AuditService } from './audit.service';
 export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 
+  @RequirePermissions(PERMISSIONS.AUDIT_READ)
   @Get('calendar')
   getAuditCalendar(@Query('month') month: string) {
     return this.auditService.getAuditCalendar(month);
   }
 
+  @RequirePermissions(PERMISSIONS.AUDIT_READ)
   @Get('activity')
   getActivityTrail(@Req() request: RequestWithUser, @Query('date') date?: string) {
-    return this.auditService.getActivityTrail(date, (request.user.roles ?? []).includes('root'));
+    return this.auditService.getActivityTrail(date, (request.user.roles ?? []).some((role) => role.trim().toLowerCase() === 'root'));
   }
 
   @Get('login')
