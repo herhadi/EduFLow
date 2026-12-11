@@ -31,6 +31,7 @@ import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { StudentGradesModule } from './modules/student-grades/student-grades.module';
 import { StudentLeavesModule } from './modules/student-leaves/student-leaves.module';
 import { SchoolOrganizationModule } from './modules/school-organization/school-organization.module';
+import { CounselingModule } from './modules/counseling/counseling.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { WorkersModule } from './workers/workers.module';
@@ -62,6 +63,7 @@ import { WorkersModule } from './workers/workers.module';
     StudentGradesModule,
     StudentLeavesModule,
     SchoolOrganizationModule,
+    CounselingModule,
     AuditModule,
     WorkersModule,
   ],
