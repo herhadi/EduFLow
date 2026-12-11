@@ -81,6 +81,7 @@ const principalNavigation: NavigationItem[] = [
     children: [
       { href: '/principal/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
       { href: '/principal/student-reports', label: 'Monitoring Siswa', icon: 'students' },
+      { href: '/principal/counseling', label: 'Layanan BK', icon: 'heart-handshake' },
       { href: '/principal/academic-evaluation', label: 'Evaluasi Akademik', icon: 'grades' },
       { href: '/principal/review', label: 'Review Perangkat Ajar', icon: 'review' },
       { href: '/principal/reports', label: 'Laporan Sekolah', icon: 'document' },
