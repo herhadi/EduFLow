@@ -28,10 +28,10 @@ export class PermissionsGuard implements CanActivate {
 
     // Root and Super Admin are system/technical roles, not KBM actors.
     // Enforce this at the API boundary so broad Root grants cannot bypass the separation.
-    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator']);
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator', 'super administrator']);
     const isSystemOnly = (request.user?.roles ?? []).some((role) => systemOnlyRoles.has(role.trim().toLowerCase()));
     const kbmPermissions = new Set([
-      'academic.read', 'academic.manage',
+      'academic.read', 'academic.manage', 'academic.import.manage',
       'schedule.read', 'schedule.manage',
       'agenda.read', 'agenda.generate',
       'attendance.read', 'attendance.manage',
