@@ -34,7 +34,7 @@ export class CounselingService {
     if (!student) throw new NotFoundException('Siswa aktif tidak ditemukan');
 
     // A wali kelas may only refer students enrolled in their own homeroom class.
-    if (roles.includes('wali_kelas') && !roles.includes('bk')) {
+    if (roles.includes('wali_kelas')) {
       const teacher = await this.prisma.teacher.findFirst({
         where: { userId, deletedAt: null, isActive: true },
         select: { id: true },
