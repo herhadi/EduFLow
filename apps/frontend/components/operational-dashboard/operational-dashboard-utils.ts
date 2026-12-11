@@ -51,7 +51,7 @@ export function formatTimeRange(startsAt?: string | null, endsAt?: string | null
     return 'Jam belum tercatat';
   }
 
-  return `${startsAt.slice(0, 5)}-${endsAt.slice(0, 5)}`;
+  return `${startsAt.slice(0, 5)} - ${endsAt.slice(0, 5)}`;
 }
 
 export function getAgendaStatusLabel(status: string) {

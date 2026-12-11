@@ -924,5 +924,7 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menyeragamkan label navigasi menjadi “Kembali ke dashboard”.
 
 - Pilihan semester cukup menampilkan label Ganjil/Genap tanpa prefix “Semester”.
-- Memperpendek judul kolom menjadi “Jml JP”.
-- Pada periode harian, menyembunyikan kolom tanggal dan menampilkan rentang jam mengajar (HH.mm - HH.mm) untuk laporan agenda.
+- Memperpendek dan menyeragamkan judul kolom menjadi “Jml. JP”.
+- Pada periode harian, menyembunyikan kolom tanggal dan menampilkan rentang jam mengajar (HH:mm - HH:mm) untuk laporan agenda.
+
+- Standarisasi tampilan waktu menggunakan format 24 jam `HH:mm` (contoh `07:00 - 08:45`) pada laporan dan ringkasan agenda; label jumlah jam pelajaran pada tabel laporan disingkat konsisten menjadi `Jml. JP`.

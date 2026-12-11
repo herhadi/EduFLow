@@ -33,7 +33,7 @@ function timeToMinutes(value: unknown) {
 function formatClock(value: unknown) {
   if (typeof value !== 'string') return null;
   const match = value.match(/^(\d{1,2}):(\d{2})/);
-  return match ? match[1].padStart(2, '0') + '.' + match[2] : null;
+  return match ? match[1].padStart(2, "0") + ":" + match[2] : null;
 }
 
 function groupReportRows(rows: ReportRow[], reportType: ReportType): Array<{ row: ReportRow; periods: number; jamMengajar: string | null }> {
@@ -162,7 +162,7 @@ export function ExportReportingCenter() {
           <thead>
             <tr>
               <th className="w-10 border border-slate-400 bg-slate-100 px-2 py-2 text-center">No.</th>
-              {showPeriods ? <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-center">Jml JP</th> : null}
+              {showPeriods ? <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-center">Jml. JP</th> : null}
               {columns.map((column) => (
                 <th className="border border-slate-400 bg-slate-100 px-2 py-2 text-left font-bold" key={column}>
                   {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
@@ -276,7 +276,7 @@ export function ExportReportingCenter() {
               <thead className="sticky top-0 z-[1] bg-slate-100 dark:bg-slate-800">
                 <tr>
                   <th className="w-12 border-b border-border px-3 py-2 text-center">No.</th>
-                  {showPeriods ? <th className="border-b border-border px-3 py-2 text-center">Jml JP</th> : null}
+                  {showPeriods ? <th className="border-b border-border px-3 py-2 text-center">Jml. JP</th> : null}
                   {columns.map((column) => (
                     <th className="border-b border-border px-3 py-2 text-left font-bold" key={column}>
                       {column.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
