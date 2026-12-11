@@ -195,7 +195,7 @@ export function StudentReportDashboard() {
           </label>
         </div>
 
-        <div className="mt-5 grid gap-3 md:grid-cols-[minmax(7rem,0.8fr)_repeat(4,minmax(0,1fr))_minmax(10rem,12rem)]">
+        <div className="mt-5 grid gap-3 md:grid-cols-[minmax(7rem,0.8fr)_repeat(4,minmax(0,1fr))]">
           <label className="grid gap-2 text-xs font-black text-slate-700 dark:text-[var(--text-soft)]">
             Kelas
             <select
