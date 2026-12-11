@@ -233,6 +233,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'principal', href: '/principal/dashboard', label: 'Dashboard' },
   { section: 'principal', href: '/principal/kbm', label: 'KBM Hari Ini' },
   { section: 'principal', href: '/principal/student-reports', label: 'Monitoring Siswa' },
+  { section: 'principal', href: '/principal/counseling', label: 'Layanan BK' },
   { section: 'principal', href: '/principal/academic-evaluation', label: 'Evaluasi Akademik' },
   { section: 'principal', href: '/principal/teacher-performance', label: 'Performa Guru' },
   { section: 'principal', href: '/principal/review', label: 'Review Perangkat Ajar' },
