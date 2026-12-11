@@ -432,7 +432,7 @@ export class AttendanceService {
       where: { id: userId, deletedAt: null },
       select: { roles: { select: { role: { select: { name: true } } } } },
     });
-    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator']);
+    const systemOnlyRoles = new Set(['root', 'super admin', 'super_admin', 'super_administrator', 'super administrator']);
     if ((account?.roles ?? []).some(({ role }) => systemOnlyRoles.has(role.name.trim().toLowerCase()))) {
       throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan presensi KBM.');
     }
