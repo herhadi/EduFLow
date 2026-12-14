@@ -1130,6 +1130,26 @@
     padding: 0.5rem;
   }
 
+  .mobile-bottom-nav-scroll-hint {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0.35rem -0.1rem -0.1rem;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 0.85rem 0.85rem;
+    background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+    padding: 0.45rem 0.25rem 0.35rem;
+    color: var(--primary-strong);
+    font-size: 0.65rem;
+    font-weight: 800;
+    pointer-events: none;
+    box-shadow: 0 -0.5rem 0.75rem color-mix(in srgb, var(--surface-solid) 85%, transparent);
+  }
+
   .mobile-bottom-nav-menu-item {
     display: flex;
     min-width: 0;
