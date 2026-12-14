@@ -1077,6 +1077,41 @@
     line-height: 1;
   }
 
+  /* Tampilkan petunjuk scroll saat pointer masuk, tanpa menunggu wheel pertama. */
+  .mobile-bottom-nav-menu {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .mobile-bottom-nav-menu:hover,
+  .mobile-bottom-nav-menu:focus-within {
+    scrollbar-color: var(--primary) var(--surface-muted);
+  }
+
+  .mobile-bottom-nav-menu::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .mobile-bottom-nav-menu::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .mobile-bottom-nav-menu::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    background-clip: padding-box;
+    transition: background-color 160ms ease;
+  }
+
+  .mobile-bottom-nav-menu:hover::-webkit-scrollbar-thumb,
+  .mobile-bottom-nav-menu:focus-within::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--primary) 72%, var(--text-soft));
+    background-clip: padding-box;
+  }
+
   .mobile-bottom-nav-menu {
     position: absolute;
     pointer-events: auto;
