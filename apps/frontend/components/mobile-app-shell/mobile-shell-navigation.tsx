@@ -456,8 +456,25 @@ function MoreNavigationMenu({
   toneClass: string;
   onCustomize: () => void;
 }) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+
+    const updateOverflow = () => {
+      setHasOverflow(menu.scrollHeight > menu.clientHeight + 1);
+    };
+
+    updateOverflow();
+    const observer = new ResizeObserver(updateOverflow);
+    observer.observe(menu);
+    return () => observer.disconnect();
+  }, [items.length]);
+
   return (
-    <div className="mobile-bottom-nav-menu">
+    <div ref={menuRef} className="mobile-bottom-nav-menu">
       <button
         className="mb-2 w-full rounded-lg border border-blue-700 bg-blue-700 px-3 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-blue-800 dark:border-blue-600 dark:bg-blue-800 dark:hover:bg-blue-700"
         onClick={onCustomize}
@@ -496,6 +513,12 @@ function MoreNavigationMenu({
           );
         })}
       </div>
+      {hasOverflow ? (
+        <div className="mobile-bottom-nav-scroll-hint" aria-hidden="true">
+          <ChevronDown size={14} strokeWidth={2.5} />
+          <span>Gulir untuk menu lainnya</span>
+        </div>
+      ) : null}
     </div>
   );
 }
