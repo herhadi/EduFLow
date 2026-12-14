@@ -294,6 +294,16 @@ function getNavigationRoles(roles: string[] = []) {
   return new Set(roles.map(getNavigationRole).filter((role): role is UserRole => role !== null));
 }
 
+export function getOrderedRoleNames(roles: string[] = []): string[] {
+  return [...roles].filter(Boolean).sort((a, b) => {
+    const roleA = getNavigationRole(a);
+    const roleB = getNavigationRole(b);
+    const priorityA = roleA ? rolePriority.indexOf(roleA) : Number.MAX_SAFE_INTEGER;
+    const priorityB = roleB ? rolePriority.indexOf(roleB) : Number.MAX_SAFE_INTEGER;
+    return priorityA - priorityB || a.localeCompare(b);
+  });
+}
+
 export function getPrimaryRole(roles: string[] = []): UserRole {
   const navigationRoles = getNavigationRoles(roles);
   return rolePriority.find((role) => navigationRoles.has(role)) ?? 'guru';
@@ -364,7 +374,7 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
   const navigationRoles = getNavigationRoles(roles);
   const assignedRoles = rolePriority.filter((role) => navigationRoles.has(role));
   const groups: NavigationRoleGroup[] = assignedRoles.map((role) => {
-    const source = role === 'guru' && assignedRoles.includes('wali_kelas') ? homeroomNavigation : roleNavigation[role];
+    const source = roleNavigation[role];
     const items = source.flatMap((item) => item.children?.length ? item.children : [item]).map((item) =>
       item.href === getDashboardPathForRole(role)
         ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
@@ -375,10 +385,20 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
     const uniqueItems = uniqueNavigationItems(items);
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
+  // Hilangkan tujuan menu yang sama lintas role, pertahankan role dengan prioritas tertinggi.
+  const seenRoleHrefs = new Set<string>();
+  for (const group of groups) {
+    group.items = group.items.filter((item) => {
+      if (seenRoleHrefs.has(item.href)) return false;
+      seenRoleHrefs.add(item.href);
+      return true;
+    });
+  }
+  const visibleGroups = groups.filter((group) => group.items.length > 0);
   if (assignedRoles.some((role) => role !== 'root')) {
     groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }, { href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] });
   }
-  return groups;
+  return visibleGroups;
 }
 
 export function getPrimaryNavigation(roles: string[] = []) {
@@ -386,9 +406,7 @@ export function getPrimaryNavigation(roles: string[] = []) {
   const assignedRoles = rolePriority.filter((role) => navigationRoles.has(role));
   const roleSources = assignedRoles.map((role) => ({
     role,
-    items: role === 'guru' && assignedRoles.includes('wali_kelas')
-      ? homeroomNavigation
-      : roleNavigation[role],
+    items: roleNavigation[role],
   }));
   const destinationRoleCounts = new Map<string, number>();
   roleSources.forEach(({ items }) => {
