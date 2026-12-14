@@ -64,37 +64,35 @@ export function ClassJournalPrintDocument({
         </tbody>
       </table>
 
-      <table className="w-full table-fixed border-collapse text-[8pt]">
-        <colgroup>
-          <col style={{ width: '6%' }} />
-          <col style={{ width: '15%' }} />
-          <col style={{ width: '23%' }} />
-          <col style={{ width: '34%' }} />
-          <col style={{ width: '11%' }} />
-          <col style={{ width: '11%' }} />
-        </colgroup>
-        <thead>
-          <tr className="bg-slate-100">
-            {['No.', 'Waktu', 'Mata Pelajaran / Guru', 'Materi dan Kegiatan', 'Jurnal', 'Presensi'].map((label) => (
-              <th className="border border-slate-500 px-1.5 py-2 text-left font-bold" key={label}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {journal.agendas.length ? (() => {
-            const grouped = journal.agendas.reduce<Array<{ date: string; agendas: typeof journal.agendas }>>((groups, agenda) => {
-              const dateKey = agenda.date.slice(0, 10);
-              const current = groups[groups.length - 1];
-              if (current?.date === dateKey) current.agendas.push(agenda);
-              else groups.push({ date: dateKey, agendas: [agenda] });
-              return groups;
-            }, []);
-            let rowNumber = 0;
-            return grouped.map((group) => (
-              <>
-                <tr key={`date-${group.date}`} className="bg-slate-100">
-                  <td className="border border-slate-500 px-2 py-2 font-bold" colSpan={6}>{formatDate(group.date)}</td>
+      {journal.agendas.length ? (() => {
+        const grouped = journal.agendas.reduce<Array<{ date: string; agendas: typeof journal.agendas }>>((groups, agenda) => {
+          const dateKey = agenda.date.slice(0, 10);
+          const current = groups[groups.length - 1];
+          if (current?.date === dateKey) current.agendas.push(agenda);
+          else groups.push({ date: dateKey, agendas: [agenda] });
+          return groups;
+        }, []);
+        let rowNumber = 0;
+        return grouped.map((group) => (
+          <section className="mb-4" key={group.date}>
+            <h2 className="mb-1 border-b border-slate-500 pb-1 text-[9pt] font-bold">{formatDate(group.date)}</h2>
+            <table className="w-full table-fixed border-collapse text-[8pt]">
+              <colgroup>
+                <col style={{ width: '6%' }} />
+                <col style={{ width: '15%' }} />
+                <col style={{ width: '23%' }} />
+                <col style={{ width: '34%' }} />
+                <col style={{ width: '11%' }} />
+                <col style={{ width: '11%' }} />
+              </colgroup>
+              <thead>
+                <tr className="bg-slate-100">
+                  {['No.', 'Waktu', 'Mata Pelajaran / Guru', 'Materi dan Kegiatan', 'Jurnal', 'Presensi'].map((label) => (
+                    <th className="border border-slate-500 px-1.5 py-2 text-left font-bold" key={label}>{label}</th>
+                  ))}
                 </tr>
+              </thead>
+              <tbody>
                 {group.agendas.map((agenda) => {
                   rowNumber += 1;
                   const teacherName = agenda.substituteTeacher?.name ?? agenda.teacher.name;
@@ -127,13 +125,15 @@ export function ClassJournalPrintDocument({
                     </tr>
                   );
                 })}
-              </>
-            ));
-          })() : (
-            <tr><td className="border border-slate-400 px-2 py-5 text-center" colSpan={6}>Tidak ada agenda pada rentang tanggal ini.</td></tr>
-          )}
-        </tbody>
-      </table>
+              </tbody>
+            </table>
+          </section>
+        ));
+      })() : (
+        <table className="w-full border-collapse text-[8pt]">
+          <tbody><tr><td className="border border-slate-400 px-2 py-5 text-center">Tidak ada agenda pada rentang tanggal ini.</td></tr></tbody>
+        </table>
+      )}
 
       <section className="mt-5">
         <h2 className="mb-2 border-b border-slate-500 pb-1 text-[9pt] font-black uppercase">Catatan Wali Kelas</h2>
