@@ -1118,7 +1118,7 @@
     bottom: calc(100% + 0.75rem);
     z-index: 130;
     width: 12rem;
-    max-height: min(55dvh, calc(100dvh - 7.5rem));
+    max-height: min(67dvh, calc(100dvh - 7.5rem));
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
