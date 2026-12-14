@@ -27,11 +27,13 @@ function timeRange(agenda: ClassJournal['agendas'][number]) {
 export function ClassJournalPrintDocument({
   journal,
   schoolYearName,
-  date,
+  dateFrom,
+  dateTo,
 }: {
   journal: ClassJournal;
   schoolYearName: string;
-  date: string;
+  dateFrom: string;
+  dateTo: string;
 }) {
   return (
     <div className="text-[10pt] leading-snug text-slate-900">
@@ -49,32 +51,18 @@ export function ClassJournalPrintDocument({
             <td className="py-1">{schoolYearName || '—'}</td>
             <td className="w-[16%] py-1 font-semibold">Tanggal</td>
             <td className="w-[3%] py-1">:</td>
-            <td className="py-1">{formatDate(date)}</td>
+            <td className="py-1">{dateFrom === dateTo ? formatDate(dateFrom) : `${formatDate(dateFrom)} – ${formatDate(dateTo)}`}</td>
           </tr>
           <tr>
             <td className="py-1 font-semibold">Kelas / Rombel</td>
             <td className="py-1">:</td>
             <td className="py-1">{journal.class.name}</td>
-            <td className="py-1 font-semibold">Jumlah Agenda</td>
+            <td className="py-1 font-semibold">Jumlah Hari</td>
             <td className="py-1">:</td>
-            <td className="py-1">{journal.summary.totalAgendas}</td>
+            <td className="py-1">{new Set(journal.agendas.map((agenda) => agenda.date.slice(0, 10))).size}</td>
           </tr>
         </tbody>
       </table>
-
-      <div className="mb-4 grid grid-cols-4 gap-2 text-center text-[8pt]">
-        {[
-          ['Jurnal terkirim', journal.summary.submittedJournals],
-          ['Draft', journal.summary.draftJournals],
-          ['Belum diisi', journal.summary.journalsNotStarted],
-          ['Agenda selesai', journal.summary.completedAgendas],
-        ].map(([label, value]) => (
-          <div className="border border-slate-400 px-2 py-2" key={label}>
-            <p className="font-semibold">{label}</p>
-            <p className="mt-1 text-base font-black">{value}</p>
-          </div>
-        ))}
-      </div>
 
       <table className="w-full table-fixed border-collapse text-[8pt]">
         <colgroup>
@@ -93,38 +81,56 @@ export function ClassJournalPrintDocument({
           </tr>
         </thead>
         <tbody>
-          {journal.agendas.length ? journal.agendas.map((agenda, index) => {
-            const teacherName = agenda.substituteTeacher?.name ?? agenda.teacher.name;
-            const journalData = agenda.teachingJournal;
-            const details = [
-              journalData?.material ? ['Materi', journalData.material] : null,
-              journalData?.learningActivities ? ['Kegiatan', journalData.learningActivities] : null,
-              journalData?.learningOutcome ? ['Hasil', journalData.learningOutcome] : null,
-              journalData?.reflection ? ['Refleksi', journalData.reflection] : null,
-              journalData?.issueNotes ? ['Kendala', journalData.issueNotes] : null,
-            ].filter((item): item is [string, string] => Boolean(item));
-            return (
-              <tr className="align-top" key={agenda.id}>
-                <td className="border border-slate-400 px-1.5 py-2 text-center">{index + 1}</td>
-                <td className="border border-slate-400 px-1.5 py-2">
-                  <p className="font-semibold">{timeRange(agenda)}</p>
-                  {agenda.effectivePeriodNumber != null && <p>JP ke-{agenda.effectivePeriodNumber}</p>}
-                </td>
-                <td className="border border-slate-400 px-1.5 py-2">
-                  <p className="font-bold">{agenda.subject.name}</p>
-                  <p className="mt-1">{teacherName}</p>
-                </td>
-                <td className="whitespace-pre-wrap break-words border border-slate-400 px-1.5 py-2">
-                  {details.length ? details.map(([label, value]) => (
-                    <p className="mb-1 last:mb-0" key={label}><strong>{label}:</strong> {value}</p>
-                  )) : 'Belum ada rincian jurnal.'}
-                </td>
-                <td className="border border-slate-400 px-1.5 py-2">{statusLabel(agenda.journalStatus)}</td>
-                <td className="border border-slate-400 px-1.5 py-2">{attendanceLabel(agenda.attendanceState)}</td>
-              </tr>
-            );
-          }) : (
-            <tr><td className="border border-slate-400 px-2 py-5 text-center" colSpan={6}>Tidak ada agenda pada tanggal ini.</td></tr>
+          {journal.agendas.length ? (() => {
+            const grouped = journal.agendas.reduce<Array<{ date: string; agendas: typeof journal.agendas }>>((groups, agenda) => {
+              const dateKey = agenda.date.slice(0, 10);
+              const current = groups[groups.length - 1];
+              if (current?.date === dateKey) current.agendas.push(agenda);
+              else groups.push({ date: dateKey, agendas: [agenda] });
+              return groups;
+            }, []);
+            let rowNumber = 0;
+            return grouped.map((group) => (
+              <>
+                <tr key={`date-${group.date}`} className="bg-slate-100">
+                  <td className="border border-slate-500 px-2 py-2 font-bold" colSpan={6}>{formatDate(group.date)}</td>
+                </tr>
+                {group.agendas.map((agenda) => {
+                  rowNumber += 1;
+                  const teacherName = agenda.substituteTeacher?.name ?? agenda.teacher.name;
+                  const journalData = agenda.teachingJournal;
+                  const details = [
+                    journalData?.material ? ['Materi', journalData.material] : null,
+                    journalData?.learningActivities ? ['Kegiatan', journalData.learningActivities] : null,
+                    journalData?.learningOutcome ? ['Hasil', journalData.learningOutcome] : null,
+                    journalData?.reflection ? ['Refleksi', journalData.reflection] : null,
+                    journalData?.issueNotes ? ['Kendala', journalData.issueNotes] : null,
+                  ].filter((item): item is [string, string] => Boolean(item));
+                  return (
+                    <tr className="align-top" key={agenda.id}>
+                      <td className="border border-slate-400 px-1.5 py-2 text-center">{rowNumber}</td>
+                      <td className="border border-slate-400 px-1.5 py-2">
+                        <p className="font-semibold">{timeRange(agenda)}</p>
+                        {agenda.effectivePeriodNumber != null && <p>JP ke-{agenda.effectivePeriodNumber}</p>}
+                      </td>
+                      <td className="border border-slate-400 px-1.5 py-2">
+                        <p className="font-bold">{agenda.subject.name}</p>
+                        <p className="mt-1">{teacherName}</p>
+                      </td>
+                      <td className="whitespace-pre-wrap break-words border border-slate-400 px-1.5 py-2">
+                        {details.length ? details.map(([label, value]) => (
+                          <p className="mb-1 last:mb-0" key={label}><strong>{label}:</strong> {value}</p>
+                        )) : 'Belum ada rincian jurnal.'}
+                      </td>
+                      <td className="border border-slate-400 px-1.5 py-2">{statusLabel(agenda.journalStatus)}</td>
+                      <td className="border border-slate-400 px-1.5 py-2">{attendanceLabel(agenda.attendanceState)}</td>
+                    </tr>
+                  );
+                })}
+              </>
+            ));
+          })() : (
+            <tr><td className="border border-slate-400 px-2 py-5 text-center" colSpan={6}>Tidak ada agenda pada rentang tanggal ini.</td></tr>
           )}
         </tbody>
       </table>
@@ -136,7 +142,7 @@ export function ClassJournalPrintDocument({
             <p className="mb-1 text-[8pt] font-semibold">{formatDate(note.date)} · {note.authorTeacher.name}</p>
             <p className="whitespace-pre-wrap">{note.content}</p>
           </article>
-        )) : <p className="text-[9pt] italic">Belum ada catatan wali kelas pada tanggal ini.</p>}
+        )) : <p className="text-[9pt] italic">Belum ada catatan wali kelas pada rentang tanggal ini.</p>}
       </section>
 
       <div className="mt-8 grid grid-cols-2 gap-10 text-center text-[9pt]">
@@ -147,7 +153,7 @@ export function ClassJournalPrintDocument({
           <p className="font-semibold">( ........................................ )</p>
         </div>
         <div>
-          <p>{formatDate(date)}</p>
+          <p>{formatDate(dateTo)}</p>
           <p className="font-semibold">Wali Kelas</p>
           <div className="h-16" />
           <p className="font-semibold">( ........................................ )</p>
