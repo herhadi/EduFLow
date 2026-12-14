@@ -376,7 +376,7 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
   if (assignedRoles.some((role) => role !== 'root')) {
-    groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] });
+    groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }, { href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] });
   }
   return groups;
 }
@@ -433,8 +433,8 @@ export function getPrimaryNavigation(roles: string[] = []) {
 
   const canViewSchoolProfile = assignedRoles.some((role) => role !== 'root');
   const globalItems: NavigationItem[] = canViewSchoolProfile ? [{
-    href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school',
-  }, { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }] : [];
+    href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar',
+  }, { href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] : [];
 
   // Keep role sections intact: a role-specific page must not disappear just
   // because another role has a similar shared alias (e.g. inbox or profile).
