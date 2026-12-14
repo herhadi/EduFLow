@@ -380,23 +380,32 @@ export function getNavigationRoleGroups(roles: string[] = []): NavigationRoleGro
         ? { ...item, label: `Beranda ${navigationRoleLabels[role]}` }
         : item,
     );
-    // Deduplicate only inside this role. Never hide a menu because another
-    // assigned role has a similar or aliased destination.
+    // Remove duplicates within this role before merging role groups.
     const uniqueItems = uniqueNavigationItems(items);
     return { role, label: navigationRoleLabels[role], items: uniqueItems };
   }).filter((group) => group.items.length > 0);
-  // Hilangkan tujuan menu yang sama lintas role, pertahankan role dengan prioritas tertinggi.
-  const seenRoleHrefs = new Set<string>();
+  // Deduplicate shared destinations across roles, retaining the item from
+  // the highest-priority role. This also handles route aliases such as inbox.
+  const seenDestinations = new Set<string>();
   for (const group of groups) {
     group.items = group.items.filter((item) => {
-      if (seenRoleHrefs.has(item.href)) return false;
-      seenRoleHrefs.add(item.href);
+      const destination = getNavigationDestinationKey(item);
+      if (seenDestinations.has(destination)) return false;
+      seenDestinations.add(destination);
       return true;
     });
   }
+
   const visibleGroups = groups.filter((group) => group.items.length > 0);
   if (assignedRoles.some((role) => role !== 'root')) {
-    groups.push({ role: 'shared', label: 'Fitur Sekolah', items: [{ href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' }, { href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' }] });
+    visibleGroups.push({
+      role: 'shared',
+      label: 'Fitur Sekolah',
+      items: [
+        { href: '/kalender-pendidikan', label: 'Kalender Pendidikan', icon: 'calendar' },
+        { href: '/school-profile/organization-structure', label: 'Bagan Organisasi', icon: 'school' },
+      ],
+    });
   }
   return visibleGroups;
 }
