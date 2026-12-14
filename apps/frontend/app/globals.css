@@ -1077,7 +1077,6 @@
     line-height: 1;
   }
 
-  /* Tampilkan petunjuk scroll saat pointer masuk, tanpa menunggu wheel pertama. */
   .mobile-bottom-nav-menu {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
@@ -1086,7 +1085,7 @@
 
   .mobile-bottom-nav-menu:hover,
   .mobile-bottom-nav-menu:focus-within {
-    scrollbar-color: var(--primary) var(--surface-muted);
+    scrollbar-color: var(--text-soft) var(--surface-muted);
   }
 
   .mobile-bottom-nav-menu::-webkit-scrollbar {
@@ -1108,7 +1107,7 @@
 
   .mobile-bottom-nav-menu:hover::-webkit-scrollbar-thumb,
   .mobile-bottom-nav-menu:focus-within::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--primary) 72%, var(--text-soft));
+    background: var(--text-soft);
     background-clip: padding-box;
   }
 
@@ -1128,26 +1127,6 @@
     box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
     backdrop-filter: blur(18px);
     padding: 0.5rem;
-  }
-
-  .mobile-bottom-nav-scroll-hint {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    margin: 0.35rem -0.1rem -0.1rem;
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 0.85rem 0.85rem;
-    background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
-    padding: 0.45rem 0.25rem 0.35rem;
-    color: var(--primary-strong);
-    font-size: 0.65rem;
-    font-weight: 800;
-    pointer-events: none;
-    box-shadow: 0 -0.5rem 0.75rem color-mix(in srgb, var(--surface-solid) 85%, transparent);
   }
 
   .mobile-bottom-nav-menu-item {
