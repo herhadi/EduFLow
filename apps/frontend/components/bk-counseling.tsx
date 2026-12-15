@@ -82,7 +82,7 @@ export function BkCases() {
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Status gagal diperbarui.'); }
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
-  if (selected) return <div className="space-y-3">
+  if (selected) return <div className="mt-5 space-y-3">
     <Button variant="outline" onClick={() => setSelected(null)}>Kembali ke daftar</Button>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -104,8 +104,20 @@ export function BkCases() {
     </SurfaceCard>
     <div className="space-y-2">{selected.sessionNotes.map((entry) => <SurfaceCard key={entry.id}><p className="text-xs font-bold text-muted">{new Date(entry.sessionDate).toLocaleDateString('id-ID')}</p><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p></SurfaceCard>)}</div>
   </div>;
-  if (!items.length) return <EmptyState title="Belum ada kasus konseling" description="Terima rujukan untuk mulai menangani kasus." />;
-  return <div className="space-y-2">{items.map((item) => <button key={item.id} className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)]" onClick={() => void open(item.id)}>
-    <div className="flex items-center justify-between gap-3"><div><p className="font-bold">{item.student.name}</p><p className="text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} · {item._count.sessionNotes} catatan sesi</p></div><span className="text-xs font-bold">{item.status}</span></div>
-  </button>)}</div>;
+  if (!items.length) return <div className="mt-5"><EmptyState title="Belum ada kasus konseling" description="Terima rujukan untuk mulai menangani kasus." /></div>;
+  return <div className="mt-5 space-y-3">{items.map((item) => {
+    const isClosed = item.status === 'CLOSED';
+    const statusLabel = isClosed ? 'Ditutup' : item.status === 'FOLLOW_UP' ? 'Perlu tindak lanjut' : 'Dalam penanganan';
+    const statusClass = isClosed
+      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+      : item.status === 'FOLLOW_UP'
+        ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+        : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300';
+    return <button key={item.id} className={`w-full rounded-2xl border p-4 text-left transition hover:shadow-sm ${isClosed ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/15' : 'border-amber-200 bg-amber-50/30 dark:border-amber-900 dark:bg-amber-950/10'} hover:border-[var(--accent)]`} onClick={() => void open(item.id)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0"><p className="font-bold">{item.student.name}</p><p className="mt-1 text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} | {item._count.sessionNotes} catatan sesi</p></div>
+        <span className={`inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusClass}`}>{statusLabel}</span>
+      </div>
+    </button>;
+  })}</div>;
 }
