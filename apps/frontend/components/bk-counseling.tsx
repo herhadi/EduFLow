@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { CounselingCase, CounselingCaseDetail, CounselingReferral } from '../lib/api-modules/counseling-api';
 import { Button } from './ui/button';
+import { Dialog } from './ui/dialog';
 import { SurfaceCard } from './ui/card';
 import { EmptyState } from './ui/empty-state';
 import { useToast } from './ui/toast';
@@ -52,6 +53,9 @@ export function BkCases() {
   const [selected, setSelected] = useState<CounselingCaseDetail | null>(null);
   const [note, setNote] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [showReopenDialog, setShowReopenDialog] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
+  const [reopening, setReopening] = useState(false);
   const [loading, setLoading] = useState(true);
   async function load() {
     try { setItems((await api.getMyCounselingCases()).data); }
@@ -72,24 +76,32 @@ export function BkCases() {
       toast.success('Catatan konseling tersimpan.');
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Catatan gagal disimpan.'); }
   }
-  async function changeStatus(status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED') {
+  async function changeStatus(status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED', reason?: string) {
     if (!selected) return;
-    let reopenReason: string | undefined;
-    if (selected.status === 'CLOSED' && status === 'FOLLOW_UP') {
-      const enteredReason = window.prompt('Tuliskan alasan membuka kembali kasus (minimal 5 karakter):');
-      if (enteredReason === null) return;
-      reopenReason = enteredReason.trim();
-      if (reopenReason.length < 5) {
-        toast.error('Alasan membuka kembali kasus minimal 5 karakter.');
-        return;
-      }
-    }
     try {
-      await api.updateCounselingCase(selected.id, status, reopenReason);
+      await api.updateCounselingCase(selected.id, status, reason);
+      if (status === 'FOLLOW_UP' && selected.status === 'CLOSED') {
+        setShowReopenDialog(false);
+        setReopenReason('');
+      }
       await open(selected.id);
       await load();
       toast.success('Status kasus diperbarui.');
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Status gagal diperbarui.'); }
+  }
+
+  async function confirmReopen() {
+    const reason = reopenReason.trim();
+    if (reason.length < 5) {
+      toast.error('Alasan membuka kembali kasus minimal 5 karakter.');
+      return;
+    }
+    setReopening(true);
+    try {
+      await changeStatus('FOLLOW_UP', reason);
+    } finally {
+      setReopening(false);
+    }
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   if (selected) return <div className="mt-5 space-y-3">
@@ -98,7 +110,7 @@ export function BkCases() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-lg font-black">{selected.student.name}</h2><p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p></div>
         {selected.status === 'CLOSED' ? (
-          <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Buka kembali kasus</Button>
+          <Button variant="outline" onClick={() => setShowReopenDialog(true)}>Buka kembali kasus</Button>
         ) : (
           <div className="flex flex-wrap gap-2">
             {selected.status !== 'FOLLOW_UP' ? <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Tindak lanjut</Button> : null}
@@ -107,6 +119,47 @@ export function BkCases() {
         )}
       </div>
     </SurfaceCard>
+    <Dialog
+      className="max-w-xl"
+      description="Kasus yang telah ditutup akan diaktifkan kembali dengan status Perlu Tindak Lanjut."
+      onClose={() => { if (!reopening) { setShowReopenDialog(false); setReopenReason(''); } }}
+      open={showReopenDialog}
+      title="Buka Kembali Kasus"
+    >
+      <div className="space-y-4">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
+          <p className="text-sm font-bold text-amber-900 dark:text-amber-200">Perhatian</p>
+          <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">Kasus ini sebelumnya sudah ditutup. Pastikan ada alasan yang jelas sebelum melanjutkan penanganan kembali.</p>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] p-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-black text-blue-700 dark:bg-blue-950 dark:text-blue-300">BK</div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold">{selected.student.name}</p>
+            <p className="text-xs text-muted">Status saat ini: Ditutup · Status setelah dibuka: Perlu Tindak Lanjut</p>
+          </div>
+        </div>
+        <label className="block text-sm font-bold" htmlFor="bk-reopen-reason">Alasan membuka kembali <span className="text-red-600">*</span></label>
+        <textarea
+          autoFocus
+          className="min-h-32 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-2.5 text-sm text-ink outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          id="bk-reopen-reason"
+          maxLength={1000}
+          onChange={(event) => setReopenReason(event.target.value)}
+          placeholder="Jelaskan kondisi atau perkembangan yang membuat kasus perlu ditangani kembali..."
+          value={reopenReason}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span>Minimal 5 karakter. Alasan akan tersimpan dalam riwayat aktivitas.</span>
+          <span>{reopenReason.length}/1000</span>
+        </div>
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--border)] pt-3 sm:flex-row sm:justify-end">
+          <Button variant="outline" disabled={reopening} onClick={() => { setShowReopenDialog(false); setReopenReason(''); }}>Batal</Button>
+          <Button variant="success" disabled={reopening || reopenReason.trim().length < 5} onClick={() => void confirmReopen()}>
+            {reopening ? 'Membuka kembali...' : 'Konfirmasi Buka Kembali'}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
     <SurfaceCard>
       <h3 className="font-bold">Catatan sesi konseling</h3>
       <p className="mt-1 text-xs text-muted">Catatan ini hanya dapat dibaca konselor yang menangani kasus.</p>

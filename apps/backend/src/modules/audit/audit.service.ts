@@ -244,6 +244,7 @@ export class AuditService {
       'schedule.deleted': 'Jadwal dihapus',
       'agenda.generated': 'Agenda harian dibuat',
       'user.username.updated': 'Nama pengguna akun diperbarui',
+      'counseling.case.updated': 'Status kasus Bimbingan Konseling diperbarui',
       'notification.retry': 'Pengiriman notifikasi dicoba ulang',
       'teaching-plan.approved': 'Rencana Mengajar disetujui',
       'teaching-plan.revision-requested': 'Rencana Mengajar diminta untuk diperbaiki',
@@ -264,7 +265,7 @@ export class AuditService {
 
   private friendlyEntity(value: string) {
     const labels: Record<string, string> = {
-      TeachingPlan: 'Rencana Mengajar', TeachingJournal: 'Jurnal Mengajar',
+      TeachingPlan: 'Rencana Mengajar', TeachingJournal: 'Jurnal Mengajar', CounselingCase: 'Kasus Bimbingan Konseling',
       ClassJournalNote: 'Catatan Jurnal Kelas', Attendance: 'Presensi',
       Schedule: 'Jadwal Pelajaran', Student: 'Peserta Didik', Teacher: 'Guru',
       User: 'Akun Pengguna', SchoolYear: 'Tahun Ajaran', Semester: 'Semester',

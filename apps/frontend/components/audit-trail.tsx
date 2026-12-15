@@ -532,6 +532,9 @@ function getDeviceLabel(userAgent?: string | null) {
 }
 
 function ActivityCard({ activity, showLine, lineClassName }: { activity: ActivityTrailItem; showLine: boolean; lineClassName: string }) {
+  const counselingChange = activity.source === 'audit' && activity.entityType === 'CounselingCase'
+    ? activity.metadata as { before?: { status?: string }; after?: { status?: string; reopenReason?: string } } | undefined
+    : undefined;
   if (activity.source === 'notification' && activity.notification) {
     return <NotificationActivityCard activity={activity} showLine={showLine} lineClassName={lineClassName} />;
   }
@@ -551,6 +554,21 @@ function ActivityCard({ activity, showLine, lineClassName }: { activity: Activit
           <p className="mt-1 text-sm text-muted">
             {friendlyEntity(activity.entityType)}
           </p>
+          {counselingChange ? (
+            <details className="mt-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs dark:border-blue-900 dark:bg-blue-950/20">
+              <summary className="cursor-pointer font-bold text-blue-800 dark:text-blue-300">Lihat detail perubahan status</summary>
+              <div className="mt-2 space-y-1.5 text-slate-700 dark:text-slate-200">
+                <p>Status sebelumnya: <span className="font-semibold">{counselingStatusLabel(counselingChange.before?.status)}</span></p>
+                <p>Status setelahnya: <span className="font-semibold">{counselingStatusLabel(counselingChange.after?.status)}</span></p>
+                {counselingChange.after?.reopenReason ? (
+                  <div className="border-t border-blue-200 pt-2 dark:border-blue-900">
+                    <p className="font-bold">Alasan dibuka kembali</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words">{counselingChange.after.reopenReason}</p>
+                  </div>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
           {activity.actor ? (
             <p className="mt-1 text-xs text-slate-500">
               Dilakukan oleh{' '}
@@ -657,4 +675,13 @@ function formatTime(value: string) {
     minute: '2-digit',
     timeZone: 'Asia/Jakarta',
   }).format(new Date(value));
+}
+
+function counselingStatusLabel(status?: string) {
+  const labels: Record<string, string> = {
+    ACTIVE: 'Dalam Penanganan',
+    FOLLOW_UP: 'Perlu Tindak Lanjut',
+    CLOSED: 'Ditutup',
+  };
+  return status ? labels[status] ?? status : 'Tidak tersedia';
 }
