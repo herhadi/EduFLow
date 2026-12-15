@@ -456,8 +456,18 @@ function MoreNavigationMenu({
   toneClass: string;
   onCustomize: () => void;
 }) {
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    const activeItem = menu?.querySelector<HTMLElement>('[data-active-menu-item="true"]');
+    if (!menu || !activeItem) return;
+    const targetTop = activeItem.offsetTop - menu.offsetTop - (menu.clientHeight - activeItem.clientHeight) / 2;
+    menu.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+  }, [pathname, items]);
+
   return (
-    <div className="mobile-bottom-nav-menu">
+    <div className="mobile-bottom-nav-menu" ref={menuRef}>
       <button
         className="mb-2 w-full rounded-lg border border-blue-700 bg-blue-700 px-3 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-blue-800 dark:border-blue-600 dark:bg-blue-800 dark:hover:bg-blue-700"
         onClick={onCustomize}
@@ -482,6 +492,7 @@ function MoreNavigationMenu({
                 itemToneClass,
                 active && 'mobile-bottom-nav-menu-item-active'
               )}
+              data-active-menu-item={active ? 'true' : undefined}
               href={child.href}
               key={child.href}
             >

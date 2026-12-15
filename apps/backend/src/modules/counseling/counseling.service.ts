@@ -146,6 +146,13 @@ export class CounselingService {
       where: { id, counselorId }, select: { id: true, status: true },
     });
     if (!existing) throw new NotFoundException('Kasus konseling tidak ditemukan atau bukan kewenangan Anda');
+    const isReopening = existing.status === CounselingCaseStatus.CLOSED && dto.status === CounselingCaseStatus.FOLLOW_UP;
+    if (existing.status === CounselingCaseStatus.CLOSED && dto.status === CounselingCaseStatus.ACTIVE) {
+      throw new ForbiddenException('Kasus yang sudah ditutup hanya dapat dibuka kembali ke status tindak lanjut.');
+    }
+    if (isReopening && !dto.reopenReason?.trim()) {
+      throw new ForbiddenException('Alasan membuka kembali kasus wajib diisi.');
+    }
     const updated = await this.prisma.counselingCase.update({
       where: { id },
       data: {
@@ -156,7 +163,7 @@ export class CounselingService {
     });
     await this.audit.record({
       userId: counselorId, action: 'counseling.case.updated', entityType: 'CounselingCase',
-      entityId: id, before: existing, after: updated,
+      entityId: id, before: existing, after: { ...updated, ...(isReopening ? { reopenReason: dto.reopenReason?.trim() } : {}) },
     });
     return { data: updated, message: 'Status kasus konseling diperbarui.' };
   }

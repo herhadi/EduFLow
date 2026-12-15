@@ -33,7 +33,10 @@ export const counselingApi = {
   getCounselingCase: (id: string) => request<{ data: CounselingCaseDetail }>(`/counseling/cases/${id}`),
   addCounselingSessionNote: (id: string, payload: { sessionDate: string; content: string }) =>
     request<{ data: { id: string } }>(`/counseling/cases/${id}/notes`, { method: 'POST', body: JSON.stringify(payload) }),
-  updateCounselingCase: (id: string, status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED') =>
-    request<{ data: { id: string } }>(`/counseling/cases/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  updateCounselingCase: (id: string, status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED', reopenReason?: string) =>
+    request<{ data: { id: string } }>('/counseling/cases/' + id, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, ...(reopenReason ? { reopenReason } : {}) }),
+    }),
   getCounselingAggregate: () => request<{ data: { referrals: number; activeCases: number; followUpCases: number; closedCases: number } }>('/counseling/aggregate'),
 };

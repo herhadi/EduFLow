@@ -74,8 +74,18 @@ export function BkCases() {
   }
   async function changeStatus(status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED') {
     if (!selected) return;
+    let reopenReason: string | undefined;
+    if (selected.status === 'CLOSED' && status === 'FOLLOW_UP') {
+      const enteredReason = window.prompt('Tuliskan alasan membuka kembali kasus (minimal 5 karakter):');
+      if (enteredReason === null) return;
+      reopenReason = enteredReason.trim();
+      if (reopenReason.length < 5) {
+        toast.error('Alasan membuka kembali kasus minimal 5 karakter.');
+        return;
+      }
+    }
     try {
-      await api.updateCounselingCase(selected.id, status);
+      await api.updateCounselingCase(selected.id, status, reopenReason);
       await open(selected.id);
       await load();
       toast.success('Status kasus diperbarui.');
@@ -87,10 +97,14 @@ export function BkCases() {
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-lg font-black">{selected.student.name}</h2><p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p></div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Tindak lanjut</Button>
-          <Button variant="outline" onClick={() => void changeStatus('CLOSED')}>Tutup kasus</Button>
-        </div>
+        {selected.status === 'CLOSED' ? (
+          <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Buka kembali kasus</Button>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {selected.status !== 'FOLLOW_UP' ? <Button variant="outline" onClick={() => void changeStatus('FOLLOW_UP')}>Tindak lanjut</Button> : null}
+            <Button variant="outline" onClick={() => void changeStatus('CLOSED')}>Tutup kasus</Button>
+          </div>
+        )}
       </div>
     </SurfaceCard>
     <SurfaceCard>
