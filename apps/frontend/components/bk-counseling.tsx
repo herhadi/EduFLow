@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import type { CounselingCase, CounselingCaseDetail, CounselingReferral } from '../lib/api-modules/counseling-api';
+import type { CounselingCase, CounselingCaseDetail, CounselingCaseHistoryItem, CounselingReferral } from '../lib/api-modules/counseling-api';
 import { Button } from './ui/button';
 import { Dialog } from './ui/dialog';
 import { SurfaceCard } from './ui/card';
@@ -51,6 +51,7 @@ export function BkCases() {
   const toast = useToast();
   const [items, setItems] = useState<CounselingCase[]>([]);
   const [selected, setSelected] = useState<CounselingCaseDetail | null>(null);
+  const [history, setHistory] = useState<CounselingCaseHistoryItem[]>([]);
   const [note, setNote] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
   const [showReopenDialog, setShowReopenDialog] = useState(false);
@@ -64,8 +65,11 @@ export function BkCases() {
   }
   useEffect(() => { void load(); }, []);
   async function open(id: string) {
-    try { setSelected((await api.getCounselingCase(id)).data); }
-    catch (error) { toast.error(error instanceof Error ? error.message : 'Detail kasus gagal dimuat.'); }
+    try {
+      const [detail, timeline] = await Promise.all([api.getCounselingCase(id), api.getCounselingCaseHistory(id)]);
+      setSelected(detail.data);
+      setHistory(timeline.data);
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Detail kasus gagal dimuat.'); }
   }
   async function saveNote() {
     if (!selected || !note.trim()) return;
@@ -160,6 +164,28 @@ export function BkCases() {
         </div>
       </div>
     </Dialog>
+    <SurfaceCard>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><h3 className="font-bold">Riwayat Kasus</h3><p className="mt-1 text-xs text-muted">Jejak perubahan status kasus ini.</p></div>
+        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-muted">{history.length} aktivitas</span>
+      </div>
+      {history.length ? <ol className="mt-4 space-y-4">{history.map((entry, index) => (
+        <li key={entry.id} className="relative flex gap-3">
+          <div className="flex w-5 shrink-0 flex-col items-center">
+            <span className={'mt-1 size-2.5 rounded-full ' + (entry.toStatus === 'CLOSED' ? 'bg-emerald-500' : entry.toStatus === 'FOLLOW_UP' ? 'bg-amber-500' : 'bg-blue-500')} />
+            {index < history.length - 1 ? <span className="mt-1 w-px flex-1 bg-[var(--border)]" /> : null}
+          </div>
+          <div className="min-w-0 flex-1 pb-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="text-sm font-semibold">{entry.action === 'counseling.case.opened' ? 'Kasus mulai ditangani' : entry.fromStatusLabel && entry.toStatusLabel ? 'Status: ' + entry.fromStatusLabel + ' → ' + entry.toStatusLabel : 'Aktivitas kasus'}</p>
+              <time className="text-xs text-muted">{new Date(entry.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+            </div>
+            <p className="mt-1 text-xs text-muted">Oleh {entry.actor}</p>
+            {entry.reason ? <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200"><span className="font-semibold">Alasan:</span> {entry.reason}</div> : null}
+          </div>
+        </li>
+      ))}</ol> : <p className="mt-4 rounded-lg bg-[var(--surface-muted)] px-3 py-3 text-sm text-muted">Belum ada riwayat perubahan untuk kasus ini.</p>}
+    </SurfaceCard>
     <SurfaceCard>
       <h3 className="font-bold">Catatan sesi konseling</h3>
       <p className="mt-1 text-xs text-muted">Catatan ini hanya dapat dibaca konselor yang menangani kasus.</p>

@@ -120,6 +120,31 @@ export class CounselingService {
     return { data: counselingCase };
   }
 
+  async getCaseHistory(id: string, counselorId: string) {
+    const ownCase = await this.prisma.counselingCase.findFirst({ where: { id, counselorId }, select: { id: true } });
+    if (!ownCase) throw new NotFoundException('Kasus konseling tidak ditemukan atau bukan kewenangan Anda');
+    const logs = await this.prisma.auditLog.findMany({
+      where: { entityType: 'CounselingCase', entityId: id }, orderBy: { createdAt: 'asc' },
+      select: { id: true, userId: true, action: true, before: true, after: true, createdAt: true },
+    });
+    const ids = [...new Set(logs.map((log) => log.userId).filter((v): v is string => Boolean(v)))];
+    const users = ids.length ? await this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
+    const names = new Map(users.map((user) => [user.id, user.name]));
+    const labels: Record<string, string> = { ACTIVE: 'Dalam penanganan', FOLLOW_UP: 'Perlu tindak lanjut', CLOSED: 'Ditutup' };
+    return { data: logs.map((log) => {
+      const before = log.before && typeof log.before === 'object' && !Array.isArray(log.before) ? log.before as Record<string, unknown> : {};
+      const after = log.after && typeof log.after === 'object' && !Array.isArray(log.after) ? log.after as Record<string, unknown> : {};
+      const fromStatus = typeof before.status === 'string' ? before.status : null;
+      const toStatus = typeof after.status === 'string' ? after.status : log.action === 'counseling.case.opened' ? 'ACTIVE' : null;
+      return { id: log.id, action: log.action, createdAt: log.createdAt,
+        actor: log.userId ? names.get(log.userId) ?? 'Pengguna' : 'Sistem',
+        fromStatus, toStatus,
+        fromStatusLabel: fromStatus ? labels[fromStatus] ?? fromStatus : null,
+        toStatusLabel: toStatus ? labels[toStatus] ?? toStatus : null,
+        reason: typeof after.reopenReason === 'string' ? after.reopenReason : null };
+    }) };
+  }
+
   async addSessionNote(id: string, counselorId: string, dto: CreateCounselingNoteDto) {
     const counselingCase = await this.prisma.counselingCase.findFirst({
       where: { id, counselorId, status: { not: CounselingCaseStatus.CLOSED } },

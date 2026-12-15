@@ -41,6 +41,12 @@ export class CounselingController {
     return this.counseling.getCase(id, req.user.id);
   }
 
+  @Get('cases/:id/history')
+  @RequirePermissions(PERMISSIONS.COUNSELING_CASE_MANAGE_ASSIGNED)
+  getCaseHistory(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.counseling.getCaseHistory(id, req.user.id);
+  }
+
   @Post('cases/:id/notes')
   @RequirePermissions(PERMISSIONS.COUNSELING_CASE_MANAGE_ASSIGNED)
   addSessionNote(@Param('id') id: string, @Req() req: RequestWithUser, @Body() dto: CreateCounselingNoteDto) {

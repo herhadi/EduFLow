@@ -17,6 +17,11 @@ export interface CounselingCase {
   student: { id: string; name: string; nis: string | null };
   _count: { sessionNotes: number };
 }
+export interface CounselingCaseHistoryItem {
+  id: string; action: string; createdAt: string; actor: string;
+  fromStatus: string | null; toStatus: string | null;
+  fromStatusLabel: string | null; toStatusLabel: string | null; reason: string | null;
+}
 export interface CounselingCaseDetail extends CounselingCase {
   closedAt: string | null;
   sessionNotes: Array<{ id: string; sessionDate: string; content: string; createdAt: string }>;
@@ -31,6 +36,7 @@ export const counselingApi = {
   convertCounselingReferral: (id: string) => request<{ data: { id: string } }>(`/counseling/referrals/${id}/convert`, { method: 'POST' }),
   getMyCounselingCases: () => request<{ data: CounselingCase[] }>('/counseling/cases'),
   getCounselingCase: (id: string) => request<{ data: CounselingCaseDetail }>(`/counseling/cases/${id}`),
+  getCounselingCaseHistory: (id: string) => request<{ data: CounselingCaseHistoryItem[] }>('/counseling/cases/' + id + '/history'),
   addCounselingSessionNote: (id: string, payload: { sessionDate: string; content: string }) =>
     request<{ data: { id: string } }>(`/counseling/cases/${id}/notes`, { method: 'POST', body: JSON.stringify(payload) }),
   updateCounselingCase: (id: string, status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED', reopenReason?: string) =>
