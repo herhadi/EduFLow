@@ -52,6 +52,7 @@ export function BkCases() {
   const [items, setItems] = useState<CounselingCase[]>([]);
   const [selected, setSelected] = useState<CounselingCaseDetail | null>(null);
   const [history, setHistory] = useState<CounselingCaseHistoryItem[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const [note, setNote] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
   const [showReopenDialog, setShowReopenDialog] = useState(false);
@@ -69,6 +70,7 @@ export function BkCases() {
       const [detail, timeline] = await Promise.all([api.getCounselingCase(id), api.getCounselingCaseHistory(id)]);
       setSelected(detail.data);
       setHistory(timeline.data);
+      setShowHistory(false);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Detail kasus gagal dimuat.'); }
   }
   async function saveNote() {
@@ -109,7 +111,9 @@ export function BkCases() {
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   if (selected) return <div className="mt-5 space-y-3">
-    <Button variant="outline" onClick={() => setSelected(null)}>Kembali ke daftar</Button>
+    <div className="flex justify-end">
+      <Button variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>Kembali ke daftar</Button>
+    </div>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-lg font-black">{selected.student.name}</h2><p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p></div>
@@ -167,9 +171,14 @@ export function BkCases() {
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h3 className="font-bold">Riwayat Kasus</h3><p className="mt-1 text-xs text-muted">Jejak perubahan status kasus ini.</p></div>
-        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-muted">{history.length} aktivitas</span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-muted">{history.length} aktivitas</span>
+          <Button size="sm" variant="outline" onClick={() => setShowHistory((value) => !value)}>
+            {showHistory ? 'Tutup riwayat' : 'Buka riwayat'}
+          </Button>
+        </div>
       </div>
-      {history.length ? <ol className="mt-4 space-y-4">{history.map((entry, index) => (
+      {showHistory ? (history.length ? <ol className="mt-4 space-y-4">{history.map((entry, index) => (
         <li key={entry.id} className="relative flex gap-3">
           <div className="flex w-5 shrink-0 flex-col items-center">
             <span className={'mt-1 size-2.5 rounded-full ' + (entry.toStatus === 'CLOSED' ? 'bg-emerald-500' : entry.toStatus === 'FOLLOW_UP' ? 'bg-amber-500' : 'bg-blue-500')} />
@@ -184,7 +193,7 @@ export function BkCases() {
             {entry.reason ? <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200"><span className="font-semibold">Alasan:</span> {entry.reason}</div> : null}
           </div>
         </li>
-      ))}</ol> : <p className="mt-4 rounded-lg bg-[var(--surface-muted)] px-3 py-3 text-sm text-muted">Belum ada riwayat perubahan untuk kasus ini.</p>}
+      ))}</ol> : <p className="mt-4 rounded-lg bg-[var(--surface-muted)] px-3 py-3 text-sm text-muted">Belum ada riwayat perubahan untuk kasus ini.</p>) : null}
     </SurfaceCard>
     <SurfaceCard>
       <h3 className="font-bold">Catatan sesi konseling</h3>
