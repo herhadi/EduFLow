@@ -53,6 +53,8 @@ export function BkCases() {
   const [selected, setSelected] = useState<CounselingCaseDetail | null>(null);
   const [history, setHistory] = useState<CounselingCaseHistoryItem[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [caseFilter, setCaseFilter] = useState<'ALL' | 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED'>('ALL');
+  const [caseSearch, setCaseSearch] = useState('');
   const [note, setNote] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
   const [showReopenDialog, setShowReopenDialog] = useState(false);
@@ -111,8 +113,12 @@ export function BkCases() {
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   if (selected) return <div className="mt-5 space-y-3">
-    <div className="flex justify-end">
-      <Button variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>Kembali ke daftar</Button>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Penanganan kasus <span className="mx-1">/</span> <span className="text-ink">Detail siswa</span></p>
+        <p className="mt-0.5 truncate text-sm font-bold">{selected.student.name}</p>
+      </div>
+      <Button size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Kembali ke daftar</Button>
     </div>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -206,20 +212,65 @@ export function BkCases() {
     </SurfaceCard>
     <div className="space-y-2">{selected.sessionNotes.map((entry) => <SurfaceCard key={entry.id}><p className="text-xs font-bold text-muted">{new Date(entry.sessionDate).toLocaleDateString('id-ID')}</p><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p></SurfaceCard>)}</div>
   </div>;
-  if (!items.length) return <div className="mt-5"><EmptyState title="Belum ada kasus konseling" description="Terima rujukan untuk mulai menangani kasus." /></div>;
-  return <div className="mt-5 space-y-3">{items.map((item) => {
-    const isClosed = item.status === 'CLOSED';
-    const statusLabel = isClosed ? 'Ditutup' : item.status === 'FOLLOW_UP' ? 'Perlu tindak lanjut' : 'Dalam penanganan';
-    const statusClass = isClosed
-      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-      : item.status === 'FOLLOW_UP'
-        ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
-        : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300';
-    return <button key={item.id} className={`w-full rounded-2xl border p-4 text-left transition hover:shadow-sm ${isClosed ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/15' : 'border-amber-200 bg-amber-50/30 dark:border-amber-900 dark:bg-amber-950/10'} hover:border-[var(--accent)]`} onClick={() => void open(item.id)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0"><p className="font-bold">{item.student.name}</p><p className="mt-1 text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} | {item._count.sessionNotes} catatan sesi</p></div>
-        <span className={`inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusClass}`}>{statusLabel}</span>
+  const counts = {
+    ALL: items.length,
+    ACTIVE: items.filter((item) => item.status === 'ACTIVE').length,
+    FOLLOW_UP: items.filter((item) => item.status === 'FOLLOW_UP').length,
+    CLOSED: items.filter((item) => item.status === 'CLOSED').length,
+  };
+  const filteredItems = items.filter((item) => {
+    const matchesStatus = caseFilter === 'ALL' || item.status === caseFilter;
+    const query = caseSearch.trim().toLocaleLowerCase('id-ID');
+    const matchesSearch = !query || item.student.name.toLocaleLowerCase('id-ID').includes(query) || (item.student.nis ?? '').toLocaleLowerCase('id-ID').includes(query);
+    return matchesStatus && matchesSearch;
+  });
+  const filters: Array<{ id: typeof caseFilter; label: string }> = [
+    { id: 'ALL', label: 'Semua' }, { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut' },
+    { id: 'ACTIVE', label: 'Dalam penanganan' }, { id: 'CLOSED', label: 'Ditutup' },
+  ];
+  return <div className="mt-5 space-y-4">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><p className="text-xs text-muted">Semua kasus</p><p className="mt-1 text-2xl font-black tabular-nums">{counts.ALL}</p></div>
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20"><p className="text-xs text-amber-800 dark:text-amber-300">Perlu tindak lanjut</p><p className="mt-1 text-2xl font-black tabular-nums text-amber-900 dark:text-amber-200">{counts.FOLLOW_UP}</p></div>
+      <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-blue-950/20"><p className="text-xs text-blue-800 dark:text-blue-300">Dalam penanganan</p><p className="mt-1 text-2xl font-black tabular-nums text-blue-900 dark:text-blue-200">{counts.ACTIVE}</p></div>
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/20"><p className="text-xs text-emerald-800 dark:text-emerald-300">Ditutup</p><p className="mt-1 text-2xl font-black tabular-nums text-emerald-900 dark:text-emerald-200">{counts.CLOSED}</p></div>
+    </div>
+    <SurfaceCard>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 className="font-bold">Daftar kasus</h2><p className="mt-0.5 text-xs text-muted">Pilih status untuk menyaring kasus, lalu buka salah satu siswa untuk melihat detail.</p></div>
+          <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-muted">{filteredItems.length} dari {items.length}</span>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status kasus">
+          {filters.map((filter) => {
+            const active = caseFilter === filter.id;
+            return <button key={filter.id} type="button" aria-pressed={active} onClick={() => setCaseFilter(filter.id)}
+              className={'min-h-9 rounded-xl border px-3 py-2 text-xs font-bold transition ' + (active ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm' : 'border-[var(--border)] bg-[var(--surface)] text-muted hover:border-[var(--accent)] hover:text-ink')}>
+              {filter.label}<span className={'ml-1.5 tabular-nums ' + (active ? 'text-white/80' : 'text-muted')}>{counts[filter.id]}</span>
+            </button>;
+          })}
+        </div>
+        <label className="relative block">
+          <span className="sr-only">Cari nama atau NIS siswa</span><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">⌕</span>
+          <input value={caseSearch} onChange={(event) => setCaseSearch(event.target.value)} placeholder="Cari nama atau NIS siswa…" className="min-h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15" />
+        </label>
       </div>
-    </button>;
-  })}</div>;
+    </SurfaceCard>
+    {filteredItems.length ? <div className="space-y-2">
+      {filteredItems.map((item) => {
+        const isClosed = item.status === 'CLOSED';
+        const isFollowUp = item.status === 'FOLLOW_UP';
+        const statusLabel = isClosed ? 'Ditutup' : isFollowUp ? 'Perlu tindak lanjut' : 'Dalam penanganan';
+        const statusClass = isClosed ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : isFollowUp ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300' : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300';
+        const avatarClass = isClosed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : isFollowUp ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300';
+        return <button key={item.id} type="button" className="group w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]" onClick={() => void open(item.id)}>
+          <div className="flex items-center gap-3">
+            <div className={'grid size-10 shrink-0 place-items-center rounded-full text-sm font-black ' + avatarClass}>{item.student.name.trim().charAt(0).toUpperCase()}</div>
+            <div className="min-w-0 flex-1"><p className="truncate font-bold">{item.student.name}</p><p className="mt-0.5 text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} <span className="mx-1">·</span> {item._count.sessionNotes} catatan sesi</p></div>
+            <div className="flex shrink-0 flex-col items-end gap-2"><span className={'inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ' + statusClass}>{statusLabel}</span><span className="text-xs font-semibold text-[var(--accent)] group-hover:translate-x-0.5">Lihat detail →</span></div>
+          </div>
+        </button>;
+      })}
+    </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah filter status atau kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
+  </div>;
 }
