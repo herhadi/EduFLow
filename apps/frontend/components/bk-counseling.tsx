@@ -227,27 +227,24 @@ export function BkCases() {
     { id: 'ALL', label: 'Semua' }, { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut' },
     { id: 'ACTIVE', label: 'Dalam penanganan' }, { id: 'CLOSED', label: 'Ditutup' },
   ];
+  const summaryCards: Array<{ id: typeof caseFilter; label: string; count: number; className: string; activeClass: string }> = [
+    { id: 'ALL', label: 'Semua kasus', count: counts.ALL, className: 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]', activeClass: 'border-[var(--primary)] bg-[var(--primary-soft)] ring-2 ring-[var(--primary)]/25' },
+    { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut', count: counts.FOLLOW_UP, className: 'border-amber-200 bg-amber-50/70 text-amber-900 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200', activeClass: 'border-amber-500 ring-2 ring-amber-400/30' },
+    { id: 'ACTIVE', label: 'Dalam penanganan', count: counts.ACTIVE, className: 'border-blue-200 bg-blue-50/70 text-blue-900 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-200', activeClass: 'border-blue-500 ring-2 ring-blue-400/30' },
+    { id: 'CLOSED', label: 'Ditutup', count: counts.CLOSED, className: 'border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200', activeClass: 'border-emerald-500 ring-2 ring-emerald-400/30' },
+  ];
   const listPanel = <div className="flex flex-col gap-4 lg:h-full lg:min-h-0">
-    <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><p className="text-xs text-muted">Semua kasus</p><p className="mt-1 text-2xl font-black tabular-nums">{counts.ALL}</p></div>
-      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20"><p className="text-xs text-amber-800 dark:text-amber-300">Perlu tindak lanjut</p><p className="mt-1 text-2xl font-black tabular-nums text-amber-900 dark:text-amber-200">{counts.FOLLOW_UP}</p></div>
-      <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-blue-950/20"><p className="text-xs text-blue-800 dark:text-blue-300">Dalam penanganan</p><p className="mt-1 text-2xl font-black tabular-nums text-blue-900 dark:text-blue-200">{counts.ACTIVE}</p></div>
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/20"><p className="text-xs text-emerald-800 dark:text-emerald-300">Ditutup</p><p className="mt-1 text-2xl font-black tabular-nums text-emerald-900 dark:text-emerald-200">{counts.CLOSED}</p></div>
+    <div className="grid shrink-0 grid-cols-2 gap-2">
+      {summaryCards.map((card) => <button key={card.id} type="button" aria-pressed={caseFilter === card.id} onClick={() => setCaseFilter(card.id)}
+        className={'rounded-xl border p-3 text-left transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ' + card.className + (caseFilter === card.id ? ' ' + card.activeClass : '')}>
+        <p className="text-xs font-semibold">{card.label}</p><p className="mt-1 text-2xl font-black tabular-nums">{card.count}</p>
+      </button>)}
     </div>
     <SurfaceCard>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 className="font-bold">Daftar kasus</h2><p className="mt-0.5 text-xs text-muted">Pilih status untuk menyaring kasus, lalu buka salah satu siswa untuk melihat detail.</p></div>
+          <div><h2 className="font-bold">Daftar kasus</h2><p className="mt-0.5 text-xs text-muted">Pilih kartu ringkasan untuk menyaring kasus, lalu buka salah satu siswa untuk melihat detail.</p></div>
           <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-muted">{filteredItems.length} dari {items.length}</span>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status kasus">
-          {filters.map((filter) => {
-            const active = caseFilter === filter.id;
-            return <button key={filter.id} type="button" aria-pressed={active} onClick={() => setCaseFilter(filter.id)}
-              className={'min-h-9 rounded-xl border px-3 py-2 text-xs font-bold transition ' + (active ? 'border-[var(--accent)] bg-[var(--primary-soft)] text-[var(--text)] shadow-sm' : 'border-[var(--border)] bg-[var(--surface)] text-muted hover:border-[var(--accent)] hover:text-ink')}>
-              {filter.label}<span className={'ml-1.5 tabular-nums ' + (active ? 'text-[var(--text)]' : 'text-muted')}>{counts[filter.id]}</span>
-            </button>;
-          })}
         </div>
         <label className="relative block">
           <span className="sr-only">Cari nama atau NIS siswa</span><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">⌕</span>
@@ -273,8 +270,8 @@ export function BkCases() {
     </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah filter status atau kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
   </div>;
   return <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start">
-    <aside className={(selected ? 'hidden lg:block ' : 'block ') + 'lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:min-h-0'}>{listPanel}</aside>
-    <section className={(selected ? 'block min-w-0 ' : 'hidden min-w-0 lg:flex lg:min-h-[420px] lg:items-center lg:justify-center ') + 'lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1'}>
+    <aside className={(selected ? 'hidden lg:block ' : 'block ') + 'lg:h-[calc(100dvh-14rem)] lg:min-h-[420px] lg:min-h-0'}>{listPanel}</aside>
+    <section className={(selected ? 'block min-w-0 ' : 'hidden min-w-0 lg:flex lg:min-h-[420px] lg:items-center lg:justify-center ') + 'lg:h-[calc(100dvh-14rem)] lg:min-h-[420px] lg:overflow-y-auto lg:overscroll-contain lg:pr-1'}>
       {detailPanel ?? <div className="max-w-sm px-6 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-muted)] text-xl">☷</div><h2 className="mt-3 font-bold">Pilih kasus untuk melihat detail</h2><p className="mt-1 text-sm text-muted">Informasi siswa, riwayat penanganan, dan catatan sesi akan tampil di area ini.</p></div>}
     </section>
   </div>;
