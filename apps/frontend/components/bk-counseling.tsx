@@ -113,16 +113,15 @@ export function BkCases() {
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   const detailPanel = selected ? <div className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Penanganan kasus <span className="mx-1">/</span> <span className="text-ink">Detail siswa</span></p>
-        <p className="mt-0.5 truncate text-sm font-bold">{selected.student.name}</p>
-      </div>
-      <Button className="lg:hidden" size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Daftar kasus</Button>
-    </div>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-lg font-black">{selected.student.name}</h2><p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p></div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Penanganan kasus <span className="mx-1">/</span> <span className="text-ink">Detail siswa</span></p>
+          <h2 className="mt-1 truncate text-lg font-black">{selected.student.name}</h2>
+          <p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button className="lg:hidden" size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Daftar kasus</Button>
         {selected.status === 'CLOSED' ? (
           <Button variant="outline" onClick={() => setShowReopenDialog(true)}>Buka kembali kasus</Button>
         ) : (
@@ -131,6 +130,7 @@ export function BkCases() {
             <Button variant="outline" onClick={() => void changeStatus('CLOSED')}>Tutup kasus</Button>
           </div>
         )}
+        </div>
       </div>
     </SurfaceCard>
     <Dialog
@@ -259,15 +259,15 @@ export function BkCases() {
         const statusLabel = isClosed ? 'Ditutup' : isFollowUp ? 'Perlu tindak lanjut' : 'Dalam penanganan';
         const statusClass = isClosed ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : isFollowUp ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300' : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300';
         const avatarClass = isClosed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : isFollowUp ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300';
-        return <button key={item.id} type="button" className={"group w-full rounded-2xl border p-3 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] " + (selected?.id === item.id ? "border-[var(--accent)] bg-[var(--surface-muted)] ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--surface)]")} onClick={() => void open(item.id)}>
-          <div className="flex items-center gap-3">
-            <div className={'grid size-10 shrink-0 place-items-center rounded-full text-sm font-black ' + avatarClass}>{item.student.name.trim().charAt(0).toUpperCase()}</div>
-            <div className="min-w-0 flex-1"><p className="truncate font-bold">{item.student.name}</p><p className="mt-0.5 text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} <span className="mx-1">·</span> {item._count.sessionNotes} catatan sesi</p></div>
-            <div className="flex shrink-0 flex-col items-end gap-2"><span className={'inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ' + statusClass}>{statusLabel}</span><span className="text-xs font-semibold text-[var(--accent)] group-hover:translate-x-0.5">Lihat detail →</span></div>
+        return <button key={item.id} type="button" className={"group w-full rounded-xl border px-2.5 py-2 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] " + (selected?.id === item.id ? "border-[var(--accent)] bg-[var(--surface-muted)] ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--surface)]")} onClick={() => void open(item.id)}>
+          <div className="flex items-center gap-2.5">
+            <div className={'grid size-8 shrink-0 place-items-center rounded-full text-xs font-black ' + avatarClass}>{item.student.name.trim().charAt(0).toUpperCase()}</div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.student.name}</p><p className="truncate text-[11px] text-muted">{item.student.nis ?? 'NIS belum tersedia'} · {item._count.sessionNotes} catatan</p></div>
+            <span className={'inline-flex shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ' + statusClass}>{statusLabel}</span>
           </div>
         </button>;
       })}
-    </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah filter status atau kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
+    </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
   </div>;
   return <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start">
     <aside className={(selected ? 'hidden lg:block ' : 'block ') + 'lg:h-[calc(100dvh-14rem)] lg:min-h-[420px] lg:min-h-0'}>{listPanel}</aside>
