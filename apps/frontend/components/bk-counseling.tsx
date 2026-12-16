@@ -112,13 +112,13 @@ export function BkCases() {
     }
   }
   if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
-  if (selected) return <div className="mt-5 space-y-3">
+  const detailPanel = selected ? <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
       <div className="min-w-0">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Penanganan kasus <span className="mx-1">/</span> <span className="text-ink">Detail siswa</span></p>
         <p className="mt-0.5 truncate text-sm font-bold">{selected.student.name}</p>
       </div>
-      <Button size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Kembali ke daftar</Button>
+      <Button className="lg:hidden" size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Daftar kasus</Button>
     </div>
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -211,8 +211,7 @@ export function BkCases() {
       <div className="mt-2"><Button disabled={!note.trim() || selected.status === 'CLOSED'} onClick={() => void saveNote()}>Simpan catatan</Button></div>
     </SurfaceCard>
     <div className="space-y-2">{selected.sessionNotes.map((entry) => <SurfaceCard key={entry.id}><p className="text-xs font-bold text-muted">{new Date(entry.sessionDate).toLocaleDateString('id-ID')}</p><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p></SurfaceCard>)}</div>
-  </div>;
-  const counts = {
+  </div> : null;  const counts = {
     ALL: items.length,
     ACTIVE: items.filter((item) => item.status === 'ACTIVE').length,
     FOLLOW_UP: items.filter((item) => item.status === 'FOLLOW_UP').length,
@@ -228,8 +227,8 @@ export function BkCases() {
     { id: 'ALL', label: 'Semua' }, { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut' },
     { id: 'ACTIVE', label: 'Dalam penanganan' }, { id: 'CLOSED', label: 'Ditutup' },
   ];
-  return <div className="mt-5 space-y-4">
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+  const listPanel = <div className="space-y-4">
+    <div className="grid grid-cols-2 gap-2">
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><p className="text-xs text-muted">Semua kasus</p><p className="mt-1 text-2xl font-black tabular-nums">{counts.ALL}</p></div>
       <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20"><p className="text-xs text-amber-800 dark:text-amber-300">Perlu tindak lanjut</p><p className="mt-1 text-2xl font-black tabular-nums text-amber-900 dark:text-amber-200">{counts.FOLLOW_UP}</p></div>
       <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-blue-950/20"><p className="text-xs text-blue-800 dark:text-blue-300">Dalam penanganan</p><p className="mt-1 text-2xl font-black tabular-nums text-blue-900 dark:text-blue-200">{counts.ACTIVE}</p></div>
@@ -263,7 +262,7 @@ export function BkCases() {
         const statusLabel = isClosed ? 'Ditutup' : isFollowUp ? 'Perlu tindak lanjut' : 'Dalam penanganan';
         const statusClass = isClosed ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : isFollowUp ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300' : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300';
         const avatarClass = isClosed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : isFollowUp ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300';
-        return <button key={item.id} type="button" className="group w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]" onClick={() => void open(item.id)}>
+        return <button key={item.id} type="button" className={"group w-full rounded-2xl border p-3 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] " + (selected?.id === item.id ? "border-[var(--accent)] bg-[var(--surface-muted)] ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--surface)]")} onClick={() => void open(item.id)}>
           <div className="flex items-center gap-3">
             <div className={'grid size-10 shrink-0 place-items-center rounded-full text-sm font-black ' + avatarClass}>{item.student.name.trim().charAt(0).toUpperCase()}</div>
             <div className="min-w-0 flex-1"><p className="truncate font-bold">{item.student.name}</p><p className="mt-0.5 text-xs text-muted">{item.student.nis ?? 'NIS belum tersedia'} <span className="mx-1">·</span> {item._count.sessionNotes} catatan sesi</p></div>
@@ -273,4 +272,11 @@ export function BkCases() {
       })}
     </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah filter status atau kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
   </div>;
+  return <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start">
+    <aside className={selected ? 'hidden lg:block' : 'block'}>{listPanel}</aside>
+    <section className={selected ? 'block min-w-0' : 'hidden min-w-0 lg:flex lg:min-h-[420px] lg:items-center lg:justify-center'}>
+      {detailPanel ?? <div className="max-w-sm px-6 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-muted)] text-xl">☷</div><h2 className="mt-3 font-bold">Pilih kasus untuk melihat detail</h2><p className="mt-1 text-sm text-muted">Informasi siswa, riwayat penanganan, dan catatan sesi akan tampil di area ini.</p></div>}
+    </section>
+  </div>;
+
 }

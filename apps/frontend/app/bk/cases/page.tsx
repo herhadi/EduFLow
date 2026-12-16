@@ -4,7 +4,7 @@ import { BkCases } from '../../../components/bk-counseling';
 
 export default function BkCasesPage() {
   return <main className="py-5 sm:py-6"><Container>
-    <PageHeader backHref="/bk/dashboard" eyebrow="Bimbingan Konseling" title="Penanganan Konseling" description="Kelola kasus yang ditugaskan kepada Anda. Catatan sesi bersifat rahasia." />
+    <PageHeader eyebrow="Bimbingan Konseling" title="Penanganan Konseling" description="Kelola dan pantau kasus konseling. Pilih kasus untuk melihat detail penanganannya." showBackLink={false} />
     <BkCases />
   </Container></main>;
 }
