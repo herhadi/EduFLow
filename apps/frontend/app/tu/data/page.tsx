@@ -35,6 +35,11 @@ export default function TuDataPage() {
             label="Daftar Siswa Aktif"
             description="Lihat, cari, dan cetak daftar siswa aktif beserta informasi wali."
           />
+          <RoleActionCard
+            href="/tu/import-data"
+            label="Import Data Guru & Siswa"
+            description="Masukkan atau perbarui data guru dan siswa melalui template Excel."
+          />
         </RoleSection>
       </Container>
     </main>

@@ -154,12 +154,10 @@ const roleNavigation: Record<UserRole, NavigationItem[]> = {
   tu: [
     { href: '/tu/dashboard', label: 'Beranda', icon: 'home' },
     { href: '/tu/data', label: 'Direktori Data', icon: 'database' },
-    { href: '/tu/siswa-aktif', label: 'Siswa Aktif', icon: 'students' },
     { href: '/tu/journals', label: 'Monitoring Jurnal', icon: 'document' },
     {
       href: '/tu/profile', label: 'Lainnya', icon: 'more',
       children: [
-        { href: '/tu/import-data', label: 'Import Data', icon: 'upload' },
         { href: '/tu/persuratan', label: 'Persuratan', icon: 'document' },
         { href: '/tu/letterhead-settings', label: 'Kop Surat', icon: 'document' },
         { href: '/tu/reports', label: 'Laporan', icon: 'report' },
@@ -249,8 +247,6 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'parent', href: '/parent/notifications', label: 'Notifikasi' },
   { section: 'tu', href: '/tu/dashboard', label: 'Home' },
   { section: 'tu', href: '/tu/data', label: 'Direktori Data' },
-  { section: 'tu', href: '/tu/siswa-aktif', label: 'Siswa Aktif' },
-  { section: 'tu', href: '/tu/import-data', label: 'Import Data' },
   { section: 'tu', href: '/tu/journals', label: 'Monitoring Jurnal' },
   { section: 'tu', href: '/tu/persuratan', label: 'Persuratan' },
   { section: 'tu', href: '/tu/reports', label: 'Laporan' },
