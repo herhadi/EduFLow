@@ -113,7 +113,6 @@ export function BkCases() {
       setReopening(false);
     }
   }
-  if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
   const detailPanel = selected ? <div className="space-y-3">
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -253,6 +252,8 @@ export function BkCases() {
       observer.disconnect();
     };
   }, [filteredItems.length, caseFilter, caseSearch, loading]);
+
+  if (loading) return <p className="text-sm text-muted">Memuat kasus konseling…</p>;
 
   const filters: Array<{ id: typeof caseFilter; label: string }> = [
     { id: 'ALL', label: 'Semua' }, { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut' },
