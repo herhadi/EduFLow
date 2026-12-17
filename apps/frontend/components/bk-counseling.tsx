@@ -274,9 +274,12 @@ export function BkCases() {
     </div>
     <SurfaceCard>
       <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div><h2 className="font-bold">Daftar kasus</h2><p className="mt-0.5 text-xs text-muted">Pilih kartu ringkasan untuk menyaring kasus, lalu buka salah satu siswa untuk melihat detail.</p></div>
-          <span className="text-xs tabular-nums text-muted">{filteredItems.length} dari {items.length}</span>
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold">Daftar kasus</h2>
+            <span className="text-right text-xs tabular-nums text-muted">{filteredItems.length} dari {items.length}</span>
+          </div>
+          <p className="mt-0.5 text-xs text-muted">Pilih kartu ringkasan untuk menyaring kasus, lalu buka salah satu siswa untuk melihat detail.</p>
         </div>
         <label className="relative block">
           <span className="sr-only">Cari nama atau NIS siswa</span><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">⌕</span>
