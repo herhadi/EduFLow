@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -458,12 +458,18 @@ function MoreNavigationMenu({
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const menu = menuRef.current;
     const activeItem = menu?.querySelector<HTMLElement>('[data-active-menu-item="true"]');
     if (!menu || !activeItem) return;
-    const targetTop = activeItem.offsetTop - menu.offsetTop - (menu.clientHeight - activeItem.clientHeight) / 2;
-    menu.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+
+    // offsetTop tidak selalu relatif terhadap menu (tergantung offsetParent).
+    // Gunakan posisi visual agar perhitungan tetap benar setiap menu dipasang ulang.
+    const menuRect = menu.getBoundingClientRect();
+    const activeRect = activeItem.getBoundingClientRect();
+    const itemTop = activeRect.top - menuRect.top + menu.scrollTop;
+    const targetTop = itemTop - (menu.clientHeight - activeItem.clientHeight) / 2;
+    menu.scrollTop = Math.max(0, Math.min(targetTop, menu.scrollHeight - menu.clientHeight));
   }, [pathname, items]);
 
   return (
