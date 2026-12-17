@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import type { CounselingCase, CounselingCaseDetail, CounselingCaseHistoryItem, CounselingReferral } from '../lib/api-modules/counseling-api';
 import { Button } from './ui/button';
@@ -60,6 +60,8 @@ export function BkCases() {
   const [showReopenDialog, setShowReopenDialog] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
   const [reopening, setReopening] = useState(false);
+  const caseListRef = useRef<HTMLDivElement>(null);
+  const [listScroll, setListScroll] = useState({ canScroll: false, atTop: true, atBottom: true, progress: 0 });
   const [loading, setLoading] = useState(true);
   async function load() {
     try { setItems((await api.getMyCounselingCases()).data); }
@@ -227,6 +229,31 @@ export function BkCases() {
     const matchesSearch = !query || item.student.name.toLocaleLowerCase('id-ID').includes(query) || (item.student.nis ?? '').toLocaleLowerCase('id-ID').includes(query);
     return matchesStatus && matchesSearch;
   });
+  useEffect(() => {
+    const element = caseListRef.current;
+    if (!element) return;
+
+    const updateScrollState = () => {
+      const maxScroll = Math.max(0, element.scrollHeight - element.clientHeight);
+      const scrollTop = element.scrollTop;
+      setListScroll({
+        canScroll: maxScroll > 2,
+        atTop: scrollTop <= 2,
+        atBottom: scrollTop >= maxScroll - 2,
+        progress: maxScroll > 2 ? Math.min(100, (scrollTop / maxScroll) * 100) : 100,
+      });
+    };
+
+    updateScrollState();
+    element.addEventListener('scroll', updateScrollState, { passive: true });
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(element);
+    return () => {
+      element.removeEventListener('scroll', updateScrollState);
+      observer.disconnect();
+    };
+  }, [filteredItems.length, caseFilter, caseSearch, loading]);
+
   const filters: Array<{ id: typeof caseFilter; label: string }> = [
     { id: 'ALL', label: 'Semua' }, { id: 'FOLLOW_UP', label: 'Perlu tindak lanjut' },
     { id: 'ACTIVE', label: 'Dalam penanganan' }, { id: 'CLOSED', label: 'Ditutup' },
@@ -256,7 +283,8 @@ export function BkCases() {
         </label>
       </div>
     </SurfaceCard>
-    {filteredItems.length ? <div className="space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+    {filteredItems.length ? <div className="relative min-h-0 lg:flex-1">
+      <div ref={caseListRef} className="h-full space-y-2 overflow-y-auto overscroll-contain pr-1 lg:min-h-0">
       {filteredItems.map((item) => {
         const isClosed = item.status === 'CLOSED';
         const isFollowUp = item.status === 'FOLLOW_UP';
@@ -271,6 +299,14 @@ export function BkCases() {
           </div>
         </button>;
       })}
+      </div>
+      {listScroll.canScroll && !listScroll.atTop ? <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[var(--surface)] to-transparent" /> : null}
+      {listScroll.canScroll && !listScroll.atBottom ? <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-[var(--surface)] via-[var(--surface)]/85 to-transparent pb-1.5">
+        <span className="grid size-5 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--text-soft)] shadow-sm"><span className="text-xs leading-none">↓</span></span>
+      </div> : null}
+      {listScroll.canScroll ? <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-2 right-2 h-0.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+        <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-150" style={{ width: listScroll.progress + '%' }} />
+      </div> : null}
     </div> : <SurfaceCard><EmptyState title={items.length ? 'Kasus tidak ditemukan' : 'Belum ada kasus konseling'} description={items.length ? 'Coba ubah kata kunci pencarian.' : 'Terima rujukan untuk mulai menangani kasus.'} /></SurfaceCard>}
   </div>;
   return <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start">
