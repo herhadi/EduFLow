@@ -17,6 +17,7 @@ export interface NavigationItem {
   badge?: 'notifications';
   children?: NavigationItem[];
   roles?: UserRole[];
+  group?: string;
 }
 
 export type NotificationAccess =
@@ -75,19 +76,19 @@ const principalNavigation: NavigationItem[] = [
   { href: '/principal/dashboard', label: 'Beranda', icon: 'home' },
   { href: '/principal/kbm', label: 'KBM', icon: 'kbm' },
   { href: '/principal/teacher-performance', label: 'Performa Guru', icon: 'teacher' },
-  { href: '/principal/persuratan', label: 'Persetujuan Surat', icon: 'document' },
+  { href: '/principal/student-reports', label: 'Monitoring Siswa', icon: 'students' },
   {
     href: '/principal/profile', label: 'Lainnya', icon: 'more',
     children: [
-      { href: '/principal/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
-      { href: '/principal/student-reports', label: 'Monitoring Siswa', icon: 'students' },
-      { href: '/principal/counseling', label: 'Layanan BK', icon: 'heart-handshake' },
-      { href: '/principal/academic-evaluation', label: 'Evaluasi Akademik', icon: 'grades' },
-      { href: '/principal/review', label: 'Review Perangkat Ajar', icon: 'review' },
-      { href: '/principal/reports', label: 'Laporan Sekolah', icon: 'document' },
-      { href: '/principal/journals', label: 'Jurnal Kelas', icon: 'document' },
-      { href: '/principal/audit', label: 'Jejak Aktivitas', icon: 'audit' },
-      { href: '/principal/profile', label: 'Profil', icon: 'profile' },
+      { href: '/principal/counseling', label: 'Layanan BK', icon: 'heart-handshake', group: 'Pembinaan & Evaluasi' },
+      { href: '/principal/academic-evaluation', label: 'Evaluasi Akademik', icon: 'grades', group: 'Pembinaan & Evaluasi' },
+      { href: '/principal/review', label: 'Review Perangkat Ajar', icon: 'review', group: 'Pembinaan & Evaluasi' },
+      { href: '/principal/journals', label: 'Jurnal Kelas', icon: 'document', group: 'Pembinaan & Evaluasi' },
+      { href: '/principal/persuratan', label: 'Persetujuan Surat', icon: 'document', group: 'Laporan & Administrasi' },
+      { href: '/principal/reports', label: 'Laporan Sekolah', icon: 'document', group: 'Laporan & Administrasi' },
+      { href: '/principal/audit', label: 'Jejak Aktivitas', icon: 'audit', group: 'Laporan & Administrasi' },
+      { href: '/principal/notifications', label: 'Pesan', icon: 'message', badge: 'notifications', group: 'Komunikasi & Akun' },
+      { href: '/principal/profile', label: 'Profil', icon: 'profile', group: 'Komunikasi & Akun' },
     ],
   },
 ];
@@ -103,10 +104,10 @@ const teacherNavigation: NavigationItem[] = [
     icon: 'more',
     badge: 'notifications',
     children: [
-      { href: '/teacher/journals', label: 'Jurnal Harian', icon: 'document' },
-      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document' },
-      { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
-      { href: '/teacher/profile', label: 'Profil', icon: 'profile' },
+      { href: '/teacher/journals', label: 'Jurnal Harian', icon: 'document', group: 'Kegiatan Pembelajaran' },
+      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document', group: 'Kegiatan Pembelajaran' },
+      { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications', group: 'Komunikasi & Akun' },
+      { href: '/teacher/profile', label: 'Profil', icon: 'profile', group: 'Komunikasi & Akun' },
     ],
   },
 ];
@@ -122,14 +123,14 @@ const homeroomNavigation: NavigationItem[] = [
     icon: 'more',
     badge: 'notifications',
     children: [
-      { href: '/homeroom/students', label: 'Kelas Binaan', icon: 'students' },
-      { href: '/homeroom/counseling-referrals', label: 'Rujukan BK', icon: 'heart-handshake' },
-      { href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan', icon: 'grades' },
-      { href: '/homeroom/journals', label: 'Jurnal Kelas', icon: 'document' },
-      { href: '/homeroom/leave-requests', label: 'Izin/Sakit', icon: 'permit' },
-      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document' },
-      { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
-      { href: '/teacher/profile', label: 'Profil', icon: 'profile' },
+      { href: '/homeroom/students', label: 'Kelas Binaan', icon: 'students', group: 'Pengelolaan Kelas' },
+      { href: '/homeroom/journals', label: 'Jurnal Kelas', icon: 'document', group: 'Pengelolaan Kelas' },
+      { href: '/homeroom/leave-requests', label: 'Izin/Sakit', icon: 'permit', group: 'Pengelolaan Kelas' },
+      { href: '/homeroom/counseling-referrals', label: 'Rujukan BK', icon: 'heart-handshake', group: 'Tindak Lanjut Siswa' },
+      { href: '/homeroom/promotion', label: 'Rekomendasi Kenaikan', icon: 'grades', group: 'Tindak Lanjut Siswa' },
+      { href: '/teacher/teaching-plans', label: 'Perangkat Ajar', icon: 'document', group: 'Administrasi & Akun' },
+      { href: '/teacher/notifications', label: 'Pesan', icon: 'message', badge: 'notifications', group: 'Administrasi & Akun' },
+      { href: '/teacher/profile', label: 'Profil', icon: 'profile', group: 'Administrasi & Akun' },
     ],
   },
 ];
@@ -158,11 +159,11 @@ const roleNavigation: Record<UserRole, NavigationItem[]> = {
     {
       href: '/tu/profile', label: 'Lainnya', icon: 'more',
       children: [
-        { href: '/tu/persuratan', label: 'Persuratan', icon: 'document' },
-        { href: '/tu/letterhead-settings', label: 'Kop Surat', icon: 'document' },
-        { href: '/tu/reports', label: 'Laporan', icon: 'report' },
-        { href: '/tu/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
-        { href: '/tu/profile', label: 'Profil', icon: 'profile' },
+        { href: '/tu/persuratan', label: 'Persuratan', icon: 'document', group: 'Administrasi & Pelaporan' },
+        { href: '/tu/letterhead-settings', label: 'Kop Surat', icon: 'document', group: 'Administrasi & Pelaporan' },
+        { href: '/tu/reports', label: 'Laporan', icon: 'report', group: 'Administrasi & Pelaporan' },
+        { href: '/tu/notifications', label: 'Pesan', icon: 'message', badge: 'notifications', group: 'Komunikasi & Akun' },
+        { href: '/tu/profile', label: 'Profil', icon: 'profile', group: 'Komunikasi & Akun' },
       ],
     },
   ],

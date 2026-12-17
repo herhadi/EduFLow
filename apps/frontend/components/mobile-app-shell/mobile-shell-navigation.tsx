@@ -492,24 +492,30 @@ function MoreNavigationMenu({
           const itemToneClass = getBottomNavToneClass(index);
 
           return (
-            <Link
-              className={cn(
-                'mobile-bottom-nav-menu-item',
-                itemToneClass,
-                active && 'mobile-bottom-nav-menu-item-active'
-              )}
-              data-active-menu-item={active ? 'true' : undefined}
-              href={child.href}
-              key={child.href}
-            >
-              <span className="mobile-bottom-nav-menu-icon">
-                <NavigationIcon icon={child.icon} />
-                {child.badge === 'notifications' ? (
-                  <NotificationBadge count={notificationBadgeCount} />
-                ) : null}
-              </span>
-              <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug" title={child.label}>{child.label}</span>
-            </Link>
+            <div className="grid gap-1" key={child.href}>
+              {child.group && (index === 0 || items[index - 1]?.group !== child.group) ? (
+                <p className="px-2 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted">
+                  {child.group}
+                </p>
+              ) : null}
+              <Link
+                className={cn(
+                  'mobile-bottom-nav-menu-item',
+                  itemToneClass,
+                  active && 'mobile-bottom-nav-menu-item-active'
+                )}
+                data-active-menu-item={active ? 'true' : undefined}
+                href={child.href}
+              >
+                <span className="mobile-bottom-nav-menu-icon">
+                  <NavigationIcon icon={child.icon} />
+                  {child.badge === 'notifications' ? (
+                    <NotificationBadge count={notificationBadgeCount} />
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug" title={child.label}>{child.label}</span>
+              </Link>
+            </div>
           );
         })}
       </div>
