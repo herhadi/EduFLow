@@ -118,7 +118,11 @@ export function BkCases() {
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Penanganan kasus <span className="mx-1">/</span> <span className="text-ink">Detail siswa</span></p>
           <h2 className="mt-1 truncate text-lg font-black">{selected.student.name}</h2>
-          <p className="text-xs text-muted">{selected.student.nis ?? 'NIS belum tersedia'} · {selected.status}</p>
+          <p className="text-xs text-muted">
+            {selected.student.nis ?? 'NIS belum tersedia'} · {selected.student.enrollments[0]?.class.name ?? 'Kelas belum tercatat'}
+            {selected.student.enrollments[0]?.class.grade ? ' · Tingkat ' + selected.student.enrollments[0].class.grade : ''}
+            {' · '}{selected.status}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button className="lg:hidden" size="sm" variant="outline" onClick={() => { setSelected(null); setShowHistory(false); }}>← Daftar kasus</Button>
@@ -262,7 +266,7 @@ export function BkCases() {
         return <button key={item.id} type="button" className={"group w-full rounded-xl border px-2.5 py-2 text-left transition hover:border-[var(--accent)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] " + (selected?.id === item.id ? "border-[var(--accent)] bg-[var(--surface-muted)] ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--surface)]")} onClick={() => void open(item.id)}>
           <div className="flex items-center gap-2.5">
             <div className={'grid size-8 shrink-0 place-items-center rounded-full text-xs font-black ' + avatarClass}>{item.student.name.trim().charAt(0).toUpperCase()}</div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.student.name}</p><p className="truncate text-[11px] text-muted">{item.student.nis ?? 'NIS belum tersedia'} · {item._count.sessionNotes} catatan</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.student.name}</p><p className="truncate text-[11px] text-muted">{item.student.nis ?? 'NIS belum tersedia'} · {item.student.enrollments[0]?.class.name ?? 'Kelas belum tercatat'}{item.student.enrollments[0]?.class.grade ? ' · Tingkat ' + item.student.enrollments[0].class.grade : ''} · {item._count.sessionNotes} catatan</p></div>
             <span className={'inline-flex shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ' + statusClass}>{statusLabel}</span>
           </div>
         </button>;

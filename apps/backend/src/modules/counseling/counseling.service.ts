@@ -96,7 +96,15 @@ export class CounselingService {
       where: { counselorId },
       select: {
         id: true, status: true, openedAt: true, updatedAt: true,
-        student: { select: { id: true, name: true, nis: true } },
+        student: { select: {
+          id: true, name: true, nis: true,
+          enrollments: {
+            where: { isActive: true, deletedAt: null },
+            orderBy: { startedAt: 'desc' },
+            take: 1,
+            select: { class: { select: { name: true, grade: true } } },
+          },
+        } },
         _count: { select: { sessionNotes: true } },
       },
       orderBy: { updatedAt: 'desc' },
@@ -109,7 +117,15 @@ export class CounselingService {
       where: { id, counselorId },
       select: {
         id: true, status: true, openedAt: true, closedAt: true,
-        student: { select: { id: true, name: true, nis: true, gender: true } },
+        student: { select: {
+          id: true, name: true, nis: true, gender: true,
+          enrollments: {
+            where: { isActive: true, deletedAt: null },
+            orderBy: { startedAt: 'desc' },
+            take: 1,
+            select: { class: { select: { name: true, grade: true } } },
+          },
+        } },
         sessionNotes: {
           select: { id: true, sessionDate: true, content: true, createdAt: true },
           orderBy: { sessionDate: 'desc' },

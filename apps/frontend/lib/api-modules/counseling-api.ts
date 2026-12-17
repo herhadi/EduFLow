@@ -14,7 +14,10 @@ export interface CounselingCase {
   status: 'ACTIVE' | 'FOLLOW_UP' | 'CLOSED';
   openedAt: string;
   updatedAt: string;
-  student: { id: string; name: string; nis: string | null };
+  student: {
+    id: string; name: string; nis: string | null;
+    enrollments: Array<{ class: { name: string; grade: string | null } }>;
+  };
   _count: { sessionNotes: number };
 }
 export interface CounselingCaseHistoryItem {
