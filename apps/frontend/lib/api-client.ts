@@ -13,7 +13,7 @@ function getAccessToken() {
   return typeof window === 'undefined' ? undefined : localStorage.getItem('accessToken') ?? undefined;
 }
 
-function getAuthHeaders(): HeadersInit {
+function getAuthHeaders(): Record<string, string> {
   const token = getAccessToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
