@@ -4,13 +4,13 @@ import { NotificationStatus } from '@prisma/client';
 import { QUEUE_JOBS, QUEUES } from '@eduflow/shared';
 import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../common/utils/school-timezone';
 import { QueueProducerService } from '../queue/queue-producer.service';
 
 @Processor(QUEUES.TEACHER_REMINDER)
 export class ReminderWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(ReminderWorker.name);
   private readonly reminderOffsetMinutes = 5;
-  private readonly defaultTimezoneOffsetMinutes = 7 * 60;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -251,7 +251,7 @@ export class ReminderWorker extends WorkerHost implements OnModuleInit {
     const [hoursText, minutesText] = startsAt.split(':');
     const hours = Number(hoursText);
     const minutes = Number(minutesText);
-    const timezoneOffsetMinutes = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? this.defaultTimezoneOffsetMinutes);
+    const timezoneOffsetMinutes = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
     const localStartUtcMs = Date.UTC(
       date.getUTCFullYear(),
       date.getUTCMonth(),

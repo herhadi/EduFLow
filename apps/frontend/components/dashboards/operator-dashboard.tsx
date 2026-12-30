@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { SchoolOverview } from './school-overview';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { RoleActionCard, RoleHero, RoleSection } from './role-dashboard-shared';
+import { PriorityCard, StepCard } from '../ui/priority-card';
 
 export function OperatorHome({ currentUser }: { currentUser: CurrentUser | null }) {
   const displayName = currentUser?.name ?? currentUser?.username ?? 'Operator';
@@ -31,25 +31,29 @@ export function OperatorHome({ currentUser }: { currentUser: CurrentUser | null 
           </span>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <OperatorPriorityItem
+          <PriorityCard
             description="Pastikan jadwal tahun ajaran aktif sudah benar dan agenda periode berjalan sudah dibuat."
             href="/opsek/schedules"
             label="Jadwal & Agenda"
+            tone="emerald"
           />
-          <OperatorPriorityItem
+          <PriorityCard
             description="Cek request izin/sakit yang menunggu tindakan operator atau wali kelas."
             href="/opsek/leave-requests"
             label="Izin/Sakit"
+            tone="emerald"
           />
-          <OperatorPriorityItem
+          <PriorityCard
             description="Lengkapi guru, mapel ampu, wali kelas, akun login, dan data siswa."
             href="/opsek/guru"
             label="Data Guru"
+            tone="emerald"
           />
-          <OperatorPriorityItem
+          <PriorityCard
             description="Cek tahun ajaran, rombel, mapel, jam pelajaran, dan Kaldik."
             href="/opsek/akademik"
             label="Master Akademik"
+            tone="emerald"
           />
         </div>
       </section>
@@ -62,11 +66,11 @@ export function OperatorHome({ currentUser }: { currentUser: CurrentUser | null 
           Dipakai saat sekolah mulai menyiapkan tahun ajaran baru atau menyalin master lama.
         </p>
         <div className="mt-4 grid gap-3 md:grid-cols-5">
-          <OperatorStep number="1" text="Salin master dari tahun berjalan ke tahun ajaran target." />
-          <OperatorStep number="2" text="Periksa Kaldik, hari libur, dan tanggal efektif sekolah." />
-          <OperatorStep number="3" text="Lengkapi guru, penugasan mapel, wali kelas, dan akun login." />
-          <OperatorStep number="4" text="Susun jam pelajaran dan jadwal kelas tanpa bentrok." />
-          <OperatorStep number="5" text="Generate agenda untuk rentang tanggal yang akan dipakai." />
+          <StepCard number="1" text="Salin master dari tahun berjalan ke tahun ajaran target." />
+          <StepCard number="2" text="Periksa Kaldik, hari libur, dan tanggal efektif sekolah." />
+          <StepCard number="3" text="Lengkapi guru, penugasan mapel, wali kelas, dan akun login." />
+          <StepCard number="4" text="Susun jam pelajaran dan jadwal kelas tanpa bentrok." />
+          <StepCard number="5" text="Generate agenda untuk rentang tanggal yang akan dipakai." />
         </div>
       </section>
 
@@ -75,41 +79,5 @@ export function OperatorHome({ currentUser }: { currentUser: CurrentUser | null 
         <RoleActionCard href="/opsek/audit" label="Audit Aktivitas" description="Telusuri perubahan data penting oleh operator." />
       </RoleSection>
     </>
-  );
-}
-
-function OperatorPriorityItem({
-  description,
-  href,
-  label,
-}: {
-  description: string;
-  href?: string;
-  label: string;
-}) {
-  const className = 'rounded-2xl border border-emerald-100 bg-white p-4 text-emerald-950 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-50';
-  const content = (
-    <>
-      <p className="text-sm font-black">{label}</p>
-      <p className="mt-2 text-sm leading-6 opacity-80">{description}</p>
-      {href ? <span className="mt-3 inline-flex text-xs font-black opacity-90">Buka</span> : null}
-    </>
-  );
-
-  return (
-    href
-      ? <Link className={`${className} transition hover:-translate-y-0.5 hover:border-emerald-300`} href={href}>{content}</Link>
-      : <div className={className}>{content}</div>
-  );
-}
-
-function OperatorStep({ number, text }: { number: string; text: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-600 text-sm font-black text-white">
-        {number}
-      </span>
-      <p className="mt-3 text-sm font-semibold leading-6 text-slate-900 dark:text-[var(--text)]">{text}</p>
-    </div>
   );
 }

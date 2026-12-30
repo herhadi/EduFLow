@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { SemesterType } from '@prisma/client';
 import { sortSchoolClasses } from '@eduflow/shared';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../../common/utils/school-timezone';
 import { AuditService } from '../../audit/audit.service';
 import { CloneSchoolYearMasterDto } from '../dto/clone-school-year-master.dto';
 import { CreateAcademicTimeSlotDto } from '../dto/create-academic-time-slot.dto';
@@ -250,7 +251,7 @@ export class AcademicMasterService {
     const parseDate = (value: string, endOfDay = false) => {
       const [year, month, day] = value.split('-').map(Number);
       const date = this.createSchoolBoundaryDate(year, month - 1, day, ...(endOfDay ? [23, 59, 59, 999] : []));
-      const check = new Date(date.getTime() + Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420) * 60000);
+      const check = new Date(date.getTime() + getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES) * 60000);
       if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
         throw new BadRequestException('Tanggal semester tidak valid.');
       }
@@ -664,8 +665,7 @@ export class AcademicMasterService {
     second = 0,
     millisecond = 0,
   ) {
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-    const offsetMinutes = Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    const offsetMinutes = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
     return new Date(Date.UTC(year, monthIndex, day, hour, minute, second, millisecond) - offsetMinutes * 60 * 1000);
   }
 

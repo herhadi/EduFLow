@@ -1,3 +1,12 @@
+## 2026-12-30 — Konsolidasi Komponen Dashboard
+- Menyatukan kartu statistik, prioritas, langkah kerja, dan fokus pada komponen UI reusable yang digunakan dashboard Operator, Kepala Sekolah, BK, dan Guru.
+- Menambahkan varian compact/regular, tone warna, serta tautan opsional agar tampilan dan perilaku kartu konsisten.
+
+## 2026-12-30 — Konsistensi konfigurasi timezone backend
+- Memusatkan parsing `SCHOOL_TIMEZONE_OFFSET_MINUTES` pada helper bersama yang memvalidasi bilangan bulat dalam rentang UTC−12 hingga UTC+14 dan menggunakan WIB (420 menit) sebagai fallback untuk nilai kosong/tidak valid.
+- Menyamakan perhitungan tanggal sekolah pada agenda, kalender, master akademik, presensi, jurnal, audit, portal orang tua, laporan, reminder worker, dan seed UAT.
+- Menambahkan pengujian otomatis untuk nilai default, offset valid, UTC, offset negatif, serta konfigurasi yang tidak valid.
+
 ## 2026-12-11
 - Teacher assessments: collapse optional per-student quiz opportunity exceptions by default so the main quiz editor stays focused.
 - Principal student reports: add a semester filter beside the Report Siswa heading, default to the current school year/semester, load only that school year's classes, and use the selected semester date range for the report.

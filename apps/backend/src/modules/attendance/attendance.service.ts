@@ -16,6 +16,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { STORAGE_PROVIDER, StorageProvider } from '../../infrastructure/storage/storage-provider';
+import { getSchoolTimezoneOffsetMinutes } from '../../common/utils/school-timezone';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QueueProducerService } from '../../queue/queue-producer.service';
 import { AuditService } from '../audit/audit.service';
@@ -23,8 +24,6 @@ import { NotificationService } from '../notification/notification.service';
 import { OpenClassDto } from './dto/open-class.dto';
 import { RequestLateAttendanceDto } from './dto/request-late-attendance.dto';
 import { SubmitAttendanceDto } from './dto/submit-attendance.dto';
-
-const schoolTimezoneOffsetMinutes = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
 
 @Injectable()
 export class AttendanceService {
@@ -473,7 +472,7 @@ export class AttendanceService {
   }
 
   private toSchoolDateOnly(value: Date) {
-    const safeOffset = Number.isFinite(schoolTimezoneOffsetMinutes) ? schoolTimezoneOffsetMinutes : 420;
+    const safeOffset = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
     const localDate = new Date(value.getTime() + safeOffset * 60_000);
 
     return new Date(Date.UTC(

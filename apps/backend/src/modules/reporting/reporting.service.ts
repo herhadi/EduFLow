@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { AgendaStatus, AssessmentStatus, AttendanceState, AttendanceStatus } from '@prisma/client';
 import { STORAGE_PROVIDER, StorageProvider } from '../../infrastructure/storage/storage-provider';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../common/utils/school-timezone';
 import { ReportExportService, type ReportRow } from './report-export.service';
 
 type ExportFormat = 'excel' | 'pdf';
@@ -1287,9 +1288,7 @@ export class ReportingService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-
-    return Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    return getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
   }
 
   private getDateRange(date: Date, month?: string, from?: string, to?: string) {

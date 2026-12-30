@@ -1,11 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../../common/utils/school-timezone';
 import { getDayOfWeek, getScheduleSnapshotAtDate } from '../schedules/schedule-utils';
 
 @Injectable()
 export class TeacherPortalService {
-  private readonly defaultTimezoneOffsetMinutes = 7 * 60;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -398,13 +398,7 @@ export class TeacherPortalService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    const configuredOffset = Number(
-      this.configService.get<string>('SCHOOL_TIMEZONE_OFFSET_MINUTES') ?? this.defaultTimezoneOffsetMinutes,
-    );
-
-    return Number.isFinite(configuredOffset)
-      ? configuredOffset
-      : this.defaultTimezoneOffsetMinutes;
+    return getSchoolTimezoneOffsetMinutes(this.configService.get<string>('SCHOOL_TIMEZONE_OFFSET_MINUTES'));
   }
 
   private getLocalDayOfWeek() {

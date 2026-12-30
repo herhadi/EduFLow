@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../common/utils/school-timezone';
 
 const OWN_READ = 'teaching_journal.read_own';
 const SCHOOL_READ = 'teaching_journal.read_school';
@@ -162,8 +163,7 @@ export class JournalsService {
     return d;
   }
   private todayDate() {
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-    const offsetMinutes = Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    const offsetMinutes = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
     const local = new Date(Date.now() + offsetMinutes * 60 * 1000);
     return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()));
   }

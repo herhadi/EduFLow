@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api, type OperationalDashboardSummary, type TeachingPlan } from '../../lib/api';
 import { getRoleGreeting, type CurrentUser, type LoadState } from './dashboard-types';
 import { RoleHero } from './role-dashboard-shared';
+import { StatCard } from '../ui/stat-card';
 
 export function PrincipalHome({ currentUser }: { currentUser: CurrentUser | null }) {
   const displayName = currentUser?.name ?? currentUser?.username ?? 'Kepala Sekolah';
@@ -133,10 +134,10 @@ function PrincipalDecisionSummary() {
           <p className="mt-1 text-xs text-muted">Angka berdasarkan agenda dan presensi yang tercatat.</p>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <SnapshotMetric label="Agenda" value={classesTotal} detail={`${summary?.classes.completed ?? 0} selesai`} />
-          <SnapshotMetric label="Guru mengajar" value={teacherTotal} detail={`${teacherSubmitted} sudah submit`} />
-          <SnapshotMetric label="Siswa tercatat" value={studentTotal} detail={`${students?.present ?? 0} hadir`} />
-          <SnapshotMetric label="Kendala KBM" value={issueTotal} detail={`${emptyTotal} kelas kosong`} />
+          <StatCard label="Agenda" value={classesTotal} detail={`${summary?.classes.completed ?? 0} selesai`} />
+          <StatCard label="Guru mengajar" value={teacherTotal} detail={`${teacherSubmitted} sudah submit`} />
+          <StatCard label="Siswa tercatat" value={studentTotal} detail={`${students?.present ?? 0} hadir`} />
+          <StatCard label="Kendala KBM" value={issueTotal} detail={`${emptyTotal} kelas kosong`} />
         </div>
         {summary && studentTotal > 0 ? (
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
@@ -148,16 +149,6 @@ function PrincipalDecisionSummary() {
         ) : null}
       </div>
     </section>
-  );
-}
-
-function SnapshotMetric({ label, value, detail }: { label: string; value: number; detail: string }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-[var(--border)] dark:bg-[var(--surface-soft)]">
-      <p className="text-[11px] font-bold text-muted">{label}</p>
-      <p className="mt-1 text-xl font-black tabular-nums text-slate-900 dark:text-[var(--text)]">{value}</p>
-      <p className="mt-1 text-[11px] font-semibold text-muted">{detail}</p>
-    </div>
   );
 }
 

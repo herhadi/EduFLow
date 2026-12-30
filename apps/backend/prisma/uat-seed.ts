@@ -14,6 +14,7 @@ import { hash } from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
+import { getSchoolTimezoneOffsetMinutes } from '../src/common/utils/school-timezone';
 
 config({ path: resolve(__dirname, '../.env') });
 
@@ -22,7 +23,7 @@ const prisma = new PrismaClient();
 const defaultPassword = process.env.DEFAULT_USER_PASSWORD ?? '123456';
 const schoolYearName = process.env.UAT_SCHOOL_YEAR ?? '2026/2027';
 const className = 'VII UAT';
-const timezoneOffsetMinutes = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
+const timezoneOffsetMinutes = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
 const today = toSchoolDateOnly(new Date());
 const dayOfWeek = getDayOfWeek(today);
 
@@ -768,8 +769,7 @@ async function ensureAssessment(input: {
 }
 
 function toSchoolDateOnly(value: Date) {
-  const safeOffset = Number.isFinite(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 420;
-  const localDate = new Date(value.getTime() + safeOffset * 60_000);
+  const localDate = new Date(value.getTime() + timezoneOffsetMinutes * 60_000);
 
   return new Date(Date.UTC(
     localDate.getUTCFullYear(),

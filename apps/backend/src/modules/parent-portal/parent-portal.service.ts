@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AssessmentStatus, AttendanceStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../common/utils/school-timezone';
 
 type AttendanceSummary = {
   present: number;
@@ -303,9 +304,7 @@ export class ParentPortalService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-
-    return Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    return getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
   }
 
   private formatDateOnly(date: Date) {

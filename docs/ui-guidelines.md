@@ -14,6 +14,11 @@
 - Gunakan `PageHeader` untuk judul dan deskripsi halaman; hindari hero dekoratif yang bersaing dengan konten.
 - Gunakan `Card` atau `SurfaceCard` untuk pengelompokan informasi dengan radius sedang dan padding ringkas.
 - Gunakan `MetricCard` untuk angka ringkasan; label harus jelas dan nilai menjadi fokus.
+- Gunakan `StatCard` untuk kartu statistik dengan varian compact (padding kecil) atau regular (padding normal). Mendukung tone warna dan link opsional.
+- Gunakan `SectionCard` untuk section dengan judul, deskripsi, dan konten. Mendukung action slot di kanan atas.
+- Gunakan `FocusCard` untuk menyorot area prioritas atau fokus utama dengan border biru.
+- Gunakan `PriorityCard` untuk kartu prioritas dengan tema warna (emerald, blue, amber) dan link opsional.
+- Gunakan `StepCard` untuk menampilkan langkah-langkah proses dengan nomor urut.
 - Gunakan `Button` dengan varian dan ukuran yang konsisten. Sediakan fokus keyboard yang terlihat.
 - Gunakan `FormField` dan `fieldClass` untuk label, hint, input, select, dan textarea yang seragam.
 - Gunakan `Badge` untuk status singkat, bukan sebagai pengganti penjelasan.

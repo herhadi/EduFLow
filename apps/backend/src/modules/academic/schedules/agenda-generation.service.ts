@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { QueueProducerService } from '../../../queue/queue-producer.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../../common/utils/school-timezone';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AuditService } from '../../audit/audit.service';
 import { GenerateAgendaDto } from '../dto/generate-agenda.dto';
@@ -20,7 +21,6 @@ import { getDateRange, getReminderDateTime, getScheduleSnapshotAtDate } from './
 export class AgendaGenerationService {
   private readonly logger = new Logger(AgendaGenerationService.name);
   private readonly reminderOffsetMinutes = 5;
-  private readonly defaultTimezoneOffsetMinutes = 7 * 60;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -430,8 +430,6 @@ export class AgendaGenerationService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    return Number(
-      this.configService.get<string>('SCHOOL_TIMEZONE_OFFSET_MINUTES') ?? this.defaultTimezoneOffsetMinutes,
-    );
+    return getSchoolTimezoneOffsetMinutes(this.configService.get<string>('SCHOOL_TIMEZONE_OFFSET_MINUTES'));
   }
 }

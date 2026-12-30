@@ -8,6 +8,7 @@ import {
   type TeacherDashboardSummary as TeacherDashboardSummaryData,
 } from '../../lib/api';
 import { UserAvatar } from '../ui/user-avatar';
+import { StatCard } from '../ui/stat-card';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { formatSchoolDate, getSchoolDateKey } from '../../lib/school-time';
 import { groupConsecutiveClassAgendas } from '../teacher-attendance/teacher-attendance-utils';
@@ -186,25 +187,29 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            <TeacherMiniStat
+            <StatCard
               label="Agenda harian"
               value={agendaSummary.total}
               tone="primary"
+              variant="compact"
             />
-            <TeacherMiniStat
+            <StatCard
               label="Jadwal rutin"
               value={scheduleSummary.today}
               tone="neutral"
+              variant="compact"
             />
-            <TeacherMiniStat
+            <StatCard
               label="Sudah submit"
               value={agendaSummary.submitted}
               tone="success"
+              variant="compact"
             />
-            <TeacherMiniStat
+            <StatCard
               label="Belum submit"
               value={agendaSummary.pending}
               tone={agendaSummary.pending ? 'warning' : 'neutral'}
+              variant="compact"
             />
           </div>
         </div>
@@ -384,29 +389,33 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-1.5">
-          <TeacherMiniStat
+          <StatCard
             href="/teacher/teaching-plans?status=REVISION_REQUESTED"
             label="Revisi ajar"
             value={teachingPlanSummary.revision}
             tone={teachingPlanSummary.revision ? 'warning' : 'neutral'}
+            variant="compact"
           />
-          <TeacherMiniStat
+          <StatCard
             href="/teacher/teaching-plans?status=APPROVED"
             label="Disetujui"
             value={teachingPlanSummary.approved}
             tone="success"
+            variant="compact"
           />
-          <TeacherMiniStat
+          <StatCard
             href="/teacher/teaching-plans?status=SUBMITTED"
             label="Menunggu KS"
             value={teachingPlanSummary.waiting}
             tone={teachingPlanSummary.waiting ? 'primary' : 'neutral'}
+            variant="compact"
           />
-          <TeacherMiniStat
+          <StatCard
             href="/teacher/assessments?status=DRAFT,REVISION_REQUESTED"
             label="Draft nilai"
             value={assessmentSummary.draft}
             tone={assessmentSummary.draft ? 'warning' : 'neutral'}
+            variant="compact"
           />
         </div>
       </div>
@@ -414,49 +423,7 @@ function TeacherDashboardSummary({ isHomeroom }: { isHomeroom: boolean }) {
   );
 }
 
-function TeacherMiniStat({
-  href,
-  label,
-  tone,
-  value,
-}: {
-  href?: string;
-  label: string;
-  tone: 'neutral' | 'primary' | 'success' | 'warning';
-  value: number;
-}) {
-  const toneClass = {
-    neutral:
-      'border-slate-200 bg-slate-50 text-slate-700 dark:border-[var(--border)] dark:bg-[var(--surface-soft)] dark:text-[var(--text)]',
-    primary:
-      'border-blue-100 bg-blue-50 text-brand-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100',
-    success:
-      'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100',
-    warning:
-      'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100',
-  }[tone];
 
-  const content = (
-    <>
-      <p className="text-lg font-black leading-none">{value}</p>
-      <p className="mt-0.5 text-[10px] font-black leading-tight">{label}</p>
-    </>
-  );
-
-  return href ? (
-    <Link
-      aria-label={`${label}: ${value}. Buka daftar terkait`}
-      className={`group rounded-xl border px-2.5 py-1.5 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${toneClass}`}
-      href={href}
-    >
-      {content}
-    </Link>
-  ) : (
-    <div className={`rounded-xl border px-2.5 py-1.5 ${toneClass}`}>
-      {content}
-    </div>
-  );
-}
 
 function getLocalDateOnly() {
   return getSchoolDateKey();

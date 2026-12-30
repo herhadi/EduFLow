@@ -55,7 +55,7 @@ Deployment production wajib menyediakan environment variable secara aman dan men
 - PostgreSQL memakai session timezone Asia/Jakarta melalui konfigurasi service Compose.
 - Semua kolom DateTime Prisma yang menyimpan instant memakai @db.Timestamptz(3). Nilai disimpan sebagai instant; jangan menambahkan offset WIB pada timestamp sebelum menyimpannya.
 - Migration `20261117110000_standardize_timestamps_to_timestamptz` mengonversi nilai timestamp lama dengan interpretasi UTC agar instant historis tetap sama, sekaligus menormalkan batas awal/akhir tahun ajaran dan semester ke WIB. Migration berjalan transaksional dan tabel snapshot guru lama hanya diproses jika tabel tersebut tersedia.
-- SCHOOL_TIMEZONE_OFFSET_MINUTES=420 dipakai backend untuk rentang tanggal kalender sekolah. API tetap mengirim timestamp ISO-8601, sedangkan frontend memformat tanggal/waktu secara eksplisit menggunakan Asia/Jakarta.
+- `SCHOOL_TIMEZONE_OFFSET_MINUTES` dipakai backend untuk menghitung batas hari sekolah; default `420` (WIB/UTC+7). Nilainya berupa offset bilangan bulat dalam menit pada rentang UTC−12 sampai UTC+14. Nilai kosong atau tidak valid kembali menggunakan default WIB, sedangkan `0` tetap sah untuk UTC. Parsing dilakukan melalui helper bersama agar agenda, presensi, jurnal, audit, laporan, portal, reminder worker, dan seed UAT memakai aturan yang sama. API tetap mengirim timestamp ISO-8601, sedangkan frontend memformat tanggal/waktu secara eksplisit menggunakan Asia/Jakarta.
 - Kolom @db.Date tetap dipakai untuk tanggal kalender murni; jangan mengubahnya menjadi timestamp.
 - Jangan mengubah file .env production sebagai bagian dari perubahan kode. Pengaturan timezone database berada di docker-compose.yml.
 

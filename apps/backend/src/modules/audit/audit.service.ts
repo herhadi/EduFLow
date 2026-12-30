@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ok } from '../../core/response/api-response';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../common/utils/school-timezone';
 
 export interface ActivityItem {
   id: string;
@@ -207,8 +208,7 @@ export class AuditService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-    return Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    return getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
   }
 
   private getDateRange(date?: string) {

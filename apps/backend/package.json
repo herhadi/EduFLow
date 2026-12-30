@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "nest build",
+    "test": "tsx --test src/common/utils/*.spec.ts",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "prisma:generate": "prisma generate",

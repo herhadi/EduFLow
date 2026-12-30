@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AcademicCalendarEventType } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { getSchoolTimezoneOffsetMinutes } from '../../../common/utils/school-timezone';
 import { AuditService } from '../../audit/audit.service';
 import { CreateAcademicCalendarEventDto } from '../dto/create-academic-calendar-event.dto';
 import { UpdateAcademicCalendarEventDto } from '../dto/update-academic-calendar-event.dto';
@@ -271,8 +272,7 @@ export class AcademicCalendarService {
 
   private toDateOnly(value: string) {
     const instant = new Date(value);
-    const configuredOffset = Number(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES ?? 420);
-    const offsetMinutes = Number.isFinite(configuredOffset) ? configuredOffset : 420;
+    const offsetMinutes = getSchoolTimezoneOffsetMinutes(process.env.SCHOOL_TIMEZONE_OFFSET_MINUTES);
     const schoolLocal = new Date(instant.getTime() + offsetMinutes * 60 * 1000);
     return new Date(Date.UTC(
       schoolLocal.getUTCFullYear(),

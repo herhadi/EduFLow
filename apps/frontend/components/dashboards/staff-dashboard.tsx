@@ -1,6 +1,7 @@
 'use client';
 
 import { RoleActionCard, RoleSection, RoleHero } from './role-dashboard-shared';
+import { FocusCard } from '../ui/section-card';
 import { getRoleGreeting, type CurrentUser } from './dashboard-types';
 import { SchoolOverview } from './school-overview';
 
@@ -56,19 +57,10 @@ export function CounselingHome({ currentUser }: { currentUser: CurrentUser | nul
         title={`Selamat bekerja, ${displayName}${getRoleGreeting(currentUser?.roles)}`}
       />
       <section className="mt-7 grid gap-3 md:grid-cols-3">
-        <StaffFocusCard label="Siswa Perlu Perhatian" text="Gunakan data presensi sebagai awal tindak lanjut siswa." />
-        <StaffFocusCard label="Laporan BK" text="Baca rekap pendukung untuk observasi dan konseling." />
-        <StaffFocusCard label="Inbox" text="Pantau pesan atau tindak lanjut yang masuk ke peran BK." />
+        <FocusCard label="Siswa Perlu Perhatian" text="Gunakan data presensi sebagai awal tindak lanjut siswa." />
+        <FocusCard label="Laporan BK" text="Baca rekap pendukung untuk observasi dan konseling." />
+        <FocusCard label="Inbox" text="Pantau pesan atau tindak lanjut yang masuk ke peran BK." />
       </section>
     </>
-  );
-}
-
-function StaffFocusCard({ label, text }: { label: string; text: string }) {
-  return (
-    <div className="rounded-[1.75rem] border border-blue-100 bg-white p-5 shadow-sm dark:border-[var(--border)] dark:bg-[var(--surface-solid)] dark:shadow-none">
-      <p className="text-base font-black text-slate-900 dark:text-[var(--text)]">{label}</p>
-      <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-    </div>
   );
 }
