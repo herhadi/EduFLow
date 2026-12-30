@@ -83,7 +83,7 @@ export default function TeacherExtracurricularPage() {
         session.attendanceItems.map((i) => ({ studentId: i.studentId, status: i.status }))
       );
       if (submit) {
-        const r = await api.submitAttendance(session.id);
+        const r = await api.submitExtracurricularAttendance(session.id);
         setSession(r.data);
         return r;
       }
@@ -113,16 +113,16 @@ export default function TeacherExtracurricularPage() {
 
   async function saveCorrection() {
     if (!session) return;
-    const changed = session.attendanceItems.filter(
-      (i) => correctionBaseline[i.studentId] !== undefined && correctionBaseline[i.studentId] !== i.status
-    );
-    if (!changed.length) {
-      throw new Error('Belum ada status yang diubah.');
-    }
-    if (!correctionReason.trim()) {
-      throw new Error('Alasan koreksi wajib diisi.');
-    }
     await execute(async () => {
+      const changed = session.attendanceItems.filter(
+        (i) => correctionBaseline[i.studentId] !== undefined && correctionBaseline[i.studentId] !== i.status
+      );
+      if (!changed.length) {
+        throw new Error('Belum ada status yang diubah.');
+      }
+      if (!correctionReason.trim()) {
+        throw new Error('Alasan koreksi wajib diisi.');
+      }
       const r = await api.submitCorrection(
         session.id,
         changed.map((i) => ({
