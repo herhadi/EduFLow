@@ -15,7 +15,7 @@ export const notificationApi = {
   getPendingNotifications: () =>
     request<ApiResponse<NotificationLog[]>>('/notifications/pending'),
   getRetryNotifications: () =>
-    request<ApiResponse<NotificationLog[]>>('/notifications/failed'),
+    request<ApiResponse<NotificationLog[]>>('/notifications/retry'),
   retryNotification: (id: string) =>
     request<ApiResponse<NotificationRetryResult>>(`/notifications/retry/${id}`, {
       method: 'POST',
