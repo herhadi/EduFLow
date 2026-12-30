@@ -11,3 +11,4 @@ coverage
 logs/
 backups/
 AGENTS.md
+snapgent-extension/*
