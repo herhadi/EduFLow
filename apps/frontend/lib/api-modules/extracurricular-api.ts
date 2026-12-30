@@ -101,7 +101,7 @@ export const extracurricularApi = {
       method: 'POST',
       body: JSON.stringify({ items }),
     }),
-  submitAttendance: (sessionId: string) =>
+  submitExtracurricularAttendance: (sessionId: string) =>
     request<ApiResponse<ExtracurricularSession>>(`/extracurricular/sessions/${sessionId}/submit`, {
       method: 'POST',
       body: '{}',
