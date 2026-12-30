@@ -1,5 +1,5 @@
 import { request } from '../api-client';
-import type { AcademicCalendarEvent, AcademicTimeSlot, AcademicTimeSlotType, ApiResponse, BulkSchedulePayload, ClassTimeSlotActivity, DailyAgenda, Schedule, SchedulePayload, ScheduleUpdatePayload } from '../api-types';
+import type { AcademicTimeSlot, AcademicTimeSlotType, ApiResponse, BulkSchedulePayload, ClassTimeSlotActivity, DailyAgenda, Schedule, SchedulePayload, ScheduleUpdatePayload } from '../api-types';
 
 export const scheduleApi = {
   getAcademicTimeSlots: (schoolYearId?: string) =>
@@ -36,19 +36,6 @@ export const scheduleApi = {
     }),
   deleteAcademicTimeSlot: (id: string) =>
     request<ApiResponse<AcademicTimeSlot>>(`/academic/time-slots/${id}`, {
-      method: 'DELETE',
-    }),
-  getAcademicCalendarEvents: (schoolYearId?: string) =>
-    request<ApiResponse<AcademicCalendarEvent[]>>(
-      `/academic/calendar/events${schoolYearId ? `?schoolYearId=${schoolYearId}` : ''}`,
-    ),
-  createAcademicCalendarEvent: (payload: Omit<AcademicCalendarEvent, 'id' | 'semester'>) =>
-    request<ApiResponse<AcademicCalendarEvent>>('/academic/calendar/events', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  deleteAcademicCalendarEvent: (id: string) =>
-    request<ApiResponse<AcademicCalendarEvent>>(`/academic/calendar/events/${id}`, {
       method: 'DELETE',
     }),
   getClassTimeSlotActivities: (classId: string) =>
