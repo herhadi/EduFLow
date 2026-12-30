@@ -143,36 +143,29 @@ export async function requestBlob(path: string): Promise<Blob> {
   return response.blob();
 }
 
-export async function download(path: string) {
-  const token = localStorage.getItem('accessToken');
+// --- Unified Download Helper ---
+type DownloadOptions = {
+  method?: 'GET' | 'POST';
+  body?: unknown;
+  fallbackFilename: string;
+};
+
+async function downloadResource(path: string, options: DownloadOptions) {
+  const { method = 'GET', body, fallbackFilename } = options;
+  const token = typeof window === 'undefined' ? undefined : localStorage.getItem('accessToken');
+
+  const headers: HeadersInit = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const response = await fetch(`${getApiUrl()}${path}`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-
-  if (!response.ok) throw new Error('Backup gagal dibuat.');
-
-  const blob = await response.blob();
-  const filename =
-    response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1]
-    ?? 'eduflow-backup.dump';
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-export async function downloadPost(path: string, body: unknown, fallbackFilename: string) {
-  const token = localStorage.getItem('accessToken');
-  const response = await fetch(`${getApiUrl()}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(body),
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   if (response.status === 401) {
@@ -184,66 +177,46 @@ export async function downloadPost(path: string, body: unknown, fallbackFilename
     let message = `Download gagal: ${response.status}`;
     try {
       const errorBody = (await response.json()) as { message?: string | string[] };
-      const responseMessage = Array.isArray(errorBody.message) ? errorBody.message.join(', ') : errorBody.message;
-      if (responseMessage) message = responseMessage;
-    } catch {
-      // Response error bukan JSON; gunakan status sebagai pesan fallback.
-    }
-    throw new Error(message);
-  }
-
-  const blob = await response.blob();
-  const filename = response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1] ?? fallbackFilename;
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = objectUrl;
-  link.download = decodeURIComponent(filename);
-  link.click();
-  URL.revokeObjectURL(objectUrl);
-}
-
-export async function downloadFile(path: string, fallbackFilename: string) {
-  const token = localStorage.getItem('accessToken');
-  const response = await fetch(`${getApiUrl()}${path}`, {
-    method: 'GET',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-
-  if (response.status === 401) {
-    clearSessionAndRedirect();
-    throw new Error('Session berakhir. Silakan login ulang.');
-  }
-
-  if (!response.ok) {
-    let message = `Download gagal: ${response.status}`;
-
-    try {
-      const body = (await response.json()) as { message?: string | string[] };
-      const responseMessage = Array.isArray(body.message)
-        ? body.message.join(', ')
-        : body.message;
-
+      const responseMessage = Array.isArray(errorBody.message)
+        ? errorBody.message.join(', ')
+        : errorBody.message;
       if (responseMessage) {
         message = responseMessage;
       }
     } catch {
-      // Response export bukan JSON ketika sukses; biarkan fallback jika error tidak dapat dibaca.
+      // Fallback ke pesan status jika response bukan JSON
     }
-
     throw new Error(message);
   }
 
   const blob = await response.blob();
   const filename =
-    response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1]
-    ?? fallbackFilename;
-  const url = URL.createObjectURL(blob);
+    response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1] ??
+    fallbackFilename;
+
+  const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = url;
+  link.href = objectUrl;
   link.download = decodeURIComponent(filename);
+  document.body.appendChild(link); // Diperlukan untuk kompatibilitas Firefox
   link.click();
-  URL.revokeObjectURL(url);
+  document.body.removeChild(link);
+  URL.revokeObjectURL(objectUrl);
 }
+
+// --- Legacy Exports (menggunakan helper terpusat) ---
+export async function download(path: string) {
+  return downloadResource(path, { method: 'POST', fallbackFilename: 'eduflow-backup.dump' });
+}
+
+export async function downloadPost(path: string, body: unknown, fallbackFilename: string) {
+  return downloadResource(path, { method: 'POST', body, fallbackFilename });
+}
+
+export async function downloadFile(path: string, fallbackFilename: string) {
+  return downloadResource(path, { method: 'GET', fallbackFilename });
+}
+// ---------------------------------
 
 export async function restoreBackup<T>(file: File) {
   const formData = new FormData();
