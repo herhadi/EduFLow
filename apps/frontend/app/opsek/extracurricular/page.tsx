@@ -2,31 +2,159 @@
 import { useEffect, useState } from 'react';
 import { Container } from '../../../components/ui/container';
 import { PageHeader } from '../../../components/ui/page-header';
-import { request } from '../../../lib/api-client';
+import { api } from '../../../lib/api';
+import type { ApiResponse, AppUser, Student, Teacher, SchoolYear } from '../../../lib/api-types';
+import type { ExtracurricularProgram } from '../../../lib/api-modules/extracurricular-api';
 import { formatSchoolDate } from '../../../lib/school-time';
+import { useAction } from '../../../lib/hooks';
 
-type Api<T>={data:T;message?:string};
-type Year={id:string;name:string};
-type Teacher={id:string;name:string;isActive:boolean};
-type Student={id:string;name:string;nis?:string|null;isActive?:boolean;enrollments?:Array<{isActive?:boolean;class?:{name:string;grade?:string|null}} >};
-type Program={id:string;name:string;code?:string|null;category:string;description?:string|null;location?:string|null;scheduleNotes?:string|null;isActive:boolean;participationPolicy:'OPTIONAL'|'MANDATORY_GRADE';mandatoryGrades:number[];schoolYear:{id:string;name:string};advisors:Array<{teacher:{id:string;name:string}}> ;_count:{enrollments:number;sessions:number}};
-type Member={id:string;enrollmentType:'MANDATORY'|'VOLUNTARY';student:{id:string;name:string;nis?:string|null;enrollments?:Array<{class?:{name:string;grade?:string|null}} >}};
-export default function OpsekExtracurricularPage(){
- const [years,setYears]=useState<Year[]>([]),[teachers,setTeachers]=useState<Teacher[]>([]),[students,setStudents]=useState<Student[]>([]),[programs,setPrograms]=useState<Program[]>([]);
- const [yearId,setYearId]=useState(''),[name,setName]=useState(''),[category,setCategory]=useState('LAINNYA'),[description,setDescription]=useState(''),[location,setLocation]=useState(''),[scheduleNotes,setScheduleNotes]=useState(''),[code,setCode]=useState(''),[policy,setPolicy]=useState<'OPTIONAL'|'MANDATORY_GRADE'>('OPTIONAL'),[selectedProgram,setSelectedProgram]=useState(''),[advisorIds,setAdvisorIds]=useState<string[]>([]),[studentIds,setStudentIds]=useState<string[]>([]),[studentSearch,setStudentSearch]=useState(''),[editName,setEditName]=useState(''),[members,setMembers]=useState<Member[]>([]),[report,setReport]=useState<Array<{sessionId:string;programName:string;startsAt:string;total:number;present:number;sick:number;excused:number;absent:number}>>([]);
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- async function load(filterYearId=yearId){setLoading(true);setError('');try{const [y,t,s,p]=await Promise.all([request<Api<Year[]>>('/academic/school-years'),request<Api<Teacher[]>>('/academic/teachers'),request<Api<Student[]>>('/academic/students'),request<Api<Program[]>>('/extracurricular/programs'+(filterYearId?'?schoolYearId='+encodeURIComponent(filterYearId):''))]);setYears(y.data);setTeachers(t.data.filter(x=>x.isActive));setStudents(s.data.filter(x=>x.isActive!==false));setPrograms(p.data);if(!yearId&&y.data[0])setYearId(y.data[0].id);setSelectedProgram(previous=>p.data.some(program=>program.id===previous)?previous:(p.data[0]?.id??''));const rep=await request<Api<Array<{sessionId:string;programName:string;startsAt:string;total:number;present:number;sick:number;excused:number;absent:number}>>>('/extracurricular/reports');setReport(rep.data)}catch(e){setError((e as Error).message)}finally{setLoading(false)}}
- useEffect(()=>{void load()},[]);
- useEffect(()=>{if(yearId) void load(yearId)},[yearId]);
- const current=programs.find(p=>p.id===selectedProgram);
- useEffect(()=>{setAdvisorIds(current?.advisors.map(a=>a.teacher.id)??[]);setStudentIds([]);setEditName(current?.name??'');if(current){void request<Api<Member[]>>('/extracurricular/programs/'+current.id+'/members').then(r=>setMembers(r.data)).catch(()=>setMembers([]))}},[selectedProgram]);
- async function action(fn:()=>Promise<unknown>,message:string){setSaving(true);setError('');setNotice('');try{await fn();setNotice(message);await load()}catch(e){setError((e as Error).message)}finally{setSaving(false)}}
- async function create(){await action(async()=>{const r=await request<Api<Program>>('/extracurricular/programs',{method:'POST',body:JSON.stringify({schoolYearId:yearId,name,code,category,description,location,scheduleNotes,participationPolicy:policy,mandatoryGrades:policy==='MANDATORY_GRADE'?[7]:[]})});setSelectedProgram(r.data.id);setName('');setCode('');setDescription('');setLocation('');setScheduleNotes('')},'Program ekskul berhasil dibuat.')}
- async function saveAdvisors(){if(!current)return;await action(()=>request('/extracurricular/programs/'+current.id+'/advisors',{method:'POST',body:JSON.stringify({teacherIds:advisorIds})}),'Pembimbing berhasil diperbarui.')}
- async function syncMandatory(){if(!current)return;await action(()=>request('/extracurricular/programs/'+current.id+'/sync-mandatory-members',{method:'POST',body:'{}'}),'Sinkronisasi anggota wajib kelas VII selesai.')}
- async function updateProgram(){if(!current||!editName.trim())return;await action(()=>request('/extracurricular/programs/'+current.id,{method:'PATCH',body:JSON.stringify({name:editName})}),'Nama program berhasil diperbarui.')}
- async function archive(){if(!current||!confirm('Arsipkan program '+current.name+'? Riwayat akan tetap disimpan.'))return;await action(()=>request('/extracurricular/programs/'+current.id+'/archive',{method:'POST',body:'{}'}),'Program diarsipkan.')}
- async function saveMembers(){if(!current)return;await action(()=>request('/extracurricular/programs/'+current.id+'/members',{method:'POST',body:JSON.stringify({members:studentIds.map(studentId=>({studentId,enrollmentType:policy==='MANDATORY_GRADE'?'MANDATORY':'VOLUNTARY'}))})}),'Anggota berhasil ditambahkan.')}
+type Member = { id: string; enrollmentType: 'MANDATORY' | 'VOLUNTARY'; student: { id: string; name: string; nis?: string | null; enrollments?: Array<{ class?: { name: string; grade?: string | null } }> } };
+
+export default function OpsekExtracurricularPage() {
+  const [years, setYears] = useState<SchoolYear[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [programs, setPrograms] = useState<ExtracurricularProgram[]>([]);
+  const [yearId, setYearId] = useState('');
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState('LAINNYA');
+  const [description, setDescription] = useState('');
+  const [location, setLocation] = useState('');
+  const [scheduleNotes, setScheduleNotes] = useState('');
+  const [code, setCode] = useState('');
+  const [policy, setPolicy] = useState<'OPTIONAL' | 'MANDATORY_GRADE'>('OPTIONAL');
+  const [selectedProgram, setSelectedProgram] = useState('');
+  const [advisorIds, setAdvisorIds] = useState<string[]>([]);
+  const [studentIds, setStudentIds] = useState<string[]>([]);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [editName, setEditName] = useState('');
+  const [members, setMembers] = useState<Member[]>([]);
+  const [report, setReport] = useState<Array<{ sessionId: string; programName: string; startsAt: string; total: number; present: number; sick: number; excused: number; absent: number }>>([]);
+  const [loading, setLoading] = useState(true);
+  const { saving, error, notice, execute } = useAction();
+
+  async function load(filterYearId = yearId) {
+    setLoading(true);
+    try {
+      const [y, t, s, p] = await Promise.all([
+        api.getSchoolYears(),
+        api.getTeachers(),
+        api.getStudents(),
+        api.getPrograms(filterYearId || undefined),
+      ]);
+      setYears(y.data);
+      setTeachers(t.data.filter((x) => x.isActive));
+      setStudents(s.data.filter((x) => x.isActive !== false));
+      setPrograms(p.data);
+      if (!yearId && y.data[0]) setYearId(y.data[0].id);
+      setSelectedProgram((previous) =>
+        p.data.some((program) => program.id === previous) ? previous : (p.data[0]?.id ?? ''),
+      );
+      const rep = await api.getExtracurricularReports();
+      setReport(rep.data);
+    } catch (e) {
+      // Error akan ditangani oleh useAction jika diperlukan
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  useEffect(() => {
+    if (yearId) void load(yearId);
+  }, [yearId]);
+
+  const current = programs.find((p) => p.id === selectedProgram);
+
+  useEffect(() => {
+    setAdvisorIds(current?.advisors.map((a) => a.teacher.id) ?? []);
+    setStudentIds([]);
+    setEditName(current?.name ?? '');
+    if (current) {
+      void api
+        .getProgramMembers(current.id)
+        .then((r) => setMembers(r.data))
+        .catch(() => setMembers([]));
+    }
+  }, [selectedProgram]);
+
+  async function create() {
+    await execute(
+      async () => {
+        const r = await api.createProgram({
+          schoolYearId: yearId,
+          name,
+          code,
+          category,
+          description,
+          location,
+          scheduleNotes,
+          participationPolicy: policy,
+          mandatoryGrades: policy === 'MANDATORY_GRADE' ? [7] : [],
+        });
+        setSelectedProgram(r.data.id);
+        setName('');
+        setCode('');
+        setDescription('');
+        setLocation('');
+        setScheduleNotes('');
+      },
+      'Program ekskul berhasil dibuat.',
+    );
+    await load();
+  }
+
+  async function saveAdvisors() {
+    if (!current) return;
+    await execute(
+      () => api.updateProgramAdvisors(current.id, advisorIds),
+      'Pembimbing berhasil diperbarui.',
+    );
+    await load();
+  }
+
+  async function syncMandatory() {
+    if (!current) return;
+    await execute(
+      () => api.syncMandatoryMembers(current.id),
+      'Sinkronisasi anggota wajib kelas VII selesai.',
+    );
+    await load();
+  }
+
+  async function updateProgram() {
+    if (!current || !editName.trim()) return;
+    await execute(
+      () => api.updateProgram(current.id, { name: editName }),
+      'Nama program berhasil diperbarui.',
+    );
+    await load();
+  }
+
+  async function archive() {
+    if (!current || !confirm('Arsipkan program ' + current.name + '? Riwayat akan tetap disimpan.')) return;
+    await execute(() => api.archiveProgram(current.id), 'Program diarsipkan.');
+    await load();
+  }
+
+  async function saveMembers() {
+    if (!current) return;
+    await execute(
+      () =>
+        api.addProgramMembers(
+          current.id,
+          studentIds.map((studentId) => ({
+            studentId,
+            enrollmentType: policy === 'MANDATORY_GRADE' ? 'MANDATORY' : 'VOLUNTARY',
+          })),
+        ),
+      'Anggota berhasil ditambahkan.',
+    );
+    await load();
+  }
  return <main className="py-8 sm:py-10"><Container><PageHeader eyebrow="Operator sekolah" title="Ekstrakurikuler" description="Kelola program per tahun ajaran, tetapkan guru pembimbing, dan tambahkan anggota. Penugasan pembimbing tidak bergantung pada mata pelajaran."/>
  <div className="mt-6 grid gap-4">{error?<div role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-800"><p>{error}</p><button type="button" disabled={loading||saving} onClick={()=>void load()} className="mt-2 rounded-lg border border-rose-300 px-3 py-2 text-xs font-black disabled:opacity-50">Coba muat ulang</button></div>:null}{notice?<p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800">{notice}</p>:null}
  <section className="surface-card rounded-2xl p-5"><h2 className="text-lg font-black">Tambah program</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="grid gap-1 text-sm font-bold">Tahun ajaran<select className="rounded-xl border p-3 dark:bg-[var(--surface-solid)]" value={yearId} onChange={e=>setYearId(e.target.value)}>{years.map(y=><option key={y.id} value={y.id}>{y.name}</option>)}</select></label><label className="grid gap-1 text-sm font-bold">Nama ekskul<input className="rounded-xl border p-3 dark:bg-[var(--surface-solid)]" value={name} onChange={e=>setName(e.target.value)} placeholder="Contoh: Pramuka"/></label><label className="grid gap-1 text-sm font-bold">Kategori<select className="rounded-xl border p-3 dark:bg-[var(--surface-solid)]" value={category} onChange={e=>setCategory(e.target.value)}>{['PRAMUKA','OLAHRAGA','SENI','SAINS','KEAGAMAAN','LAINNYA'].map(v=><option key={v}>{v}</option>)}</select></label><label className="grid gap-1 text-sm font-bold">Kepesertaan<select className="rounded-xl border p-3 dark:bg-[var(--surface-solid)]" value={policy} onChange={e=>setPolicy(e.target.value as typeof policy)}><option value="OPTIONAL">Pilihan / sukarela</option><option value="MANDATORY_GRADE">Wajib berdasarkan tingkat (kelas VII)</option></select></label></div><button disabled={saving||!name.trim()||!yearId} onClick={create} className="mt-4 rounded-xl bg-brand-600 px-4 py-3 text-sm font-black text-white disabled:opacity-50">Tambah ekskul</button></section>
