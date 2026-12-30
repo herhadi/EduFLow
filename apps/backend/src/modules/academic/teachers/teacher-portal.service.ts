@@ -398,9 +398,13 @@ export class TeacherPortalService {
   }
 
   private getSchoolTimezoneOffsetMinutes() {
-    return Number(
+    const configuredOffset = Number(
       this.configService.get<string>('SCHOOL_TIMEZONE_OFFSET_MINUTES') ?? this.defaultTimezoneOffsetMinutes,
     );
+
+    return Number.isFinite(configuredOffset)
+      ? configuredOffset
+      : this.defaultTimezoneOffsetMinutes;
   }
 
   private getLocalDayOfWeek() {
