@@ -24,7 +24,7 @@ import { UpdateMyProfileDto } from './dto/update-my-profile.dto';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Public()
+  @RequirePermissions(PERMISSIONS.USER_MANAGE)
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);

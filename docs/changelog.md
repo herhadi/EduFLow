@@ -1,3 +1,13 @@
+## 2026-12-30 — Standardisasi Akses Kenaikan/Kelulusan dan Registrasi
+
+- Endpoint rekomendasi kenaikan/kelulusan memakai permission terpisah untuk membaca, menyimpan rekomendasi wali kelas, dan finalisasi keputusan Operator Sekolah; pemeriksaan role dan scope kelas tetap dipertahankan.
+- Endpoint registrasi akun tidak lagi publik dan mensyaratkan permission pengelolaan user karena tidak digunakan oleh frontend publik.
+
+## 2026-12-30 — Konsistensi Akses Namespace Root
+
+- Root hanya dapat membuka namespace sistem Root pada pemeriksaan akses frontend; tidak lagi otomatis lolos ke namespace Guru, Operator, KS, atau role operasional lain.
+- Navigasi akun yang memiliki role Root hanya menampilkan menu sistem Root, meskipun terdapat assignment role tambahan. Pembatasan ini menyelaraskan navigasi dengan larangan akses KBM/Kaldik pada backend.
+
 ## 2026-12-30 — Konsolidasi Komponen Dashboard
 - Menyatukan kartu statistik, prioritas, langkah kerja, dan fokus pada komponen UI reusable yang digunakan dashboard Operator, Kepala Sekolah, BK, dan Guru.
 - Menambahkan varian compact/regular, tone warna, serta tautan opsional agar tampilan dan perilaku kartu konsisten.

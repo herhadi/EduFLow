@@ -1,6 +1,9 @@
 export const ROLE_PERMISSION_MODULES = [
   { key: 'accounts', label: 'Akun & Sesi', view: [], write: ['auth.session.manage', 'user.manage'] },
   { key: 'finance', label: 'Keuangan', view: ['finance.read'], write: [] },
+  { key: 'student-promotion', label: 'Kenaikan & Kelulusan', view: ['student-promotion.read'], write: [] },
+  { key: 'student-promotion-recommendation', label: 'Rekomendasi Kenaikan', view: [], write: ['student-promotion.recommend'] },
+  { key: 'student-promotion-finalize', label: 'Keputusan Kenaikan', view: [], write: ['student-promotion.finalize'] },
   { key: 'academic', label: 'Data Akademik', view: ['academic.read'], write: ['academic.manage', 'academic.import.manage'] },
   { key: 'calendar', label: 'Kalender Akademik', view: ['academic-calendar.read'], write: ['academic-calendar.manage'] },
   { key: 'schedule', label: 'Jadwal', view: ['schedule.read'], write: ['schedule.manage'] },

@@ -268,12 +268,14 @@ export class AcademicController {
   }
 
 
+  @RequirePermissions(PERMISSIONS.STUDENT_PROMOTION_READ)
   @Get('promotion/recommendations')
   getPromotionRecommendations(@Query('schoolYearId') schoolYearId: string, @Req() request: RequestWithUser) {
     this.assertNotSystemOnlyRole(request);
     return this.studentPromotionService.getRecommendations(schoolYearId, request.user.id, request.user.roles ?? []);
   }
 
+  @RequirePermissions(PERMISSIONS.STUDENT_PROMOTION_RECOMMEND)
   @Patch('promotion/recommendations/:enrollmentId')
   savePromotionRecommendation(@Param('enrollmentId') enrollmentId: string, @Body() dto: { recommendation: 'PROMOTE' | 'REVIEW' | 'RETAIN'; note?: string }, @Req() request: RequestWithUser) {
     this.assertNotSystemOnlyRole(request);
@@ -281,6 +283,7 @@ export class AcademicController {
     return this.studentPromotionService.saveRecommendation(enrollmentId, request.user.id, dto.recommendation, dto.note);
   }
 
+  @RequirePermissions(PERMISSIONS.STUDENT_PROMOTION_FINALIZE)
   @Post('promotion/finalize')
   finalizePromotion(@Body() dto: { sourceSchoolYearId: string; targetSchoolYearId: string; meetingDate: string; meetingNotes?: string; decisions: Array<{ enrollmentId: string; decision: 'PROMOTED' | 'RETAINED' | 'GRADUATED'; targetClassId?: string; note?: string }> }, @Req() request: RequestWithUser) {
     this.assertNotSystemOnlyRole(request);

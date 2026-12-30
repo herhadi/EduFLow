@@ -288,7 +288,11 @@ function getNavigationRole(role: string): UserRole | null {
 }
 
 function getNavigationRoles(roles: string[] = []) {
-  return new Set(roles.map(getNavigationRole).filter((role): role is UserRole => role !== null));
+  const mappedRoles = roles.map(getNavigationRole).filter((role): role is UserRole => role !== null);
+  // Root is a technical/system role. If it is assigned, do not merge school
+  // operational navigation from any additional roles on the same account.
+  if (mappedRoles.includes('root')) return new Set<UserRole>(['root']);
+  return new Set(mappedRoles);
 }
 
 export function getOrderedRoleNames(roles: string[] = []): string[] {

@@ -41,6 +41,7 @@ export class PermissionsGuard implements CanActivate {
       'student-grade.read', 'student-grade.manage', 'student-grade.approve',
       'student-leave.read', 'student-leave.manage', 'student-leave.review',
       'class-status.read', 'class-status.manage',
+      'student-promotion.read', 'student-promotion.recommend', 'student-promotion.finalize',
     ]);
     if (isSystemOnly && requiredPermissions.some((permission) => kbmPermissions.has(permission))) {
       throw new ForbiddenException('Root dan Super Administrator tidak memiliki kewenangan KBM.');

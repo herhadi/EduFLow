@@ -32,8 +32,10 @@ export function hasRoleNamespaceAccess(
 ) {
   const assignedRoles = getCurrentSessionUser()?.roles ?? [primaryRole];
 
-  // Root is the technical super-role and already has access to every namespace.
-  if (assignedRoles.includes('root')) return true;
+  // Root is a technical/system role, not an operational school role.
+  // It may enter only its own system namespaces; backend KBM exclusions
+  // must be reflected in frontend route access as well.
+  if (assignedRoles.includes('root')) return requiredRole === 'root';
 
   // Root-only namespaces remain exclusive to the platform owner/developer.
   if (requiredRole === 'root') return false;

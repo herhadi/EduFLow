@@ -35,6 +35,9 @@ Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.man
 | --- | --- |
 | `auth.session.manage` | Mengelola session sendiri |
 | `finance.read` | Membaca jenis biaya, metode pembayaran, tagihan, dan pembayaran; hanya untuk role yang diberi kewenangan keuangan |
+| `student-promotion.read` | Membaca rekomendasi kenaikan/kelulusan dan ringkasan pendukung sesuai cakupan role |
+| `student-promotion.recommend` | Menyimpan rekomendasi kenaikan/kelulusan untuk kelas binaan |
+| `student-promotion.finalize` | Memproses keputusan rapat kenaikan/kelulusan |
 | `academic.read` | Membaca data akademik |
 | `academic.manage` | Mengelola master data akademik |
 | `teaching_journal.read_school` | Membaca jurnal harian guru lintas kelas |
@@ -69,6 +72,9 @@ Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.man
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth.session.manage` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `finance.read` | ✓ |  | ✓ |  |  |  | ✓ |  |  |
+| `student-promotion.read` | ✓ |  | ✓ |  | ✓ | ✓ |  |  |  |
+| `student-promotion.recommend` | ✓ |  |  |  | ✓ |  |  |  |  |
+| `student-promotion.finalize` | ✓ |  | ✓ |  |  |  |  |  |  |
 | `academic.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `academic.manage` | ✓ |  | ✓ |  |  |  | ✓ |  |  |
 | `academic-calendar.read` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -110,6 +116,7 @@ Permission menentukan capability. Scope data tetap harus dibatasi:
 - TU mengelola administrasi master data sekolah dan import data guru/siswa, tanpa kewenangan mengubah kalender, jam pelajaran, jadwal, atau agenda KBM.
 - Super Administrator hanya mengelola dukungan teknis EduFlow di tingkat sekolah; namespace `/admin/*` terpisah dari namespace Root `/system/*` dan `/operations`.
 - Root adalah role teknis sistem, bukan role pekerjaan harian sekolah; akses Kaldik dikecualikan secara eksplisit.
+- Jika akun memiliki role Root, navigasi frontend hanya menampilkan namespace sistem Root; role operasional lain pada akun yang sama tidak membuka namespace sekolah. Ini selaras dengan pembatasan KBM dan Kaldik di backend.
 - Wali kelas hanya melihat kelas binaannya.
 - Orang tua hanya melihat data anaknya.
 - Kepala sekolah dapat melihat laporan seluruh sekolah.
@@ -184,7 +191,7 @@ Root mengelola matriks permission melalui halaman **Akses** (`/system/access`), 
 - Kolom Root merupakan referensi tetap dan tidak dapat diubah melalui matriks. Root memperoleh seluruh permission yang terdaftar saat migrasi grant penuh dijalankan.
 - Permission yang belum masuk kelompok modul standar tetap ditampilkan sebagai baris terpisah (`other-<permission-key>`), sehingga katalog permission tambahan tidak hilang dari pengelolaan.
 
-Pemetaan modul saat ini meliputi Akun & Sesi, Keuangan, Data Akademik, Kalender Akademik, Jadwal, Perencanaan Pembelajaran, Nilai Siswa, Izin Siswa, Agenda, Jurnal Mengajar, Jurnal Kelas, Monitoring Jurnal Sekolah, Presensi, Status Kelas, Persuratan, Kop Surat, Notifikasi, Pelaporan, Audit, Persetujuan, dan Pemulihan Sistem. Permission khusus seperti persetujuan, monitoring jurnal lintas sekolah, serta scope jurnal milik sendiri/kelas binaan tetap dipetakan tersendiri; jangan menganggap Write generik menggantikan aturan scope tersebut.
+Pemetaan modul saat ini meliputi Akun & Sesi, Keuangan, Kenaikan & Kelulusan, Rekomendasi Kenaikan, Keputusan Kenaikan, Data Akademik, Kalender Akademik, Jadwal, Perencanaan Pembelajaran, Nilai Siswa, Izin Siswa, Agenda, Jurnal Mengajar, Jurnal Kelas, Monitoring Jurnal Sekolah, Presensi, Status Kelas, Persuratan, Kop Surat, Notifikasi, Pelaporan, Audit, Persetujuan, dan Pemulihan Sistem. Permission khusus seperti persetujuan, monitoring jurnal lintas sekolah, serta scope jurnal milik sendiri/kelas binaan tetap dipetakan tersendiri; jangan menganggap Write generik menggantikan aturan scope tersebut.
 
 API matriks hanya untuk Root: `GET /api/auth/role-permissions` membaca konfigurasi, sedangkan `PATCH /api/auth/role-permissions` memperbarui assignment permission. Pemeriksaan Root tetap dilakukan di backend. Perubahan assignment permission maupun role menaikkan versi otorisasi user terdampak dan mencabut refresh token aktif; access token dengan versi lama langsung ditolak oleh JWT guard.
 
@@ -197,3 +204,9 @@ Seeder tidak lagi menghapus assignment RolePermission hanya karena assignment te
 
 - Seluruh endpoint `/finance/*` memerlukan permission `finance.read`; tidak ada endpoint transaksi keuangan yang dapat diakses publik. Baseline permission diberikan kepada Operator Sekolah dan TU, sementara Root memperoleh gabungan permission baseline.
 - Setiap access token memuat `authVersion`. JWT guard membandingkannya dengan versi terkini pada database sehingga token lama langsung tidak berlaku setelah role atau matriks permission akun berubah. Refresh token aktif user terdampak juga dicabut dalam transaksi yang sama.
+
+
+## Registrasi dan Kenaikan/Kelulusan
+
+- Endpoint `POST /auth/register` bukan lagi endpoint publik. Registrasi akun hanya dapat dilakukan oleh akun yang memiliki permission `user.manage`; endpoint ini tidak digunakan oleh frontend publik.
+- Endpoint rekomendasi kenaikan/kelulusan menggunakan permission terpisah untuk baca, rekomendasi wali kelas, dan finalisasi keputusan Operator Sekolah. Pemeriksaan role, penugasan wali kelas, serta cakupan kelas/tahun ajaran tetap diterapkan di controller dan service sebagai lapisan tambahan.

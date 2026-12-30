@@ -51,6 +51,8 @@ async function main() {
       'reporting.manage',
       'audit.read',
       'finance.read',
+      'student-promotion.read',
+      'student-promotion.finalize',
     ],
     guru: [
       'auth.session.manage',
@@ -84,6 +86,8 @@ async function main() {
       'class-status.read',
       'student-leave.read',
       'student-leave.review',
+      'student-promotion.read',
+      'student-promotion.recommend',
       'notification.read',
       'reporting.read',
     ],
@@ -109,6 +113,7 @@ async function main() {
       'principal.supervision.read',
       'principal.supervision.manage',
       'audit.read',
+      'student-promotion.read',
     ],
     tu: [
       'correspondence.letterhead.read',
@@ -123,6 +128,7 @@ async function main() {
       'notification.read',
       'reporting.read',
       'finance.read',
+      'student-promotion.read',
     ],
     bk: [
       'auth.session.manage',
