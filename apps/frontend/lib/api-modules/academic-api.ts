@@ -10,9 +10,11 @@ export const academicApi = {
     request<ApiResponse<AcademicCalendarWeek>>("/academic/calendar/weeks", { method: "POST", body: JSON.stringify(payload) }),
   deleteAcademicCalendarWeek: (id: string) =>
     request<ApiResponse<AcademicCalendarWeek>>(`/academic/calendar/weeks/${id}`, { method: "DELETE" }),
-  getAcademicCalendarEvents: (schoolYearId: string) =>
-    request<ApiResponse<AcademicCalendarEvent[]>>('/academic/calendar/events?schoolYearId=' + encodeURIComponent(schoolYearId)),
-  createAcademicCalendarEvent: (payload: { schoolYearId: string; title: string; type: AcademicCalendarEventType; startsAt: string; endsAt: string; description?: string; blocksAgenda?: boolean }) =>
+  getAcademicCalendarEvents: (schoolYearId?: string) =>
+    request<ApiResponse<AcademicCalendarEvent[]>>(
+      `/academic/calendar/events${schoolYearId ? `?schoolYearId=${encodeURIComponent(schoolYearId)}` : ''}`,
+    ),
+  createAcademicCalendarEvent: (payload: Omit<AcademicCalendarEvent, 'id' | 'semester'>) =>
     request<ApiResponse<AcademicCalendarEvent>>('/academic/calendar/events', { method: 'POST', body: JSON.stringify(payload) }),
   updateAcademicCalendarEvent: (id: string, payload: Partial<{ title: string; type: AcademicCalendarEventType; startsAt: string; endsAt: string; description: string | null; blocksAgenda: boolean }>) =>
     request<ApiResponse<AcademicCalendarEvent>>('/academic/calendar/events/' + id, { method: 'PATCH', body: JSON.stringify(payload) }),
