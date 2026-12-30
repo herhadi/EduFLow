@@ -1,9 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Public } from '../../common/decorators/public.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import { PERMISSIONS } from '../../common/constants/permissions';
 import { FinanceService } from './finance.service';
 
-@Public()
 @Controller('finance')
+@RequirePermissions(PERMISSIONS.FINANCE_READ)
 export class FinanceController {
   constructor(private readonly financeService: FinanceService) {}
 

@@ -172,6 +172,22 @@ export class AuthService {
           await tx.rolePermission.deleteMany({ where: { roleId: role.id, permissionId: permission.id } });
         }
       }
+
+      const affectedUsers = await tx.user.findMany({
+        where: { deletedAt: null, roles: { some: { roleId: role.id } } },
+        select: { id: true },
+      });
+      const affectedUserIds = affectedUsers.map(({ id }) => id);
+      if (affectedUserIds.length) {
+        await tx.user.updateMany({
+          where: { id: { in: affectedUserIds } },
+          data: { authVersion: { increment: 1 } },
+        });
+        await tx.refreshToken.updateMany({
+          where: { userId: { in: affectedUserIds }, revokedAt: null },
+          data: { revokedAt: new Date(), revokedReason: 'role_permission_changed' },
+        });
+      }
     });
     return ok({ roleId: role.id, moduleKey: input.moduleKey, view: input.view, write: input.write }, 'Hak akses role berhasil diperbarui.');
   }
@@ -859,17 +875,20 @@ export class AuthService {
       }
     }
 
-    await this.prisma.$transaction([
-      this.prisma.userRole.deleteMany({ where: { userId } }),
-      ...roles.map((role) =>
-        this.prisma.userRole.create({
-          data: {
-            userId,
-            roleId: role.id,
-          },
-        }),
-      ),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userRole.deleteMany({ where: { userId } });
+      await Promise.all(roles.map((role) =>
+        tx.userRole.create({ data: { userId, roleId: role.id } }),
+      ));
+      await tx.user.update({
+        where: { id: userId },
+        data: { authVersion: { increment: 1 } },
+      });
+      await tx.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date(), revokedReason: 'user_roles_changed' },
+      });
+    });
 
     return {
       data: { userId, roles: roles.map((role) => role.name) },
@@ -1058,6 +1077,7 @@ export class AuthService {
     const accessToken = await this.jwtService.signAsync(
       {
         id: user.id,
+        authVersion: user.authVersion,
         email: user.email,
         username: user.username,
         name: user.name,

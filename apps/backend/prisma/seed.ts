@@ -50,6 +50,7 @@ async function main() {
       'reporting.read',
       'reporting.manage',
       'audit.read',
+      'finance.read',
     ],
     guru: [
       'auth.session.manage',
@@ -121,6 +122,7 @@ async function main() {
       'class_journal.read_school',
       'notification.read',
       'reporting.read',
+      'finance.read',
     ],
     bk: [
       'auth.session.manage',

@@ -278,6 +278,7 @@ model User {
   updatedAt             DateTime              @updatedAt @db.Timestamptz(3)
   deletedAt             DateTime? @db.Timestamptz(3)
   failedLoginCount      Int                   @default(0)
+  authVersion           Int                   @default(0)
   lockedUntil           DateTime? @db.Timestamptz(3)
   lastLoginAt           DateTime? @db.Timestamptz(3)
   passwordChangedAt     DateTime? @db.Timestamptz(3)

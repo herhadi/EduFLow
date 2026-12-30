@@ -34,6 +34,7 @@ Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.man
 | Permission | Fungsi |
 | --- | --- |
 | `auth.session.manage` | Mengelola session sendiri |
+| `finance.read` | Membaca jenis biaya, metode pembayaran, tagihan, dan pembayaran; hanya untuk role yang diberi kewenangan keuangan |
 | `academic.read` | Membaca data akademik |
 | `academic.manage` | Mengelola master data akademik |
 | `teaching_journal.read_school` | Membaca jurnal harian guru lintas kelas |
@@ -67,6 +68,7 @@ Role `super admin` memiliki permission teknis sekolah berikut: `auth.session.man
 | Permission | root | super admin | operator_sekolah | guru | wali_kelas | kepala_sekolah | tu | bk | orang_tua | siswa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth.session.manage` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `finance.read` | ✓ |  | ✓ |  |  |  | ✓ |  |  |
 | `academic.read` | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `academic.manage` | ✓ |  | ✓ |  |  |  | ✓ |  |  |
 | `academic-calendar.read` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -182,10 +184,16 @@ Root mengelola matriks permission melalui halaman **Akses** (`/system/access`), 
 - Kolom Root merupakan referensi tetap dan tidak dapat diubah melalui matriks. Root memperoleh seluruh permission yang terdaftar saat migrasi grant penuh dijalankan.
 - Permission yang belum masuk kelompok modul standar tetap ditampilkan sebagai baris terpisah (`other-<permission-key>`), sehingga katalog permission tambahan tidak hilang dari pengelolaan.
 
-Pemetaan modul saat ini meliputi Akun & Sesi, Data Akademik, Kalender Akademik, Jadwal, Perencanaan Pembelajaran, Nilai Siswa, Izin Siswa, Agenda, Jurnal Mengajar, Jurnal Kelas, Monitoring Jurnal Sekolah, Presensi, Status Kelas, Persuratan, Kop Surat, Notifikasi, Pelaporan, Audit, Persetujuan, dan Pemulihan Sistem. Permission khusus seperti persetujuan, monitoring jurnal lintas sekolah, serta scope jurnal milik sendiri/kelas binaan tetap dipetakan tersendiri; jangan menganggap Write generik menggantikan aturan scope tersebut.
+Pemetaan modul saat ini meliputi Akun & Sesi, Keuangan, Data Akademik, Kalender Akademik, Jadwal, Perencanaan Pembelajaran, Nilai Siswa, Izin Siswa, Agenda, Jurnal Mengajar, Jurnal Kelas, Monitoring Jurnal Sekolah, Presensi, Status Kelas, Persuratan, Kop Surat, Notifikasi, Pelaporan, Audit, Persetujuan, dan Pemulihan Sistem. Permission khusus seperti persetujuan, monitoring jurnal lintas sekolah, serta scope jurnal milik sendiri/kelas binaan tetap dipetakan tersendiri; jangan menganggap Write generik menggantikan aturan scope tersebut.
 
-API matriks hanya untuk Root: `GET /api/auth/role-permissions` membaca konfigurasi, sedangkan `PATCH /api/auth/role-permissions` memperbarui assignment permission. Pemeriksaan Root tetap dilakukan di backend. Perubahan assignment tersimpan di database; token yang sudah diterbitkan dapat membawa klaim lama sampai token diperbarui atau pengguna login kembali.
+API matriks hanya untuk Root: `GET /api/auth/role-permissions` membaca konfigurasi, sedangkan `PATCH /api/auth/role-permissions` memperbarui assignment permission. Pemeriksaan Root tetap dilakukan di backend. Perubahan assignment permission maupun role menaikkan versi otorisasi user terdampak dan mencabut refresh token aktif; access token dengan versi lama langsung ditolak oleh JWT guard.
 
 ### Persistensi Seeder
 
 Seeder tidak lagi menghapus assignment RolePermission hanya karena assignment tersebut tidak ada pada baseline seed. Dengan demikian, pilihan matriks yang disimpan Root tidak terhapus saat proses seeding berikutnya. Seeder tetap dapat menambahkan permission baseline yang memang didefinisikan. Permission baru perlu dimasukkan ke katalog dan baseline seed yang sesuai; migrasi grant penuh hanya mengisi permission yang sudah ada saat migrasi dijalankan.
+
+
+## Keamanan Endpoint Keuangan dan Sesi
+
+- Seluruh endpoint `/finance/*` memerlukan permission `finance.read`; tidak ada endpoint transaksi keuangan yang dapat diakses publik. Baseline permission diberikan kepada Operator Sekolah dan TU, sementara Root memperoleh gabungan permission baseline.
+- Setiap access token memuat `authVersion`. JWT guard membandingkannya dengan versi terkini pada database sehingga token lama langsung tidak berlaku setelah role atau matriks permission akun berubah. Refresh token aktif user terdampak juga dicabut dalam transaksi yang sama.

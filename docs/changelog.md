@@ -943,3 +943,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Standarisasi tampilan waktu menggunakan format 24 jam `HH:mm` (contoh `07:00 - 08:45`) pada laporan dan ringkasan agenda; label jumlah jam pelajaran pada tabel laporan disingkat konsisten menjadi `Jml. JP`.
 
 - Menyeragamkan tabel pemantauan jurnal KS (/principal/journals): judul kolom menjadi Jml. JP dan rentang waktu mengikuti format HH:mm - HH:mm.
+## 2026-12-30 — Pengamanan Endpoint Keuangan dan Invalidasi Sesi
+
+- Endpoint `/finance/*` tidak lagi publik dan seluruhnya memerlukan permission `finance.read`; baseline grant diberikan kepada Operator Sekolah dan TU, serta diwarisi Root sesuai pola permission baseline.
+- Menambahkan `authVersion` pada user dan access token. JWT guard memeriksa versi token terhadap database pada setiap request sehingga access token lama ditolak setelah perubahan role atau permission.
+- Perubahan role user dan matriks permission kini menaikkan versi otorisasi user terdampak serta mencabut refresh token aktif dalam transaksi yang sama.
+- Menambahkan migrasi database dan memperbarui dokumentasi matriks permission.

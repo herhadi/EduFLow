@@ -8,12 +8,14 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { RequestWithUser } from '../../core/http/request-with-user';
+import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext) {
@@ -34,9 +36,19 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      request.user = await this.jwtService.verifyAsync(token);
+      const payload = await this.jwtService.verifyAsync<{ id: string; authVersion?: number }>(token);
+      const user = await this.prisma.user.findFirst({
+        where: { id: payload.id, deletedAt: null },
+        select: { authVersion: true },
+      });
+
+      if (!user || payload.authVersion !== user.authVersion) {
+        throw new UnauthorizedException('Sesi telah berubah. Silakan login kembali.');
+      }
+
+      request.user = payload as RequestWithUser['user'];
     } catch {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Token tidak valid atau sesi telah dicabut.');
     }
 
     return true;

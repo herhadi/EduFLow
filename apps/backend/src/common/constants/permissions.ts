@@ -1,5 +1,6 @@
 export const PERMISSIONS = {
   AUTH_SESSION_MANAGE: 'auth.session.manage',
+  FINANCE_READ: 'finance.read',
   ACADEMIC_READ: 'academic.read',
   ACADEMIC_MANAGE: 'academic.manage',
   ACADEMIC_IMPORT_MANAGE: 'academic.import.manage',
