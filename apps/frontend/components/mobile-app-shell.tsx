@@ -27,7 +27,7 @@ import {
 
 export function MobileAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isPublicPage = pathname === '/' || pathname === '/login';
+  const isPublicPage = pathname === '/' || pathname === '/login' || pathname === '/parent-portal';
   const [currentUser, setCurrentUser] = useState<ShellUser>(null);
   const [notificationBadgeCount, setNotificationBadgeCount] = useState(0);
 

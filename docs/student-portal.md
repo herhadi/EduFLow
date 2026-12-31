@@ -40,3 +40,7 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 - Saat pemulihan disetujui, Telegram lama diputus, OTP dan sesi Portal lama dicabut, lalu kode aktivasi baru 12 karakter diterbitkan dengan masa berlaku 90 hari. Kode hanya ditampilkan satu kali untuk diserahkan langsung kepada wali.
 - Petugas wajib mengisi catatan dasar verifikasi (minimal 10 karakter). Tindakan pemulihan dicatat pada AuditLog dengan aktor, wali yang diproses, status tautan sebelum/sesudah, dan catatan verifikasi. Jangan melakukan pemulihan hanya berdasarkan permintaan melalui telepon, chat, atau kecocokan nomor HP/email.
 - Proses aktivasi wali menggunakan webhook Telegram yang sudah dipakai EduFlow; tidak membuat webhook kedua.
+
+## Akses Portal Wali
+
+Halaman `/parent-portal` merupakan halaman publik dan dapat dibuka tanpa login KBM. Autentikasi Portal Wali dilakukan secara terpisah menggunakan kode aktivasi sekolah, pengaitan Telegram, dan OTP Telegram; sesi login KBM tidak boleh mengalihkan atau membatasi halaman ini.

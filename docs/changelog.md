@@ -984,3 +984,5 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Operator Sekolah dapat memutus tautan Telegram lama dan menerbitkan kode aktivasi baru setelah verifikasi identitas langsung di sekolah serta mengisi catatan verifikasi.
 - Pemulihan mencabut OTP, token tautan, dan sesi Portal yang masih aktif; tindakan dicatat ke AuditLog.
 - Memperbarui dokumentasi alur aktivasi, pemulihan, dan ketentuan keamanan Portal Wali.
+
+- Perbaikan akses Portal Wali: `/parent-portal` ditetapkan sebagai halaman publik sehingga tidak dialihkan ke dashboard login KBM; autentikasi tetap menggunakan alur aktivasi dan OTP Telegram tersendiri.
