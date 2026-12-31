@@ -205,11 +205,13 @@ export class AcademicImportService {
     const gender = this.parseGender(this.optional(row, ['jenis_kelamin', 'gender']));
     const birthDate = this.parseDate(this.optional(row, ['tanggal_lahir', 'birth_date']));
     const phone = this.optional(row, ['no_hp_siswa', 'hp_siswa', 'phone_siswa']);
+    const studentEmail = this.normalizeOptionalEmail(this.optional(row, ['email_siswa', 'email_student']));
     const className = this.required(row, ['kelas', 'class']);
     const schoolYear = await this.findSchoolYear(row);
     const schoolClass = await this.findClass(schoolYear.id, className);
     const guardianName = this.optional(row, ['nama_wali', 'wali', 'guardian']);
     const guardianPhone = this.optional(row, ['hp_wali', 'telepon_wali', 'phone_wali']);
+    const guardianEmail = this.normalizeOptionalEmail(this.optional(row, ['email_wali', 'guardian_email']));
     const guardianAddress = this.optional(row, ['alamat_wali', 'address']);
     const isActive = this.parseActive(this.optional(row, ['status', 'is_active']));
 
@@ -219,6 +221,10 @@ export class AcademicImportService {
       (await this.prisma.student.findFirst({
         where: { name, deletedAt: null },
       }));
+
+    if (!existingStudent && !studentEmail) {
+      throw new BadRequestException('Email siswa wajib diisi untuk data siswa baru');
+    }
 
     const student =
       existingStudent ??
@@ -230,6 +236,7 @@ export class AcademicImportService {
           gender,
           birthDate,
           phone: phone || null,
+          email: studentEmail || null,
           isActive,
         },
       }));
@@ -244,6 +251,7 @@ export class AcademicImportService {
           gender: gender ?? existingStudent.gender,
           birthDate: birthDate ?? existingStudent.birthDate,
           phone: phone || existingStudent.phone,
+          email: studentEmail || existingStudent.email,
           isActive,
           deletedAt: null,
         },
@@ -271,6 +279,7 @@ export class AcademicImportService {
       const guardian = await this.findOrCreateGuardian({
         name: guardianName,
         phone: guardianPhone,
+        email: guardianEmail,
         address: guardianAddress,
       });
 
@@ -421,6 +430,7 @@ export class AcademicImportService {
   private async findOrCreateGuardian(data: {
     name: string;
     phone?: string;
+    email?: string;
     address?: string;
   }) {
     const existingGuardian = data.phone
@@ -431,12 +441,17 @@ export class AcademicImportService {
           where: { name: data.name, deletedAt: null },
         });
 
+    if (!existingGuardian && !data.email) {
+      throw new BadRequestException('Email wali wajib diisi untuk data wali baru');
+    }
+
     if (existingGuardian) {
       return this.prisma.guardian.update({
         where: { id: existingGuardian.id },
         data: {
           name: data.name,
           phone: data.phone || existingGuardian.phone,
+          email: data.email || existingGuardian.email,
           address: data.address || existingGuardian.address,
           isActive: true,
         },
@@ -447,6 +462,7 @@ export class AcademicImportService {
       data: {
         name: data.name,
         phone: data.phone || null,
+        email: data.email || null,
         address: data.address || null,
       },
     });
@@ -520,6 +536,15 @@ export class AcademicImportService {
     }
 
     return day;
+  }
+
+  private normalizeOptionalEmail(value: string) {
+    const email = value.trim().toLowerCase();
+    if (!email) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new BadRequestException('Format email siswa/wali tidak valid');
+    }
+    return email;
   }
 
   private required(row: ImportRow, keys: string[]) {

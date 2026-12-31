@@ -1,3 +1,9 @@
+## 2026-12-31 — Persiapan Email Portal Wali dan Siswa
+
+- Menambahkan kolom email unik pada data siswa; email wali menggunakan kolom Guardian.email yang sudah tersedia.
+- Import data siswa mendukung email_siswa/email_student dan email_wali/guardian_email, melakukan normalisasi huruf kecil serta validasi format.
+- Import mewajibkan email untuk siswa dan wali baru. Email lama dipertahankan ketika file import tidak menyertakan nilai email; data historis yang belum lengkap harus dilengkapi sebelum aktivasi Portal.
+
 ## 2026-12-30 — Standardisasi Akses Kenaikan/Kelulusan dan Registrasi
 
 - Endpoint rekomendasi kenaikan/kelulusan memakai permission terpisah untuk membaca, menyimpan rekomendasi wali kelas, dan finalisasi keputusan Operator Sekolah; pemeriksaan role dan scope kelas tetap dipertahankan.
