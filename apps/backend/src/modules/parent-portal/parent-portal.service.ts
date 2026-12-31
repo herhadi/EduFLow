@@ -15,21 +15,12 @@ type AttendanceSummary = {
 export class ParentPortalService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getPortalByContact(contact: string) {
-    const normalizedContact = contact.trim();
-
-    if (!normalizedContact) {
-      throw new NotFoundException('Kontak wali murid tidak ditemukan');
-    }
-
+  async getPortalByGuardianId(guardianId: string) {
     const guardians = await this.prisma.guardian.findMany({
       where: {
+        id: guardianId,
         deletedAt: null,
         isActive: true,
-        OR: [
-          { phone: normalizedContact },
-          { email: normalizedContact },
-        ],
       },
       orderBy: { createdAt: 'asc' },
       include: {

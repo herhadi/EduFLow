@@ -11,6 +11,12 @@ export class StudentLeavesController {
   constructor(private readonly studentLeavesService: StudentLeavesService) {}
 
   @RequirePermissions(PERMISSIONS.STUDENT_LEAVE_READ)
+  @Get('children')
+  getMyChildren(@Req() request: RequestWithUser) {
+    return this.studentLeavesService.getMyChildren(request.user.id);
+  }
+
+  @RequirePermissions(PERMISSIONS.STUDENT_LEAVE_READ)
   @Get('mine')
   getMine(@Req() request: RequestWithUser) {
     return this.studentLeavesService.getMine(request.user.id);

@@ -19,6 +19,7 @@ import { TelegramBotService } from '../../infrastructure/telegram/telegram-bot.s
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { ReportingService } from '../reporting/reporting.service';
+import { ParentPortalAuthService } from '../parent-portal/parent-portal-auth.service';
 import { ConfirmTelegramLinkDto } from './dto/confirm-telegram-link.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginDto } from './dto/login.dto';
@@ -77,6 +78,7 @@ export class AuthService {
     private readonly notificationService: NotificationService,
     private readonly telegramBotService: TelegramBotService,
     private readonly reportingService: ReportingService,
+    private readonly parentPortalAuthService: ParentPortalAuthService,
   ) {}
 
 
@@ -555,6 +557,16 @@ export class AuthService {
     }
 
     const token = this.extractTelegramStartToken(message.text);
+
+    if (token?.startsWith('wali_')) {
+      try {
+        await this.parentPortalAuthService.handleTelegramStart(token, String(message.fromId ?? message.chatId));
+        this.sendTelegramReply(message.chatId, 'Telegram berhasil dihubungkan dengan Portal Wali EduFlow. Kembali ke portal untuk meminta kode OTP.');
+      } catch (error) {
+        this.sendTelegramReply(message.chatId, error instanceof Error ? `Aktivasi Portal Wali gagal: ${error.message}` : 'Aktivasi Portal Wali gagal.');
+      }
+      return { ok: true };
+    }
 
     if (!token) {
       const linkedUser = await this.getTelegramLinkedUser(message);

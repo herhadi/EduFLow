@@ -5,6 +5,7 @@ import { StorageModule } from '../../infrastructure/storage/storage.module';
 import { TelegramModule } from '../../infrastructure/telegram/telegram.module';
 import { NotificationModule } from '../notification/notification.module';
 import { ReportingModule } from '../reporting/reporting.module';
+import { ParentPortalModule } from '../parent-portal/parent-portal.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
@@ -14,6 +15,7 @@ import { AuthService } from './auth.service';
     TelegramModule,
     NotificationModule,
     ReportingModule,
+    ParentPortalModule,
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],

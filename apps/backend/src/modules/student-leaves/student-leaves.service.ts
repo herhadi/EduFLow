@@ -29,6 +29,26 @@ export class StudentLeavesService {
     };
   }
 
+  async getMyChildren(userId: string) {
+    const { guardianIds } = await this.getGuardianScope(userId);
+    const relations = await this.prisma.studentGuardian.findMany({
+      where: { guardianId: { in: guardianIds }, deletedAt: null, student: { isActive: true, deletedAt: null } },
+      include: { student: { include: { enrollments: { where: { isActive: true, deletedAt: null }, include: { class: true, schoolYear: true }, orderBy: { createdAt: 'desc' } } } } },
+      orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+    });
+    const unique = new Map(relations.map(({ student }) => [student.id, student]));
+    return { data: [...unique.values()].map((student) => ({
+      id: student.id,
+      name: student.name,
+      activeClass: student.enrollments[0] ? {
+        id: student.enrollments[0].class.id,
+        name: student.enrollments[0].class.name,
+        grade: student.enrollments[0].class.grade,
+        schoolYear: student.enrollments[0].schoolYear.name,
+      } : null,
+    })) };
+  }
+
   async createMine(userId: string, dto: CreateStudentLeaveRequestDto) {
     const { guardianIds, user } = await this.getGuardianScope(userId);
     const dateFrom = this.toDateOnly(dto.dateFrom);

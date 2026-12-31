@@ -1,14 +1,34 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';
+import { PERMISSIONS } from '../../common/constants/permissions';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { ParentPortalService } from './parent-portal.service';
+import { ParentPortalAuthService } from './parent-portal-auth.service';
 
-@Public()
 @Controller('parent-portal')
 export class ParentPortalController {
-  constructor(private readonly parentPortalService: ParentPortalService) {}
+  constructor(private readonly portal: ParentPortalService, private readonly auth: ParentPortalAuthService) {}
 
+  @Public()
+  @Post('activation/start')
+  startActivation(@Body() body: { code?: string }) { return this.auth.startActivation(body.code ?? ''); }
+
+  @Public()
+  @Post('otp/request')
+  requestOtp(@Body() body: { contact?: string }) { return this.auth.requestOtp(body.contact ?? ''); }
+
+  @Public()
+  @Post('otp/verify')
+  verifyOtp(@Body() body: { contact?: string; otp?: string }) { return this.auth.verifyOtp(body.contact ?? '', body.otp ?? ''); }
+
+  @Public()
   @Get('summary')
-  getSummary(@Query('contact') contact = '') {
-    return this.parentPortalService.getPortalByContact(contact);
+  async getSummary(@Headers('x-parent-portal-token') token?: string) {
+    const guardianId = await this.auth.getGuardianIdFromSession(token);
+    return this.portal.getPortalByGuardianId(guardianId);
   }
+
+  @RequirePermissions(PERMISSIONS.ACADEMIC_IMPORT_MANAGE)
+  @Post('admin/activation-codes')
+  generateActivationCodes() { return this.auth.generateActivationCodes(); }
 }

@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   api,
-  type ParentPortalSummary,
+  type ParentPortalStudent,
   type StudentLeaveRequest,
   type StudentLeaveRequestType,
 } from '../lib/api';
 import { formatReadableDate } from '../lib/format';
-import { getCurrentSessionUser } from '../lib/session';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { EmptyState } from './ui/empty-state';
@@ -34,7 +33,7 @@ const today = () => getSchoolDateKey();
 
 export function ParentLeaveRequests() {
   const toast = useToast();
-  const [summary, setSummary] = useState<ParentPortalSummary | null>(null);
+  const [students, setStudents] = useState<Array<Pick<ParentPortalStudent, 'id' | 'name' | 'activeClass'>>>([]);
   const [requests, setRequests] = useState<StudentLeaveRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -49,18 +48,16 @@ export function ParentLeaveRequests() {
   async function load() {
     setLoading(true);
     try {
-      const currentUser = getCurrentSessionUser();
-      const contact = currentUser?.email ?? currentUser?.username ?? '';
-      const [summaryResponse, requestsResponse] = await Promise.all([
-        contact ? api.getParentPortalSummary(contact) : Promise.resolve({ data: null }),
+      const [childrenResponse, requestsResponse] = await Promise.all([
+        api.getMyStudentChildren(),
         api.getMyStudentLeaveRequests(),
       ]);
 
-      setSummary(summaryResponse.data);
+      setStudents(childrenResponse.data);
       setRequests(requestsResponse.data);
       setForm((current) => ({
         ...current,
-        studentId: current.studentId || summaryResponse.data?.students[0]?.id || '',
+        studentId: current.studentId || childrenResponse.data[0]?.id || '',
       }));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Data pengajuan izin gagal dimuat.');
@@ -73,7 +70,6 @@ export function ParentLeaveRequests() {
     void load();
   }, []);
 
-  const students = useMemo(() => summary?.students ?? [], [summary]);
 
   async function submit() {
     if (!form.studentId) {

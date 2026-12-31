@@ -4,13 +4,28 @@ import type {
   ParentPortalSummary,
   StudentLeaveRequest,
   StudentLeaveRequestType,
+  ParentPortalStudent,
 } from '../api-types';
 
 export const parentApi = {
-  getParentPortalSummary: (contact: string) =>
-    request<ApiResponse<ParentPortalSummary>>(
-      `/parent-portal/summary?contact=${encodeURIComponent(contact)}`,
-    ),
+  startParentPortalActivation: (code: string) =>
+    request<ApiResponse<{ botUrl: string }>>('/parent-portal/activation/start', {
+      method: 'POST', body: JSON.stringify({ code }),
+    }),
+  requestParentPortalOtp: (contact: string) =>
+    request<ApiResponse<null>>('/parent-portal/otp/request', {
+      method: 'POST', body: JSON.stringify({ contact }),
+    }),
+  verifyParentPortalOtp: (contact: string, otp: string) =>
+    request<ApiResponse<{ accessToken: string }>>('/parent-portal/otp/verify', {
+      method: 'POST', body: JSON.stringify({ contact, otp }),
+    }),
+  getParentPortalSummary: (token: string) =>
+    request<ApiResponse<ParentPortalSummary>>('/parent-portal/summary', {
+      headers: { 'x-parent-portal-token': token },
+    }),
+  getMyStudentChildren: () =>
+    request<ApiResponse<Array<Pick<ParentPortalStudent, 'id' | 'name' | 'activeClass'>>>>('/student-leaves/children'),
   getMyStudentLeaveRequests: () =>
     request<ApiResponse<StudentLeaveRequest[]>>('/student-leaves/mine'),
   createMyStudentLeaveRequest: (payload: {

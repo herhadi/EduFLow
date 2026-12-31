@@ -28,3 +28,12 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 - Saat import memperbarui data yang sudah ada, email lama tetap dipertahankan jika kolom email pada file kosong.
 - Import mewajibkan email untuk record siswa baru dan wali baru. Record lama tetap dapat diperbarui tanpa menghapus email yang sudah ada; data historis yang belum memiliki email harus dilengkapi sebelum aktivasi Portal. Aktivasi dan pemulihan akun wajib mensyaratkan email yang valid serta dapat diakses.
 - Untuk siswa yang belum memiliki email pribadi, sekolah perlu menyediakan alamat yang dapat diakses siswa. Jangan mengisi email wali sebagai email siswa secara otomatis.
+
+## Aktivasi aman Portal Wali
+
+- Endpoint ringkasan Portal tidak lagi menerima nomor HP/email sebagai bukti akses. Ringkasan hanya dapat diambil menggunakan token sesi Portal hasil verifikasi OTP.
+- Operator Sekolah dengan permission import data akademik dapat membuat kode aktivasi secara massal untuk wali yang belum terhubung. Kode disimpan dalam bentuk hash, berlaku 90 hari, dan hanya nilai kode yang ditampilkan pada hasil pembuatan.
+- Wali memasukkan kode satu kali, lalu menghubungkan Telegram melalui bot sekolah. Tautan Telegram berlaku 15 menit; Telegram yang sama tidak boleh ditautkan ke lebih dari satu wali.
+- OTP enam digit dikirim ke Telegram yang telah ditautkan, berlaku lima menit, dibatasi satu permintaan per menit, dan maksimal lima percobaan verifikasi.
+- Token sesi Portal disimpan dalam bentuk hash di database dan berlaku delapan jam. OTP tidak mengungkap data wali atau siswa sebelum verifikasi berhasil.
+- Proses aktivasi wali menggunakan webhook Telegram yang sudah dipakai EduFlow; tidak membuat webhook kedua.

@@ -617,7 +617,6 @@ model Teacher {
   deletedAt         DateTime? @db.Timestamptz(3)
 
   @@index([phone])
-  @@index([telegramId])
   @@index([isActive])
   @@index([userId])
 }
@@ -896,8 +895,19 @@ model Guardian {
   id            String                @id @default(uuid()) @db.Uuid
   name          String
   phone         String?
-  telegramId    String?
+  telegramId    String?                @unique
+  telegramLinkedAt DateTime? @db.Timestamptz(3)
   email         String?
+  portalActivationCodeHash String?
+  portalActivationExpiresAt DateTime? @db.Timestamptz(3)
+  portalTelegramLinkTokenHash String?
+  portalTelegramLinkExpiresAt DateTime? @db.Timestamptz(3)
+  portalOtpHash String?
+  portalOtpExpiresAt DateTime? @db.Timestamptz(3)
+  portalOtpSentAt DateTime? @db.Timestamptz(3)
+  portalOtpAttempts Int @default(0)
+  portalSessionTokenHash String?
+  portalSessionExpiresAt DateTime? @db.Timestamptz(3)
   address       String?
   isActive      Boolean               @default(true)
   students      StudentGuardian[]
@@ -909,7 +919,6 @@ model Guardian {
   deletedAt     DateTime? @db.Timestamptz(3)
 
   @@index([phone])
-  @@index([telegramId])
   @@index([email])
   @@index([isActive])
 }

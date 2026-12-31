@@ -1,3 +1,9 @@
+## 2026-12-31 — Pengamanan Aktivasi Portal Wali
+
+- Mengganti akses ringkasan berdasarkan nomor HP/email dengan sesi Portal yang hanya diterbitkan setelah OTP Telegram berhasil diverifikasi.
+- Menambahkan kode aktivasi wali massal, penghubung Telegram melalui webhook yang sudah ada, OTP lima menit, batas permintaan dan percobaan, serta sesi Portal delapan jam.
+- Kode aktivasi, token penghubung, OTP, dan token sesi disimpan sebagai hash; kode aktivasi berlaku 90 hari dan tautan Telegram 15 menit.
+
 ## 2026-12-31 — Persiapan Email Portal Wali dan Siswa
 
 - Menambahkan kolom email unik pada data siswa; email wali menggunakan kolom Guardian.email yang sudah tersedia.
