@@ -986,3 +986,10 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Memperbarui dokumentasi alur aktivasi, pemulihan, dan ketentuan keamanan Portal Wali.
 
 - Perbaikan akses Portal Wali: `/parent-portal` ditetapkan sebagai halaman publik sehingga tidak dialihkan ke dashboard login KBM; autentikasi tetap menggunakan alur aktivasi dan OTP Telegram tersendiri.
+
+- Menyeragamkan tampilan login Portal Wali dengan login KBM dan Portal Siswa tanpa mengubah mekanisme autentikasi Telegram dan OTP.
+
+
+## 31 Desember 2026
+- Menyatukan kerangka visual halaman login KBM, Portal Siswa, dan Portal Orang Tua melalui komponen layout bersama tanpa menyatukan alur autentikasinya.
+- Menambahkan halaman `/student-login` dan tautan akses Portal Siswa di landing page.

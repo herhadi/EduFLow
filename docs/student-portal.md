@@ -44,3 +44,12 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 ## Akses Portal Wali
 
 Halaman `/parent-portal` merupakan halaman publik dan dapat dibuka tanpa login KBM. Autentikasi Portal Wali dilakukan secara terpisah menggunakan kode aktivasi sekolah, pengaitan Telegram, dan OTP Telegram; sesi login KBM tidak boleh mengalihkan atau membatasi halaman ini.
+
+- Tampilan halaman login Portal Wali diseragamkan dengan halaman login KBM: latar, pola visual, header merek, kontrol tema, panel informasi, dan kartu autentikasi responsif. Alur kode aktivasi, Telegram, serta OTP tidak berubah.
+
+
+## Akses login Portal Siswa
+
+- Portal Siswa memiliki halaman akses tersendiri di `/student-login`; autentikasi tetap menggunakan mekanisme akun EduFlow yang sudah ada dan hanya menerima akun dengan role `siswa`.
+- Halaman login Siswa, login KBM (`/login`), dan Portal Orang Tua (`/parent-portal`) menggunakan komponen layout login bersama agar identitas visual konsisten, sedangkan label, konten, dan alur autentikasinya tetap berbeda.
+- Landing page menyediakan tautan terpisah untuk Portal Siswa, Portal Orang Tua, dan Login KBM.

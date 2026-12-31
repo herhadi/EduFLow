@@ -61,10 +61,9 @@ export function ParentPortal({ initialContact = '', mode = 'full', title = 'Pant
 
   const showIntroCard = stage !== 'success' || mode !== 'overview';
   return (
-    <section className="mt-6 space-y-5">
-      {showIntroCard ? <div className="surface-card rounded-[1.75rem] p-5">
-        <p className="text-xs font-black uppercase tracking-[0.12em] text-brand-600">Portal Orang Tua</p>
-        <h2 className="mt-1 text-xl font-black sm:text-2xl">{title}</h2>
+    <section className="space-y-4">
+      {showIntroCard ? <div className="rounded-2xl border border-blue-100 bg-white/75 p-4 shadow-sm dark:border-white/15 dark:bg-white/5">
+        <h3 className="text-lg font-black text-ink">{title}</h3>
         {stage === 'activate' ? <>
           <p className="mt-2 text-sm leading-6 text-muted">Masukkan kode aktivasi yang diberikan sekolah. Setelah itu, hubungkan Telegram melalui bot EduFlow. Kode ini hanya digunakan satu kali.</p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -97,7 +96,7 @@ export function ParentPortal({ initialContact = '', mode = 'full', title = 'Pant
           <div className="space-y-4">{summary.students.map(student => mode === 'history' ? <StudentHistoryCard key={student.id} student={student}/> : <StudentOverviewCard key={student.id} showHistory student={student}/>)}</div>
         </>}
         <button className="text-sm font-bold text-brand-700" onClick={() => { setSummary(null); setPortalToken(''); setOtp(''); setStage('contact'); }} type="button">Keluar dari Portal</button>
-      </> : <div className="surface-card rounded-[1.5rem] p-5 text-sm leading-6 text-muted">{stage === 'activate' ? 'Aktivasi Telegram diperlukan satu kali sebelum wali dapat meminta OTP.' : 'Verifikasi OTP diperlukan untuk membuka data anak.'}</div>}
+      </> : <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 text-sm leading-6 text-muted dark:border-white/10 dark:bg-white/5">{stage === 'activate' ? 'Aktivasi Telegram diperlukan satu kali sebelum wali dapat meminta OTP.' : 'Verifikasi OTP diperlukan untuk membuka data anak.'}</div>}
     </section>
   );
 }

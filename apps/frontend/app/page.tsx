@@ -205,6 +205,12 @@ export default function LandingPage() {
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                   <Link
                     className="school-primary-button px-6 py-4"
+                    href="/student-login"
+                  >
+                    Portal Siswa
+                  </Link>
+                  <Link
+                    className="secondary-button rounded-2xl px-6 py-4 text-center text-sm font-black"
                     href="/parent-portal"
                   >
                     Portal Orang Tua
@@ -213,7 +219,7 @@ export default function LandingPage() {
                     className="secondary-button rounded-2xl px-6 py-4 text-center text-sm font-black"
                     href="/login"
                   >
-                    Masuk Sistem
+                    Login KBM
                   </Link>
                 </div>
 
