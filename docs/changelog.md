@@ -977,3 +977,10 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan menu Opsek → Lainnya → Aktivasi Portal Wali untuk membuat kode aktivasi Telegram wali secara massal.
 - Hasil kode ditampilkan satu kali, dapat disalin atau dicetak, dan dilengkapi panduan pembagian kode secara privat.
 - Endpoint pembuatan kode menggunakan permission academic.manage agar tersedia bagi Operator Sekolah tanpa membuka akses berdasarkan kontak wali.
+
+
+## 2026-12-31 — Pemulihan Akses Telegram Portal Wali
+- Menambahkan pencarian wali untuk pemulihan akses dengan kontak yang disamarkan dan hasil terbatas.
+- Operator Sekolah dapat memutus tautan Telegram lama dan menerbitkan kode aktivasi baru setelah verifikasi identitas langsung di sekolah serta mengisi catatan verifikasi.
+- Pemulihan mencabut OTP, token tautan, dan sesi Portal yang masih aktif; tindakan dicatat ke AuditLog.
+- Memperbarui dokumentasi alur aktivasi, pemulihan, dan ketentuan keamanan Portal Wali.

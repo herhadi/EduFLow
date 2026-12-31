@@ -14,6 +14,12 @@ export interface ParentPortalActivationCode {
 }
 
 export const parentApi = {
+  searchParentPortalRecoveryGuardians: (query: string) =>
+    request<ApiResponse<Array<{ id: string; name: string; phone: string | null; email: string | null; telegramLinked: boolean }>>>(`/parent-portal/admin/recovery-search?q=${encodeURIComponent(query)}`),
+  recoverParentPortalTelegram: (guardianId: string, verificationNote: string) =>
+    request<ApiResponse<ParentPortalActivationCode>>(`/parent-portal/admin/guardians/${guardianId}/recover-telegram`, {
+      method: 'POST', body: JSON.stringify({ verificationNote }),
+    }),
   generateParentPortalActivationCodes: () =>
     request<ApiResponse<ParentPortalActivationCode[]>>('/parent-portal/admin/activation-codes', {
       method: 'POST',

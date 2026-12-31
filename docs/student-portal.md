@@ -36,4 +36,7 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 - Wali memasukkan kode satu kali, lalu menghubungkan Telegram melalui bot sekolah. Tautan Telegram berlaku 15 menit; Telegram yang sama tidak boleh ditautkan ke lebih dari satu wali.
 - OTP enam digit dikirim ke Telegram yang telah ditautkan, berlaku lima menit, dibatasi satu permintaan per menit, dan maksimal lima percobaan verifikasi.
 - Token sesi Portal disimpan dalam bentuk hash di database dan berlaku delapan jam. OTP tidak mengungkap data wali atau siswa sebelum verifikasi berhasil.
+- Pemulihan akses Telegram hanya dapat diproses Operator Sekolah melalui menu Aktivasi Portal Wali setelah wali hadir dan identitasnya diverifikasi langsung. Pencarian hanya menampilkan kontak tersamarkan.
+- Saat pemulihan disetujui, Telegram lama diputus, OTP dan sesi Portal lama dicabut, lalu kode aktivasi baru 12 karakter diterbitkan dengan masa berlaku 90 hari. Kode hanya ditampilkan satu kali untuk diserahkan langsung kepada wali.
+- Petugas wajib mengisi catatan dasar verifikasi (minimal 10 karakter). Tindakan pemulihan dicatat pada AuditLog dengan aktor, wali yang diproses, status tautan sebelum/sesudah, dan catatan verifikasi. Jangan melakukan pemulihan hanya berdasarkan permintaan melalui telepon, chat, atau kecocokan nomor HP/email.
 - Proses aktivasi wali menggunakan webhook Telegram yang sudah dipakai EduFlow; tidak membuat webhook kedua.

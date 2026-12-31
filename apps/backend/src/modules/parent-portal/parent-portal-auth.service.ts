@@ -27,6 +27,77 @@ export class ParentPortalAuthService {
     return { data: results, message: `${results.length} kode aktivasi dibuat. Bagikan kode secara privat kepada wali yang bersangkutan.` };
   }
 
+  async searchGuardiansForRecovery(queryInput: string) {
+    const query = queryInput.trim();
+    if (query.length < 2) throw new BadRequestException('Masukkan minimal 2 karakter untuk pencarian wali.');
+    const guardians = await this.prisma.guardian.findMany({
+      where: {
+        isActive: true,
+        deletedAt: null,
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { phone: { contains: query } },
+          { email: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      select: { id: true, name: true, phone: true, email: true, telegramLinkedAt: true },
+      orderBy: { name: 'asc' },
+      take: 20,
+    });
+    return { data: guardians.map((guardian) => ({
+      id: guardian.id,
+      name: guardian.name,
+      phone: guardian.phone ? `${guardian.phone.slice(0, 3)}••••${guardian.phone.slice(-2)}` : null,
+      email: guardian.email ? `${guardian.email.slice(0, 2)}•••@${guardian.email.split('@')[1] ?? ''}` : null,
+      telegramLinked: Boolean(guardian.telegramLinkedAt),
+    })) };
+  }
+
+  async recoverTelegramAccess(guardianId: string, verificationNote: string, actorUserId: string) {
+    const note = verificationNote.trim();
+    if (note.length < 10) throw new BadRequestException('Catatan verifikasi wajib diisi minimal 10 karakter.');
+    const guardian = await this.prisma.guardian.findFirst({
+      where: { id: guardianId, isActive: true, deletedAt: null },
+      select: { id: true, name: true, telegramLinkedAt: true },
+    });
+    if (!guardian) throw new BadRequestException('Data wali tidak ditemukan atau tidak aktif.');
+    if (!guardian.telegramLinkedAt) throw new BadRequestException('Wali ini belum memiliki Telegram tertaut. Gunakan aktivasi massal.');
+
+    const code = randomBytes(6).toString('hex').toUpperCase();
+    await this.prisma.$transaction(async (tx) => {
+      const reset = await tx.guardian.updateMany({
+        where: { id: guardian.id, telegramLinkedAt: { not: null }, isActive: true, deletedAt: null },
+        data: {
+          telegramId: null,
+          telegramLinkedAt: null,
+          portalActivationCodeHash: sha256(code),
+          portalActivationExpiresAt: new Date(Date.now() + 90 * 86400000),
+          portalTelegramLinkTokenHash: null,
+          portalTelegramLinkExpiresAt: null,
+          portalOtpHash: null,
+          portalOtpExpiresAt: null,
+          portalOtpSentAt: null,
+          portalOtpAttempts: 0,
+          portalSessionTokenHash: null,
+          portalSessionExpiresAt: null,
+        },
+      });
+      if (reset.count !== 1) throw new BadRequestException('Status Telegram wali berubah. Muat ulang pencarian sebelum mencoba kembali.');
+      await tx.auditLog.create({ data: {
+        userId: actorUserId,
+        action: 'parent_portal.telegram_recovery',
+        entityType: 'Guardian',
+        entityId: guardian.id,
+        before: { telegramLinked: true },
+        after: { telegramLinked: false, activationCodeIssued: true, verificationNote: note },
+      } });
+    });
+    return {
+      data: { guardianId: guardian.id, name: guardian.name, code },
+      message: 'Akses Telegram lama diputus. Berikan kode aktivasi baru secara langsung kepada wali setelah verifikasi identitas.',
+    };
+  }
+
   async startActivation(codeInput: string) {
     const code = codeInput.trim().toUpperCase();
     if (!/^[A-F0-9]{12}$/.test(code)) throw new BadRequestException('Kode aktivasi tidak valid.');
