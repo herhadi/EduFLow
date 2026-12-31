@@ -32,7 +32,7 @@ Navigasi siswa menyediakan Beranda dan Kuis Saya. Beranda menjadi tujuan login d
 ## Aktivasi aman Portal Wali
 
 - Endpoint ringkasan Portal tidak lagi menerima nomor HP/email sebagai bukti akses. Ringkasan hanya dapat diambil menggunakan token sesi Portal hasil verifikasi OTP.
-- Operator Sekolah dengan permission import data akademik dapat membuat kode aktivasi secara massal untuk wali yang belum terhubung. Kode disimpan dalam bentuk hash, berlaku 90 hari, dan hanya nilai kode yang ditampilkan pada hasil pembuatan.
+- Operator Sekolah dengan permission pengelolaan data akademik dapat membuat kode aktivasi secara massal melalui menu Opsek → Lainnya → Aktivasi Portal Wali. Kode disimpan dalam bentuk hash, berlaku 90 hari, dan hanya nilai kode yang ditampilkan pada hasil pembuatan. Hasil dapat disalin atau dicetak; daftar kode harus dibagikan secara privat dan disimpan dengan aman.
 - Wali memasukkan kode satu kali, lalu menghubungkan Telegram melalui bot sekolah. Tautan Telegram berlaku 15 menit; Telegram yang sama tidak boleh ditautkan ke lebih dari satu wali.
 - OTP enam digit dikirim ke Telegram yang telah ditautkan, berlaku lima menit, dibatasi satu permintaan per menit, dan maksimal lima percobaan verifikasi.
 - Token sesi Portal disimpan dalam bentuk hash di database dan berlaku delapan jam. OTP tidak mengungkap data wali atau siswa sebelum verifikasi berhasil.

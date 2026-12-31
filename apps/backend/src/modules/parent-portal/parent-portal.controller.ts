@@ -28,7 +28,7 @@ export class ParentPortalController {
     return this.portal.getPortalByGuardianId(guardianId);
   }
 
-  @RequirePermissions(PERMISSIONS.ACADEMIC_IMPORT_MANAGE)
+  @RequirePermissions(PERMISSIONS.ACADEMIC_MANAGE)
   @Post('admin/activation-codes')
   generateActivationCodes() { return this.auth.generateActivationCodes(); }
 }

@@ -971,3 +971,9 @@ Changelog hanya memuat perubahan besar yang berdampak pada fitur, alur kerja, ke
 - Menambahkan `authVersion` pada user dan access token. JWT guard memeriksa versi token terhadap database pada setiap request sehingga access token lama ditolak setelah perubahan role atau permission.
 - Perubahan role user dan matriks permission kini menaikkan versi otorisasi user terdampak serta mencabut refresh token aktif dalam transaksi yang sama.
 - Menambahkan migrasi database dan memperbarui dokumentasi matriks permission.
+
+
+## 2026-12-31 — Aktivasi Massal Portal Wali
+- Menambahkan menu Opsek → Lainnya → Aktivasi Portal Wali untuk membuat kode aktivasi Telegram wali secara massal.
+- Hasil kode ditampilkan satu kali, dapat disalin atau dicetak, dan dilengkapi panduan pembagian kode secara privat.
+- Endpoint pembuatan kode menggunakan permission academic.manage agar tersedia bagi Operator Sekolah tanpa membuka akses berdasarkan kontak wali.

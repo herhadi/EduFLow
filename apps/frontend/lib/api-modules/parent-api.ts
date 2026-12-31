@@ -7,7 +7,17 @@ import type {
   ParentPortalStudent,
 } from '../api-types';
 
+export interface ParentPortalActivationCode {
+  guardianId: string;
+  name: string;
+  code: string;
+}
+
 export const parentApi = {
+  generateParentPortalActivationCodes: () =>
+    request<ApiResponse<ParentPortalActivationCode[]>>('/parent-portal/admin/activation-codes', {
+      method: 'POST',
+    }),
   startParentPortalActivation: (code: string) =>
     request<ApiResponse<{ botUrl: string }>>('/parent-portal/activation/start', {
       method: 'POST', body: JSON.stringify({ code }),

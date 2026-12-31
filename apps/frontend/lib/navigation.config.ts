@@ -50,6 +50,7 @@ const operatorNavigation: NavigationItem[] = [
     href: '/opsek/profile', label: 'Lainnya', icon: 'more',
     children: [
       { href: '/opsek/active-accounts', label: 'Akun & Akses', icon: 'access' },
+      { href: '/opsek/parent-portal-activation', label: 'Aktivasi Portal Wali', icon: 'telegram' },
       { href: '/opsek/notifications', label: 'Pesan', icon: 'message', badge: 'notifications' },
       { href: '/opsek/profile', label: 'Profil', icon: 'profile' },
     ],
@@ -184,6 +185,7 @@ export const sectionSubNavigation: Array<NavigationItem & { section: string }> =
   { section: 'opsek', href: '/opsek/guru', label: 'Guru' },
   { section: 'opsek', href: '/opsek/siswa-aktif', label: 'Siswa Aktif' },
   { section: 'opsek', href: '/opsek/active-accounts', label: 'Akun & Akses' },
+  { section: 'opsek', href: '/opsek/parent-portal-activation', label: 'Aktivasi Portal Wali' },
   { section: 'tu', href: '/tu/letterhead-settings', label: 'Kop Surat' },
   { section: 'opsek', href: '/opsek/akademik', label: 'Akademik' },
   { section: 'opsek', href: '/opsek/schedules', label: 'Jadwal' },
